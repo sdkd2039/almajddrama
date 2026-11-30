@@ -1360,6 +1360,42 @@ function createPlayer(record) {
     }
   });
 
+  // النقر مرتين على مساحة الترجمة يفتح وضع ملء الشاشة، ومرتان مرة أخرى تغلقه.
+  // نترك الأزرار وقائمة النص والتوقيت دون اعتراض حتى تعمل بصورة طبيعية.
+  let lastTranslationTap = 0;
+  let translationTapTimer = 0;
+  const DOUBLE_TAP_DELAY = 320;
+
+  translationText.addEventListener("click", event => {
+    if (!captionsEnabled || event.detail > 1) return;
+    const now = Date.now();
+    if (now - lastTranslationTap <= DOUBLE_TAP_DELAY) {
+      clearTimeout(translationTapTimer);
+      lastTranslationTap = 0;
+      if (translationFocus || document.fullscreenElement === translationArea) {
+        if (document.fullscreenElement === translationArea && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => setTranslationFocus(false));
+        } else {
+          setTranslationFocus(false);
+        }
+      } else {
+        fullscreenButton.click();
+      }
+      return;
+    }
+
+    lastTranslationTap = now;
+    clearTimeout(translationTapTimer);
+    translationTapTimer = setTimeout(() => {
+      lastTranslationTap = 0;
+    }, DOUBLE_TAP_DELAY);
+  });
+
+  translationText.addEventListener("dblclick", event => {
+    // منع سلوك التحديد/التكبير الافتراضي بعد تنفيذ النقر المزدوج المخصص.
+    event.preventDefault();
+  });
+
   // التحميل
   downloadButton.onclick = async () => {
     const icon = downloadButton.querySelector("i");
