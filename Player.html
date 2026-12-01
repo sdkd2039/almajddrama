@@ -1022,6 +1022,32 @@ function createPlayer(record) {
         </button>
       </div>
     </section>
+
+    <section class="tap-sync-panel" hidden aria-label="مزامنة سريعة">
+      <div class="tap-sync-heading">
+        <strong><i class="fa-solid fa-wave-square"></i> مزامنة سريعة (Tap-to-Sync)</strong>
+        <span class="tap-sync-hint">تظهر للإدارة فقط</span>
+      </div>
+      <p class="tap-sync-hint">ألصق كلمات الشارة، كل شطر أو جملة في سطر مستقل. شغّل الصوت واضغط Space أو زر التسجيل عند بداية كل سطر.</p>
+      <textarea class="tap-sync-input" rows="6" placeholder="ألصق كلمات الشارة هنا..."></textarea>
+      <div class="tap-sync-actions">
+        <button type="button" class="tap-sync-start primary">بدء المزامنة</button>
+        <button type="button" class="tap-sync-record primary" disabled>تسجيل / السطر التالي</button>
+        <button type="button" class="tap-sync-back" disabled>رجوع سطر</button>
+        <button type="button" class="tap-sync-reset danger">إعادة ضبط</button>
+      </div>
+      <div class="tap-sync-current">
+        <small>السطر النشط</small>
+        <strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong>
+      </div>
+      <div class="tap-sync-status" aria-live="polite">جاهز.</div>
+      <div class="tap-sync-lines" aria-label="قائمة السطور المسجلة"></div>
+      <label class="tap-sync-hint" for="tapSyncSrtOutput">ناتج SRT — انسخه والصقه في العمود F</label>
+      <textarea class="tap-sync-output" id="tapSyncSrtOutput" rows="8" readonly placeholder="سيظهر ملف SRT هنا بعد تسجيل التوقيتات..."></textarea>
+      <div class="tap-sync-actions">
+        <button type="button" class="tap-sync-copy primary" disabled><i class="fa-regular fa-copy"></i> نسخ SRT</button>
+      </div>
+    </section>
   `;
 
   playersList.appendChild(card);
