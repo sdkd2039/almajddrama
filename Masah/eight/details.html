@@ -432,10 +432,8 @@
             flex: 0 0 64px; display: flex; align-items: center; justify-content: center;
             background: var(--btn-promo-bg); border: 1px solid var(--btn-promo-border);
             border-radius: 12px; color: #fff; text-decoration: none; font-size: 1.9rem;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); cursor: default; user-select: none;
         }
-        .yt-tile:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 10px 22px rgba(220, 38, 38, 0.32); }
         .yt-stack { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
         /* زر هادف (سين) بلون وشعار مختلف */
@@ -507,7 +505,7 @@
 
                     <div class="action-buttons actions-desktop">
                         <div class="yt-group">
-                            <a href="https://youtu.be/NuxIv_DQIGU?si=Iu-E5isxlyeQL4IK" target="_blank" rel="noopener noreferrer" class="yt-tile" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+                            <div class="yt-tile" aria-hidden="true"><i class="fa-brands fa-youtube"></i></div>
                             <div class="yt-stack">
                                 <a href="https://youtu.be/NuxIv_DQIGU?si=Iu-E5isxlyeQL4IK" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>برومو المسلسل</span></a>
                                 <a href="https://youtube.com/playlist?list=PLMW3b9PW4oZU&amp;si=PpvO99YUyddepLh0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>لمشاهدة المقتطفات</span></a>
@@ -579,7 +577,7 @@
                     <!-- أزرار التفاعل (الجوال) -->
                     <div class="action-buttons actions-mobile">
                         <div class="yt-group">
-                            <a href="https://youtu.be/NuxIv_DQIGU?si=Iu-E5isxlyeQL4IK" target="_blank" rel="noopener noreferrer" class="yt-tile" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+                            <div class="yt-tile" aria-hidden="true"><i class="fa-brands fa-youtube"></i></div>
                             <div class="yt-stack">
                                 <a href="https://youtu.be/NuxIv_DQIGU?si=Iu-E5isxlyeQL4IK" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>برومو المسلسل</span></a>
                                 <a href="https://youtube.com/playlist?list=PLMW3b9PW4oZU&amp;si=PpvO99YUyddepLh0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>لمشاهدة المقتطفات</span></a>
