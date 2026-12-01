@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تفاصيل المسلسل | غرباء يدقون الباب</title>
+    <!-- إضافة أيقونة الموقع -->
+    <link rel="icon" type="image/png" href="https://i.ibb.co/cXvqtHks/Almajdrama.png">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/cXvqtHks/Almajdrama.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* تعريف خط Majd2Bold واستدعاؤه */
+        @font-face {
+            font-family: 'Majd2Bold';
+            src: url('https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Majd2-Bold.ttf') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-dark: #0a0e17;
+            --glass-bg: #111827;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --item-card-bg: rgba(255, 255, 255, 0.04);
+            --item-card-hover: rgba(56, 189, 248, 0.09);
+            --item-card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --primary-accent: #0284c7;
+            --accent-glow: #38bdf8;
+            --btn-promo-bg: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            --btn-promo-border: rgba(239, 68, 68, 0.35);
+        }
+
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Majd2Bold', sans-serif;
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            padding: 14px !important;
+            box-sizing: border-box;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top center, rgba(2, 132, 199, 0.12), transparent 55%);
+        }
+
+        /* حاوية التفاف الأجزاء يمين ويسار بشكل مرن حسب المساحة المتاحة */
+        .parts-wrapper {
+            width: 100%;
+            max-width: 940px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            align-items: flex-start;
+            align-content: flex-start;
+            gap: 20px;
+            box-sizing: border-box;
+            overflow-x: auto;
+            overflow-y: hidden;
+            direction: rtl;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            touch-action: pan-x pan-y;
+        }
+
+        .parts-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* حركة دخول سلسة للكارت */
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* حاوية الكارت الرئيسية: حد أدنى 460px يمنع الضغط ويلتف تلقائياً عند ضيق المساحة */
+        .cinema-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            flex: 0 0 100%;
+            width: 100%;
+            min-width: 0;
+            max-width: 900px;
+            height: auto;
+            min-height: 0;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            gap: 16px;
+            box-sizing: border-box;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* عنوان المسلسل أعلى الكارت */
+        .header-title {
+            text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 12px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .series-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin: 0;
+            font-family: 'Majd2Bold', sans-serif;
+            letter-spacing: 0.2px;
+        }
+
+        /* تخطيط المحتوى الرئيسي (البوستر والتفاصيل) */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+        }
+
+        /* قسم البوستر */
+        .poster-box {
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            background-color: #050811;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--glass-border);
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .poster-box:hover {
+            border-color: rgba(56, 189, 248, 0.35);
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.16);
+        }
+
+        .poster-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .poster-box:hover img {
+            transform: scale(1.02);
+        }
+
+        /* قسم التفاصيل */
+        .details-box {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+        }
+
+        /* صندوق قصة المسلسل */
+        .description-box {
+            background: var(--item-card-bg);
+            border: 1px solid var(--item-card-border);
+            border-right: 4px solid var(--primary-accent);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            font-family: 'Majd2Bold', sans-serif;
+            transition: background-color 0.25s ease, border-right-color 0.25s ease;
+        }
+
+        .description-box:hover {
+            background: var(--item-card-hover);
+            border-right-color: var(--accent-glow);
+        }
+
+        .desc-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .desc-label i {
+            color: var(--accent-glow);
+        }
+
+        /* شبكة البطاقات المنفصلة للمعلومات */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .info-card {
+            background: var(--item-card-bg);
+            border: 1px solid var(--item-card-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            background: var(--item-card-hover);
+            border-color: rgba(56, 189, 248, 0.28);
+        }
+
+        .info-card.full-width {
+            grid-column: span 2;
+        }
+
+        .info-card.vertical-layout {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .info-label i {
+            color: var(--accent-glow);
+            font-size: 0.88rem;
+        }
+
+        .info-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: right;
+            display: flex;
+            align-items: center;
+            font-family: 'Majd2Bold', sans-serif;
+        }
+
+        /* تنسيق شعار القناة */
+        .channel-logo {
+            height: 28px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.25s ease;
+        }
+
+        .info-card:hover .channel-logo {
+            transform: scale(1.05);
+        }
+
+        /* قائمة الممثلين التفاعلية */
+        .cast-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            width: 100%;
+        }
+
+        .actor-tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #f1f5f9;
+            font-family: 'Majd2Bold', sans-serif;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.22s ease;
+        }
+
+        .actor-tag:hover {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* تمييز الممثل عند النقر لتسهيل المتابعة السريعة */
+        .actor-tag.is-selected {
+            background: rgba(2, 132, 199, 0.32);
+            border-color: var(--accent-glow);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        /* حاوية أزرار المشاهدة */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .watch-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            box-sizing: border-box;
+            font-family: 'Majd2Bold', sans-serif;
+        }
+
+        .btn-promo {
+            background: var(--btn-promo-bg);
+            color: #ffffff;
+            border: 1px solid var(--btn-promo-border);
+        }
+
+        .btn-promo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(220, 38, 38, 0.32);
+            filter: brightness(1.07);
+        }
+
+        .btn-promo:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .btn-promo i {
+            font-size: 1.15rem;
+            transition: transform 0.25s ease;
+        }
+
+        .btn-promo:hover i {
+            transform: scale(1.12);
+        }
+
+        /* --- تخصيص الشاشات العريضة (اللابتوب والحاسوب) --- */
+        @media (min-width: 769px) {
+            .main-content {
+                flex-direction: row-reverse;
+                align-items: flex-start;
+            }
+
+            .poster-box {
+                width: 40%;
+                flex-shrink: 0;
+            }
+
+            .details-box {
+                width: 60%;
+            }
+        }
+
+        /* --- تخصيص الهواتف المحمولة والصفوف الضيقة --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 8px !important;
+            }
+
+            .parts-wrapper {
+                gap: 14px;
+                align-items: flex-start;
+            }
+
+            .cinema-card {
+                flex: 0 0 100%;
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                min-height: 0;
+                align-self: flex-start;
+                padding: 14px;
+            }
+
+            .series-title {
+                font-size: 1.4rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card.full-width {
+                grid-column: span 1;
+            }
+        }
+
+        /* زر هادف (سين) بلون وشعار مختلف */
+        :root {
+            --btn-hadif-bg: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            --btn-hadif-border: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-hadif {
+            background: var(--btn-hadif-bg);
+            color: #ffffff;
+            border: 1px solid var(--btn-hadif-border);
+        }
+
+        .btn-hadif:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+            filter: brightness(1.12);
+        }
+
+        .hadif-logo {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* عمود البوستر: الأزرار تحت الصورة في اللابتوب، وتحت القناة في الجوال */
+        .poster-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .actions-desktop { display: none; }
+
+        @media (min-width: 769px) {
+            .poster-col {
+                width: 40%;
+                flex-shrink: 0;
+            }
+
+            .poster-col .poster-box { width: 100%; }
+
+            .actions-desktop { display: flex; }
+
+            .actions-mobile { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="parts-wrapper">
+        <div class="cinema-card">
+            <!-- عنوان المسلسل -->
+            <div class="header-title">
+                <h1 class="series-title">غرباء يدقون الباب</h1>
+            </div>
+
+            <!-- المحتوى الرئيسي -->
+            <div class="main-content">
+                <!-- بوستر المسلسل + أزرار المشاهدة (اللابتوب) -->
+                <div class="poster-col">
+                    <div class="poster-box">
+                        <img src="https://file.garden/aluU_B9tLXBUY8kP/%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%AF%D8%B1%D8%A7%D9%85%D8%A7%20%D8%A7%D9%84%D9%85%D8%AC%D8%AF/%D8%B5%D9%88%D8%B1/jrt2si.png" alt="بوستر غرباء يدقون الباب">
+                    </div>
+
+                    <div class="action-buttons actions-desktop">
+                        <a href="https://youtu.be/HBKSacOO_NY?si=dUBsYhZ2ijpHcqdq" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span>برومو المسلسل</span>
+                        </a>
+                        <a href="https://seenshow.com/media/1578" target="_blank" rel="noopener noreferrer" class="watch-btn btn-hadif">
+                            <span>للمشاهدة عبر</span>
+                            <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/HadifTV.png" alt="تطبيق هادف" class="hadif-logo">
+                        </a>
+                    </div>
+                </div>
+
+                <!-- قسم التفاصيل -->
+                <div class="details-box">
+                    <!-- وصف المسلسل -->
+                    <div>
+                        <div class="desc-label">
+                            <i class="fa-solid fa-align-right"></i>
+                            <span>وصف المسلسل:</span>
+                        </div>
+                        <div class="description-box">
+                            وقع خلاف بين العم ناصر وابن أخيه خالد بسبب الميراث فيرغب ناصر أن يحصل على المال ليدير مشاريعه الخاصة، ويرى ناصر أن مشاريع خالد غير ناجحة، ويطلب منه الانضمام لشركته فيرفض ويتدخل الحاقدون على نجاح ناصر لزيادة الوقيعة بينهما.
+                        </div>
+                    </div>
+
+                    <!-- بطاقات البيانات -->
+                    <div class="info-grid">
+                        <div class="info-card full-width">
+                            <span class="info-label"><i class="fa-solid fa-pen-nib"></i> الكاتبة:</span>
+                            <span class="info-value">نهال السيد</span>
+                        </div>
+                        <div class="info-card full-width">
+                            <span class="info-label"><i class="fa-solid fa-clapperboard"></i> المخرج:</span>
+                            <span class="info-value">إبراهيم الخطاب</span>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-label"><i class="fa-solid fa-calendar-days"></i> سنة العرض:</span>
+                            <span class="info-value">٢٠١٢ م - ١٤٣٣ هـ</span>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-label"><i class="fa-solid fa-layer-group"></i> التصنيف:</span>
+                            <span class="info-value">اجتماعي، بوليسي / الكبار</span>
+                        </div>
+                        <div class="info-card full-width">
+                            <span class="info-label"><i class="fa-solid fa-list-ol"></i> عدد الحلقات:</span>
+                            <span class="info-value">20 حلقة</span>
+                        </div>
+
+                        <!-- مربع الممثلين -->
+                        <div class="info-card full-width vertical-layout">
+                            <span class="info-label"><i class="fa-solid fa-users"></i> الممثلين:</span>
+                            <div class="cast-list">
+                                <span class="actor-tag">يوسف والبي</span>
+                                <span class="actor-tag">عمر القحطاني</span>
+                                <span class="actor-tag">صلاح العمري</span>
+                                <span class="actor-tag">محمد المهيلب</span>
+                                <span class="actor-tag">مشاري العنزي</span>
+                            </div>
+                        </div>
+
+                        <!-- مربع القناة -->
+                        <div class="info-card full-width">
+                            <span class="info-label"><i class="fa-solid fa-tv"></i> القناة:</span>
+                            <span class="info-value">
+                                <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Masah.png" alt="قناة ماسة" class="channel-logo">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التفاعل (الجوال) -->
+                    <div class="action-buttons actions-mobile">
+                        <a href="https://youtu.be/HBKSacOO_NY?si=dUBsYhZ2ijpHcqdq" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span>برومو المسلسل</span>
+                        </a>
+                        <a href="https://seenshow.com/media/1578" target="_blank" rel="noopener noreferrer" class="watch-btn btn-hadif">
+                            <span>للمشاهدة عبر</span>
+                            <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/HadifTV.png" alt="تطبيق هادف" class="hadif-logo">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تفعيل التمييز السريع عند النقر على اسم أي ممثل لزيادة حيوية التصفح دون تعقيد
+        document.addEventListener('DOMContentLoaded', () => {
+            const actorTags = document.querySelectorAll('.actor-tag');
+
+            actorTags.forEach((tag) => {
+                tag.addEventListener('click', () => {
+                    tag.classList.toggle('is-selected');
+                });
+            });
+        });
+
+        // ===== ارتفاع حاوية الأجزاء يتبع الجزء الظاهر (يمنع الفراغ تحت الجزء الأقصر) =====
+        (function () {
+            const wrapper = document.querySelector('.parts-wrapper');
+            if (!wrapper) return;
+            const cards = Array.from(wrapper.querySelectorAll('.cinema-card'));
+            if (cards.length < 2) return;
+
+            let frame = 0;
+            function fitHeight() {
+                frame = 0;
+                const w = wrapper.getBoundingClientRect();
+                if (!w.width) return;
+                // أثناء السحب: الارتفاع يتدرج بين الجزأين حسب نسبة ظهور كل واحد
+                let h = 0;
+                cards.forEach((card) => {
+                    const r = card.getBoundingClientRect();
+                    const visible = Math.max(0, Math.min(r.right, w.right) - Math.max(r.left, w.left));
+                    h += (visible / w.width) * card.offsetHeight;
+                });
+                if (h > 0) wrapper.style.height = Math.ceil(h) + 'px';
+            }
+            function schedule() { if (!frame) frame = requestAnimationFrame(fitHeight); }
+
+            wrapper.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', schedule);
+            window.addEventListener('load', schedule);
+            // إعادة الحساب عند تحميل البوسترات أو تغيّر محتوى أي جزء
+            if ('ResizeObserver' in window) {
+                const ro = new ResizeObserver(schedule);
+                cards.forEach((card) => ro.observe(card));
+            }
+            wrapper.querySelectorAll('img').forEach((img) => img.addEventListener('load', schedule));
+            schedule();
+        })();
+    </script>
+
+</body>
+</html>
