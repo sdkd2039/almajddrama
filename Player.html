@@ -651,123 +651,23 @@ body.translation-focus-lock .translation-area.translation-focus {
 }
 
 
-/* Tap-to-Sync: أداة الإدارة فقط */
-.tap-sync-panel[hidden]{display:none!important}
-.tap-sync-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.tap-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.tap-sync-heading strong{font-size:1.08rem;color:#e0f2fe}
-.tap-sync-hint{color:#94a3b8;font-size:.88rem;line-height:1.7}
-.tap-sync-panel textarea,.tap-sync-output{width:100%;min-height:130px;resize:vertical;direction:rtl;text-align:right;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font:inherit;line-height:1.8;outline:none}
-.tap-sync-panel textarea:focus,.tap-sync-output:focus{border-color:#38bdf8}
-.tap-sync-actions{display:flex;flex-wrap:wrap;gap:8px}
-.tap-sync-actions button{flex:1 1 125px;min-height:44px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
-.tap-sync-actions button.primary{background:#0369a1;border-color:#0284c7}
-.tap-sync-actions button.danger{background:#7f1d1d;border-color:#991b1b}
-.tap-sync-actions button:disabled{opacity:.45;cursor:not-allowed}
-.tap-sync-current{padding:13px;border-radius:12px;background:rgba(2,132,199,.13);border:1px solid rgba(56,189,248,.35);line-height:1.8}
-.tap-sync-current small{display:block;color:#7dd3fc;margin-bottom:4px}
-.tap-sync-current strong{display:block;font-size:1.12rem;overflow-wrap:anywhere}
-.tap-sync-status{color:#cbd5e1;font-size:.9rem;min-height:1.5em}
-.tap-sync-lines{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
-.tap-sync-line{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:start;padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.025)}
-.tap-sync-line.active{border-color:#38bdf8;background:rgba(2,132,199,.16)}
-.tap-sync-line.done{border-color:rgba(16,185,129,.25)}
-.tap-sync-line .num{color:#7dd3fc;font-weight:800}
-.tap-sync-line .words{line-height:1.7;overflow-wrap:anywhere}
-.tap-sync-line .times{direction:ltr;text-align:left;color:#94a3b8;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tap-sync-output{direction:ltr;text-align:left;white-space:pre;min-height:180px;font-family:ui-monospace,monospace;font-size:.85rem}
-@media(max-width:520px){.tap-sync-panel{padding:12px}.tap-sync-line{grid-template-columns:30px minmax(0,1fr)}.tap-sync-line .times{grid-column:2;text-align:right}}
+/* الترجمة التلقائية للإدارة فقط */
+.auto-transcribe-panel[hidden]{display:none!important}
+.auto-transcribe-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.auto-transcribe-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.auto-transcribe-heading strong{font-size:1.08rem;color:#e0f2fe}
+.auto-transcribe-hint{color:#94a3b8;font-size:.88rem;line-height:1.8;margin:0}
+.auto-transcribe-actions{display:flex;flex-wrap:wrap;gap:8px}
+.auto-transcribe-actions button{flex:1 1 180px;min-height:46px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
+.auto-transcribe-actions button.primary{background:#0369a1;border-color:#0284c7}
+.auto-transcribe-actions button:disabled{opacity:.45;cursor:not-allowed}
+.auto-transcribe-status{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);color:#cbd5e1;font-size:.9rem;line-height:1.7;min-height:42px}
+.auto-transcribe-output{width:100%;min-height:220px;resize:vertical;direction:ltr;text-align:left;white-space:pre;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font: .88rem/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}
+.auto-transcribe-output:focus{border-color:#38bdf8}
+.auto-transcribe-note{padding:11px 12px;border-radius:10px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#a7f3d0;font-size:.86rem;line-height:1.8}
+@media(max-width:520px){.auto-transcribe-panel{padding:12px}.auto-transcribe-actions button{flex-basis:100%}}
 
-.players-search-wrap{grid-column:1/-1;width:100%;max-width:760px;justify-self:center;position:relative;margin:0 auto 2px}
-.players-search{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:#1e293b;color:#f8fafc;font:inherit;font-size:1rem;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.16)}
-.players-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
-.players-search::placeholder{color:#94a3b8}
-.players-search-icon{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#38bdf8;pointer-events:none}
-.players-search-count{display:block;color:#94a3b8;font-size:.85rem;margin:7px 5px 0}
-.page-status {
-  color:var(--text-muted);
-  text-align:center;
-  padding:35px 10px;
-  font-size:15px;
-}
 
-@media(min-width:900px) {
-  #playersList:has(.page-container:nth-child(2)) {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-  .page-container { padding:25px 30px; max-width:700px; }
-  .translation-area { padding:24px; }
-  .translation-text { font-size:clamp(24px,2.4vw,34px); }
-  .transcript-list { max-height:460px; }
-}
-@media(max-width:700px) {
-  body { padding:10px; }
-  #playersList, #playersList:has(.page-container:nth-child(2)) {
-    grid-template-columns:minmax(0,1fr);
-    gap:14px;
-  }
-  .page-container {
-    width:100%;
-    max-width:600px;
-    padding:clamp(16px,4vw,22px);
-    gap:18px;
-    border-radius:20px;
-  }
-  /* نفس ترتيب التصميم المرجعي: الصورة ثم العنوان والقناة ثم زر التحميل */
-  .top-meta-bar {
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    gap:14px;
-  }
-  .meta-container {
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
-    text-align:center;
-  }
-  .track-info { align-items:center; text-align:center; }
-  .poster-container {
-    width:clamp(82px,21vw,100px);
-    height:clamp(82px,21vw,100px);
-  }
-  .track-title { font-size:clamp(1.3rem,4.8vw,1.55rem); }
-  .track-channel {
-    justify-content:center;
-    font-size:clamp(.88rem,3.2vw,1rem);
-  }
-  .btn-download-special {
-    align-self:center;
-    width:64px;
-    height:44px;
-    margin-top:1px;
-  }
-  .audio-player { padding:clamp(15px,3.8vw,20px); }
-  .player-controls { gap:8px; }
-  .center-playback-group { gap:clamp(10px,3vw,16px); }
-  .btn-skip { width:36px; height:36px; }
-  .btn-play-pause { width:54px; height:54px; }
-  .player-extra-actions { gap:8px; }
-  .player-extra-actions button { font-size:.9rem; padding:11px 8px; }
-  .translation-area { padding:15px 12px; gap:12px; }
-  .translation-text { font-size:clamp(19px,5vw,23px); min-height:88px; line-height:1.85; }
-  .transcript-list { max-height:48vh; }
-  .transcript-line { grid-template-columns:58px minmax(0,1fr); padding:11px 10px; gap:9px; }
-}
-@media(max-width:380px) {
-  body { padding:7px; }
-  .page-container { padding:12px; gap:13px; }
-  .track-title { font-size:1.08rem; }
-  .track-channel { font-size:.74rem; }
-  .player-controls { gap:4px; }
-  .center-playback-group { gap:6px; }
-  .btn-speed { width:54px; padding:7px 8px; }
-  .player-extra-actions { grid-template-columns:1fr; }
-  .player-extra-actions .translation-toggle,
-  .player-extra-actions .transcript-toggle { grid-column:1/-1; }
-}
 </style>
 </head>
 
@@ -1023,30 +923,19 @@ function createPlayer(record) {
       </div>
     </section>
 
-    <section class="tap-sync-panel" hidden aria-label="مزامنة سريعة">
-      <div class="tap-sync-heading">
-        <strong><i class="fa-solid fa-wave-square"></i> مزامنة سريعة (Tap-to-Sync)</strong>
-        <span class="tap-sync-hint">تظهر للإدارة فقط</span>
+    <section class="auto-transcribe-panel" hidden aria-label="الترجمة التلقائية بالذكاء الاصطناعي">
+      <div class="auto-transcribe-heading">
+        <strong><i class="fa-solid fa-wand-magic-sparkles"></i> إنشاء ترجمة تلقائية</strong>
+        <span class="auto-transcribe-hint">للإدارة فقط</span>
       </div>
-      <p class="tap-sync-hint">ألصق كلمات الشارة، كل شطر أو جملة في سطر مستقل. شغّل الصوت واضغط Space أو زر التسجيل عند بداية كل سطر.</p>
-      <textarea class="tap-sync-input" rows="6" placeholder="ألصق كلمات الشارة هنا..."></textarea>
-      <div class="tap-sync-actions">
-        <button type="button" class="tap-sync-start primary">بدء المزامنة</button>
-        <button type="button" class="tap-sync-record primary" disabled>تسجيل / السطر التالي</button>
-        <button type="button" class="tap-sync-back" disabled>رجوع سطر</button>
-        <button type="button" class="tap-sync-reset danger">إعادة ضبط</button>
+      <p class="auto-transcribe-hint">حلّل صوت الشارة تلقائياً باستخدام Whisper، واستخرج الكلمات مع توقيتاتها. راجع النص قبل اعتماده؛ قد يخطئ التعرف مع الإنشاد والموسيقى.</p>
+      <div class="auto-transcribe-actions">
+        <button type="button" class="auto-transcribe-start primary"><i class="fa-solid fa-microphone-lines"></i> إنشاء ترجمة تلقائية</button>
+        <button type="button" class="auto-transcribe-copy" disabled><i class="fa-regular fa-copy"></i> نسخ SRT للحفظ في العمود F</button>
       </div>
-      <div class="tap-sync-current">
-        <small>السطر النشط</small>
-        <strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong>
-      </div>
-      <div class="tap-sync-status" aria-live="polite">جاهز.</div>
-      <div class="tap-sync-lines" aria-label="قائمة السطور المسجلة"></div>
-      <label class="tap-sync-hint" for="tapSyncSrtOutput">ناتج SRT — انسخه والصقه في العمود F</label>
-      <textarea class="tap-sync-output" id="tapSyncSrtOutput" rows="8" readonly placeholder="سيظهر ملف SRT هنا بعد تسجيل التوقيتات..."></textarea>
-      <div class="tap-sync-actions">
-        <button type="button" class="tap-sync-copy primary" disabled><i class="fa-regular fa-copy"></i> نسخ SRT</button>
-      </div>
+      <div class="auto-transcribe-status" role="status" aria-live="polite">جاهز لتحليل صوت هذه الشارة.</div>
+      <textarea class="auto-transcribe-output" rows="10" spellcheck="false" placeholder="ستظهر الترجمة المتزامنة بصيغة SRT هنا بعد اكتمال التحليل..."></textarea>
+      <div class="auto-transcribe-note">طريقة النشر: راجع النص، ثم انسخ SRT والصقه في خلية العمود F المقابلة لهذه الشارة في Google Sheets. بعد حفظ الجدول، سيقرأ المشغّل الترجمة المحفوظة تلقائياً للزوار دون إعادة تحليل الصوت.</div>
     </section>
   `;
 
@@ -1088,180 +977,137 @@ function createPlayer(record) {
   });
 
 
-  // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
-  const tapSyncPanel = card.querySelector(".tap-sync-panel");
-  const isTapSyncAdmin = new URLSearchParams(location.search).get("admin") === "1";
-  tapSyncPanel.hidden = !isTapSyncAdmin;
-  if (isTapSyncAdmin) {
-    const syncInput = tapSyncPanel.querySelector(".tap-sync-input");
-    const syncStart = tapSyncPanel.querySelector(".tap-sync-start");
-    const syncRecord = tapSyncPanel.querySelector(".tap-sync-record");
-    const syncBack = tapSyncPanel.querySelector(".tap-sync-back");
-    const syncReset = tapSyncPanel.querySelector(".tap-sync-reset");
-    const syncCopy = tapSyncPanel.querySelector(".tap-sync-copy");
-    const syncCurrent = tapSyncPanel.querySelector(".tap-sync-current-text");
-    const syncStatus = tapSyncPanel.querySelector(".tap-sync-status");
-    const syncLines = tapSyncPanel.querySelector(".tap-sync-lines");
-    const syncOutput = tapSyncPanel.querySelector(".tap-sync-output");
-    const SYNC_DEFAULT_MS = 3000;
-    let syncTexts = [];
-    let syncTimings = [];
-    let syncActiveIndex = -1;
-    let syncNextIndex = 0;
-    let syncStarted = false;
-    let syncFinished = false;
+  // الترجمة التلقائية: تستفيد من Worker Whisper الموجود، ولا تغيّر نظام الترجمة الحالي.
+  const autoTranscribePanel = card.querySelector(".auto-transcribe-panel");
+  const isAutoTranscribeAdmin = new URLSearchParams(location.search).get("admin") === "1";
+  autoTranscribePanel.hidden = !isAutoTranscribeAdmin;
+  if (isAutoTranscribeAdmin) {
+    const autoStartButton = autoTranscribePanel.querySelector(".auto-transcribe-start");
+    const autoCopyButton = autoTranscribePanel.querySelector(".auto-transcribe-copy");
+    const autoStatus = autoTranscribePanel.querySelector(".auto-transcribe-status");
+    const autoOutput = autoTranscribePanel.querySelector(".auto-transcribe-output");
+    const TRANSCRIBE_ENDPOINT = "https://majd-drama-ai.sultan2021alamoudi.workers.dev/player/transcribe";
 
-    const syncTime = seconds => {
-      const ms = Math.max(0, Math.round((Number(seconds) || 0) * 1000));
-      const hh = String(Math.floor(ms / 3600000)).padStart(2, "0");
-      const mm = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
-      const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
-      const milli = String(ms % 1000).padStart(3, "0");
-      return hh + ":" + mm + ":" + ss + "," + milli;
-    };
-    const syncDurationMs = () => Number.isFinite(audio.duration) && audio.duration > 0
-      ? Math.round(audio.duration * 1000) : 0;
-    const syncNowMs = () => Math.max(0, Math.round((audio.currentTime || 0) * 1000));
-    const syncCloseEnd = (startMs, requestedMs) => {
-      let endMs = requestedMs > startMs ? requestedMs : startMs + SYNC_DEFAULT_MS;
-      const durationMs = syncDurationMs();
-      if (durationMs > startMs) endMs = Math.min(endMs, durationMs);
-      if (endMs <= startMs) endMs = startMs + SYNC_DEFAULT_MS;
-      return endMs;
-    };
-    const syncBuildSrt = () => syncTimings.map((item, index) =>
-      (index + 1) + "\n" + syncTime(item.start / 1000) + " --> " +
-      syncTime(item.end / 1000) + "\n" + syncTexts[index]
-    ).join("\n\n");
-    const syncRender = () => {
-      syncCurrent.textContent = syncFinished
-        ? "اكتملت المزامنة — يمكنك نسخ ملف SRT."
-        : syncActiveIndex >= 0
-          ? syncTexts[syncActiveIndex]
-          : syncStarted && syncNextIndex < syncTexts.length
-            ? "التالي: " + syncTexts[syncNextIndex]
-            : "ألصق النص ثم اضغط «بدء المزامنة»";
-      syncLines.replaceChildren();
-      syncTexts.forEach((line, index) => {
-        const row = document.createElement("div");
-        row.className = "tap-sync-line" +
-          (index === syncActiveIndex ? " active" : "") +
-          (syncTimings[index] ? " done" : "");
-        const num = document.createElement("span");
-        num.className = "num";
-        num.textContent = String(index + 1);
-        const words = document.createElement("span");
-        words.className = "words";
-        words.textContent = line;
-        const times = document.createElement("span");
-        times.className = "times";
-        const timing = syncTimings[index];
-        times.textContent = timing
-          ? syncTime(timing.start / 1000) + " → " + syncTime(timing.end / 1000)
-          : (index === syncActiveIndex ? "قيد التسجيل" : "—");
-        row.append(num, words, times);
-        syncLines.appendChild(row);
-      });
-      syncOutput.value = syncBuildSrt();
-      syncRecord.disabled = !syncStarted || syncFinished || !syncTexts.length;
-      syncBack.disabled = !syncStarted || (!syncTimings.length && syncActiveIndex <= 0);
-      syncCopy.disabled = syncTimings.length === 0;
-      syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
-    };
-    const syncBegin = () => {
-      syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-      syncTimings = [];
-      syncActiveIndex = -1;
-      syncNextIndex = 0;
-      syncFinished = false;
-      syncStarted = syncTexts.length > 0;
-      syncStatus.textContent = syncStarted
-        ? "تم تجهيز " + syncTexts.length + " سطرًا. اضغط التسجيل عند بداية السطر الأول."
-        : "أدخل سطرًا واحدًا على الأقل للبدء.";
-      syncRender();
-    };
-    const syncStep = () => {
-      if (!syncStarted || syncFinished) return;
-      const now = syncNowMs();
-      if (syncActiveIndex === -1) {
-        syncActiveIndex = 0;
-        syncTimings[0] = {start:now, end:null};
-        syncNextIndex = 1;
-        syncStatus.textContent = "بدأ تسجيل السطر 1 عند " + syncTime(now / 1000);
-      } else if (syncNextIndex < syncTexts.length) {
-        const previous = syncTimings[syncActiveIndex];
-        previous.end = syncCloseEnd(previous.start, now);
-        syncActiveIndex = syncNextIndex;
-        syncTimings[syncActiveIndex] = {start:now, end:null};
-        syncNextIndex++;
-        syncStatus.textContent = "تم إغلاق السطر " + syncActiveIndex + " وبدأ السطر " +
-          (syncActiveIndex + 1) + " عند " + syncTime(now / 1000);
+    function autoSrtTime(value) {
+      const ms = Math.max(0, Math.round(Number(value || 0) * 1000));
+      const hours = String(Math.floor(ms / 3600000)).padStart(2, "0");
+      const minutes = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+      const seconds = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+      const millis = String(ms % 1000).padStart(3, "0");
+      return hours + ":" + minutes + ":" + seconds + "," + millis;
+    }
+
+    function autoParseVttTime(value) {
+      const clean = String(value || "").trim().replace(",", ".");
+      const parts = clean.split(":");
+      let seconds = 0;
+      if (parts.length === 3) {
+        seconds = Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+      } else if (parts.length === 2) {
+        seconds = Number(parts[0]) * 60 + Number(parts[1]);
       } else {
-        const last = syncTimings[syncActiveIndex];
-        last.end = syncCloseEnd(last.start, now);
-        syncFinished = true;
-        syncStatus.textContent = "اكتملت جميع السطور. آخر توقيت: " + syncTime(last.end / 1000);
+        seconds = Number(clean);
       }
-      syncRender();
-    };
-    const syncUndo = () => {
-      if (!syncStarted) return;
-      if (syncActiveIndex > 0) {
-        syncTimings.length = syncActiveIndex;
-        syncActiveIndex--;
-        syncTimings[syncActiveIndex] = {start:syncNowMs(), end:null};
-        syncNextIndex = syncActiveIndex + 1;
-        syncFinished = false;
-        syncStatus.textContent = "أعد تسجيل السطر " + (syncActiveIndex + 1) + " من الموضع الحالي.";
-      } else if (syncActiveIndex === 0) {
-        syncTimings = [];
-        syncTimings[0] = {start:syncNowMs(), end:null};
-        syncNextIndex = 1;
-        syncStatus.textContent = "أعيد بدء توقيت السطر الأول.";
-      } else if (syncFinished && syncTimings.length) {
-        const lastIndex = syncTimings.length - 1;
-        syncTimings[lastIndex] = {start:syncNowMs(), end:null};
-        syncActiveIndex = lastIndex;
-        syncNextIndex = syncTexts.length;
-        syncFinished = false;
-        syncStatus.textContent = "أعد تسجيل توقيت السطر الأخير.";
+      return Number.isFinite(seconds) ? seconds : NaN;
+    }
+
+    function autoBuildSrt(data) {
+      let segments = Array.isArray(data.segments) ? data.segments : [];
+      segments = segments.map(item => ({
+        start: Number(item.start),
+        end: Number(item.end),
+        text: String(item.text || "").replace(/<[^>]*>/g, "").trim()
+      })).filter(item =>
+        Number.isFinite(item.start) && Number.isFinite(item.end) &&
+        item.end > item.start && item.text
+      );
+
+      if (!segments.length && typeof data.vtt === "string") {
+        const rows = data.vtt.replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
+        for (let i = 0; i < rows.length; i++) {
+          const match = rows[i].match(/((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})\s+-->\s+((?:\d{2}:)?\d{2}:\d{2}[.,]\d{3})/);
+          if (!match) continue;
+          const start = autoParseVttTime(match[1]);
+          const end = autoParseVttTime(match[2]);
+          const textParts = [];
+          for (i++; i < rows.length && rows[i].trim(); i++) {
+            if (!/^NOTE\b/.test(rows[i].trim())) textParts.push(rows[i].trim());
+          }
+          const text = textParts.join(" ").replace(/<[^>]*>/g, "").trim();
+          if (Number.isFinite(start) && Number.isFinite(end) && end > start && text) {
+            segments.push({start, end, text});
+          }
+        }
       }
-      syncRender();
-    };
-    syncStart.addEventListener("click", syncBegin);
-    syncRecord.addEventListener("click", syncStep);
-    syncBack.addEventListener("click", syncUndo);
-    syncReset.addEventListener("click", () => {
-      syncTimings = [];
-      syncActiveIndex = -1;
-      syncNextIndex = 0;
-      syncStarted = false;
-      syncFinished = false;
-      syncStatus.textContent = "تمت إعادة الضبط. اضغط «بدء المزامنة» للبدء من جديد.";
-      syncRender();
-    });
-    syncCopy.addEventListener("click", async () => {
-      const output = syncBuildSrt();
+
+      segments.sort((a, b) => a.start - b.start);
+      return segments.map((item, index) =>
+        (index + 1) + "\n" + autoSrtTime(item.start) + " --> " +
+        autoSrtTime(item.end) + "\n" + item.text
+      ).join("\n\n");
+    }
+
+    autoStartButton.addEventListener("click", async () => {
+      if (!record.audio || !/^https:\/\//i.test(String(record.audio))) {
+        autoStatus.textContent = "رابط ملف الصوت غير صالح أو غير متاح.";
+        return;
+      }
+      autoStartButton.disabled = true;
+      autoCopyButton.disabled = true;
+      autoOutput.value = "";
+      autoStatus.textContent = "جارٍ إرسال صوت الشارة إلى محرك التعرف على الكلام... قد يستغرق التحليل بعض الوقت.";
       try {
-        await navigator.clipboard.writeText(output);
-        syncStatus.textContent = "تم نسخ SRT. الصقه مباشرة في العمود F في Google Sheets.";
-      } catch {
-        syncOutput.focus();
-        syncOutput.select();
-        syncStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد النص لنسخه يدويًا.";
+        const response = await fetch(TRANSCRIBE_ENDPOINT, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({audioUrl: String(record.audio)})
+        });
+        let result;
+        try { result = await response.json(); }
+        catch { throw new Error("استجابة غير مفهومة من خدمة الترجمة."); }
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "تعذر تحليل الصوت. حاول مرة أخرى.");
+        }
+
+        const srt = autoBuildSrt(result);
+        if (!srt) {
+          throw new Error("تم تحليل الصوت، لكن المحرك لم يرجع توقيتات قابلة للتحويل إلى SRT.");
+        }
+
+        autoOutput.value = srt;
+        autoCopyButton.disabled = false;
+
+        // معاينة الترجمة الجديدة فوراً داخل المشغل، دون استبدال ترجمة Google Sheets.
+        const parsedPreview = parseTranslation(srt);
+        translation.lines = parsedPreview.lines;
+        translation.plain = "";
+        const oldTranscriptList = translationArea.querySelector(".transcript-list");
+        if (oldTranscriptList) oldTranscriptList.remove();
+        if (transcriptEnabled) buildTranscriptList();
+        lastRenderedLine = -1;
+        lastActiveTranscriptLine = -2;
+        audio.dispatchEvent(new Event("timeupdate"));
+
+        autoStatus.textContent = "اكتملت الترجمة: " + translation.lines.length +
+          " مقطعاً. راجع النص والتوقيتات، ثم انسخه إلى العمود F لاعتماده للزوار.";
+      } catch (error) {
+        autoStatus.textContent = error.message || "حدث خطأ أثناء إنشاء الترجمة.";
+      } finally {
+        autoStartButton.disabled = false;
       }
     });
-    // Space يسجل التوقيت بدل تشغيل/إيقاف الصوت، ما دام التركيز ليس داخل حقل كتابة.
-    window.addEventListener("keydown", event => {
-      if (event.code !== "Space" || event.repeat || tapSyncPanel.hidden || !syncStarted) return;
-      const target = event.target;
-      if (target && (target.isContentEditable ||
-          ["TEXTAREA","INPUT","SELECT"].includes(target.tagName))) return;
-      event.preventDefault();
-      event.stopPropagation();
-      syncStep();
-    }, true);
-    syncRender();
+
+    autoCopyButton.addEventListener("click", async () => {
+      if (!autoOutput.value.trim()) return;
+      try {
+        await navigator.clipboard.writeText(autoOutput.value);
+        autoStatus.textContent = "تم نسخ ملف SRT. الصقه في العمود F في Google Sheets ثم احفظ الجدول.";
+      } catch {
+        autoOutput.focus();
+        autoOutput.select();
+        autoStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد SRT لنسخه يدوياً.";
+      }
+    });
   }
 
   const translationButton = card.querySelector(".translation-toggle");
