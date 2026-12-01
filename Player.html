@@ -650,6 +650,34 @@ body.translation-focus-lock .translation-area.translation-focus {
   }
 }
 
+
+/* Tap-to-Sync: أداة الإدارة فقط */
+.tap-sync-panel[hidden]{display:none!important}
+.tap-sync-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tap-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tap-sync-heading strong{font-size:1.08rem;color:#e0f2fe}
+.tap-sync-hint{color:#94a3b8;font-size:.88rem;line-height:1.7}
+.tap-sync-panel textarea,.tap-sync-output{width:100%;min-height:130px;resize:vertical;direction:rtl;text-align:right;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font:inherit;line-height:1.8;outline:none}
+.tap-sync-panel textarea:focus,.tap-sync-output:focus{border-color:#38bdf8}
+.tap-sync-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tap-sync-actions button{flex:1 1 125px;min-height:44px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-actions button.primary{background:#0369a1;border-color:#0284c7}
+.tap-sync-actions button.danger{background:#7f1d1d;border-color:#991b1b}
+.tap-sync-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tap-sync-current{padding:13px;border-radius:12px;background:rgba(2,132,199,.13);border:1px solid rgba(56,189,248,.35);line-height:1.8}
+.tap-sync-current small{display:block;color:#7dd3fc;margin-bottom:4px}
+.tap-sync-current strong{display:block;font-size:1.12rem;overflow-wrap:anywhere}
+.tap-sync-status{color:#cbd5e1;font-size:.9rem;min-height:1.5em}
+.tap-sync-lines{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.tap-sync-line{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:start;padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.025)}
+.tap-sync-line.active{border-color:#38bdf8;background:rgba(2,132,199,.16)}
+.tap-sync-line.done{border-color:rgba(16,185,129,.25)}
+.tap-sync-line .num{color:#7dd3fc;font-weight:800}
+.tap-sync-line .words{line-height:1.7;overflow-wrap:anywhere}
+.tap-sync-line .times{direction:ltr;text-align:left;color:#94a3b8;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tap-sync-output{direction:ltr;text-align:left;white-space:pre;min-height:180px;font-family:ui-monospace,monospace;font-size:.85rem}
+@media(max-width:520px){.tap-sync-panel{padding:12px}.tap-sync-line{grid-template-columns:30px minmax(0,1fr)}.tap-sync-line .times{grid-column:2;text-align:right}}
+
 .players-search-wrap{grid-column:1/-1;width:100%;max-width:760px;justify-self:center;position:relative;margin:0 auto 2px}
 .players-search{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:#1e293b;color:#f8fafc;font:inherit;font-size:1rem;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .players-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
@@ -1032,6 +1060,183 @@ function createPlayer(record) {
       window.prompt("انسخ كود التضمين:", snippet);
     }
   });
+
+
+  // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
+  const tapSyncPanel = card.querySelector(".tap-sync-panel");
+  const isTapSyncAdmin = new URLSearchParams(location.search).get("admin") === "1";
+  tapSyncPanel.hidden = !isTapSyncAdmin;
+  if (isTapSyncAdmin) {
+    const syncInput = tapSyncPanel.querySelector(".tap-sync-input");
+    const syncStart = tapSyncPanel.querySelector(".tap-sync-start");
+    const syncRecord = tapSyncPanel.querySelector(".tap-sync-record");
+    const syncBack = tapSyncPanel.querySelector(".tap-sync-back");
+    const syncReset = tapSyncPanel.querySelector(".tap-sync-reset");
+    const syncCopy = tapSyncPanel.querySelector(".tap-sync-copy");
+    const syncCurrent = tapSyncPanel.querySelector(".tap-sync-current-text");
+    const syncStatus = tapSyncPanel.querySelector(".tap-sync-status");
+    const syncLines = tapSyncPanel.querySelector(".tap-sync-lines");
+    const syncOutput = tapSyncPanel.querySelector(".tap-sync-output");
+    const SYNC_DEFAULT_MS = 3000;
+    let syncTexts = [];
+    let syncTimings = [];
+    let syncActiveIndex = -1;
+    let syncNextIndex = 0;
+    let syncStarted = false;
+    let syncFinished = false;
+
+    const syncTime = seconds => {
+      const ms = Math.max(0, Math.round((Number(seconds) || 0) * 1000));
+      const hh = String(Math.floor(ms / 3600000)).padStart(2, "0");
+      const mm = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+      const milli = String(ms % 1000).padStart(3, "0");
+      return hh + ":" + mm + ":" + ss + "," + milli;
+    };
+    const syncDurationMs = () => Number.isFinite(audio.duration) && audio.duration > 0
+      ? Math.round(audio.duration * 1000) : 0;
+    const syncNowMs = () => Math.max(0, Math.round((audio.currentTime || 0) * 1000));
+    const syncCloseEnd = (startMs, requestedMs) => {
+      let endMs = requestedMs > startMs ? requestedMs : startMs + SYNC_DEFAULT_MS;
+      const durationMs = syncDurationMs();
+      if (durationMs > startMs) endMs = Math.min(endMs, durationMs);
+      if (endMs <= startMs) endMs = startMs + SYNC_DEFAULT_MS;
+      return endMs;
+    };
+    const syncBuildSrt = () => syncTimings.map((item, index) =>
+      (index + 1) + "\n" + syncTime(item.start / 1000) + " --> " +
+      syncTime(item.end / 1000) + "\n" + syncTexts[index]
+    ).join("\n\n");
+    const syncRender = () => {
+      syncCurrent.textContent = syncFinished
+        ? "اكتملت المزامنة — يمكنك نسخ ملف SRT."
+        : syncActiveIndex >= 0
+          ? syncTexts[syncActiveIndex]
+          : syncStarted && syncNextIndex < syncTexts.length
+            ? "التالي: " + syncTexts[syncNextIndex]
+            : "ألصق النص ثم اضغط «بدء المزامنة»";
+      syncLines.replaceChildren();
+      syncTexts.forEach((line, index) => {
+        const row = document.createElement("div");
+        row.className = "tap-sync-line" +
+          (index === syncActiveIndex ? " active" : "") +
+          (syncTimings[index] ? " done" : "");
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(index + 1);
+        const words = document.createElement("span");
+        words.className = "words";
+        words.textContent = line;
+        const times = document.createElement("span");
+        times.className = "times";
+        const timing = syncTimings[index];
+        times.textContent = timing
+          ? syncTime(timing.start / 1000) + " → " + syncTime(timing.end / 1000)
+          : (index === syncActiveIndex ? "قيد التسجيل" : "—");
+        row.append(num, words, times);
+        syncLines.appendChild(row);
+      });
+      syncOutput.value = syncBuildSrt();
+      syncRecord.disabled = !syncStarted || syncFinished || !syncTexts.length;
+      syncBack.disabled = !syncStarted || (!syncTimings.length && syncActiveIndex <= 0);
+      syncCopy.disabled = syncTimings.length === 0;
+      syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
+    };
+    const syncBegin = () => {
+      syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      syncTimings = [];
+      syncActiveIndex = -1;
+      syncNextIndex = 0;
+      syncFinished = false;
+      syncStarted = syncTexts.length > 0;
+      syncStatus.textContent = syncStarted
+        ? "تم تجهيز " + syncTexts.length + " سطرًا. اضغط التسجيل عند بداية السطر الأول."
+        : "أدخل سطرًا واحدًا على الأقل للبدء.";
+      syncRender();
+    };
+    const syncStep = () => {
+      if (!syncStarted || syncFinished) return;
+      const now = syncNowMs();
+      if (syncActiveIndex === -1) {
+        syncActiveIndex = 0;
+        syncTimings[0] = {start:now, end:null};
+        syncNextIndex = 1;
+        syncStatus.textContent = "بدأ تسجيل السطر 1 عند " + syncTime(now / 1000);
+      } else if (syncNextIndex < syncTexts.length) {
+        const previous = syncTimings[syncActiveIndex];
+        previous.end = syncCloseEnd(previous.start, now);
+        syncActiveIndex = syncNextIndex;
+        syncTimings[syncActiveIndex] = {start:now, end:null};
+        syncNextIndex++;
+        syncStatus.textContent = "تم إغلاق السطر " + syncActiveIndex + " وبدأ السطر " +
+          (syncActiveIndex + 1) + " عند " + syncTime(now / 1000);
+      } else {
+        const last = syncTimings[syncActiveIndex];
+        last.end = syncCloseEnd(last.start, now);
+        syncFinished = true;
+        syncStatus.textContent = "اكتملت جميع السطور. آخر توقيت: " + syncTime(last.end / 1000);
+      }
+      syncRender();
+    };
+    const syncUndo = () => {
+      if (!syncStarted) return;
+      if (syncActiveIndex > 0) {
+        syncTimings.length = syncActiveIndex;
+        syncActiveIndex--;
+        syncTimings[syncActiveIndex] = {start:syncNowMs(), end:null};
+        syncNextIndex = syncActiveIndex + 1;
+        syncFinished = false;
+        syncStatus.textContent = "أعد تسجيل السطر " + (syncActiveIndex + 1) + " من الموضع الحالي.";
+      } else if (syncActiveIndex === 0) {
+        syncTimings = [];
+        syncTimings[0] = {start:syncNowMs(), end:null};
+        syncNextIndex = 1;
+        syncStatus.textContent = "أعيد بدء توقيت السطر الأول.";
+      } else if (syncFinished && syncTimings.length) {
+        const lastIndex = syncTimings.length - 1;
+        syncTimings[lastIndex] = {start:syncNowMs(), end:null};
+        syncActiveIndex = lastIndex;
+        syncNextIndex = syncTexts.length;
+        syncFinished = false;
+        syncStatus.textContent = "أعد تسجيل توقيت السطر الأخير.";
+      }
+      syncRender();
+    };
+    syncStart.addEventListener("click", syncBegin);
+    syncRecord.addEventListener("click", syncStep);
+    syncBack.addEventListener("click", syncUndo);
+    syncReset.addEventListener("click", () => {
+      syncTimings = [];
+      syncActiveIndex = -1;
+      syncNextIndex = 0;
+      syncStarted = false;
+      syncFinished = false;
+      syncStatus.textContent = "تمت إعادة الضبط. اضغط «بدء المزامنة» للبدء من جديد.";
+      syncRender();
+    });
+    syncCopy.addEventListener("click", async () => {
+      const output = syncBuildSrt();
+      try {
+        await navigator.clipboard.writeText(output);
+        syncStatus.textContent = "تم نسخ SRT. الصقه مباشرة في العمود F في Google Sheets.";
+      } catch {
+        syncOutput.focus();
+        syncOutput.select();
+        syncStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد النص لنسخه يدويًا.";
+      }
+    });
+    // Space يسجل التوقيت بدل تشغيل/إيقاف الصوت، ما دام التركيز ليس داخل حقل كتابة.
+    window.addEventListener("keydown", event => {
+      if (event.code !== "Space" || event.repeat || tapSyncPanel.hidden || !syncStarted) return;
+      const target = event.target;
+      if (target && (target.isContentEditable ||
+          ["TEXTAREA","INPUT","SELECT"].includes(target.tagName))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      syncStep();
+    }, true);
+    syncRender();
+  }
 
   const translationButton = card.querySelector(".translation-toggle");
   const transcriptButton = card.querySelector(".transcript-toggle");
