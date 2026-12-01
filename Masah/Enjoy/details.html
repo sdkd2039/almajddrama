@@ -446,6 +446,55 @@
                 grid-column: span 1;
             }
         }
+
+        /* زر هادف (سين) بلون وشعار مختلف */
+        :root {
+            --btn-hadif-bg: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            --btn-hadif-border: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-hadif {
+            background: var(--btn-hadif-bg);
+            color: #ffffff;
+            border: 1px solid var(--btn-hadif-border);
+        }
+
+        .btn-hadif:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+            filter: brightness(1.12);
+        }
+
+        .hadif-logo {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* عمود البوستر: الأزرار تحت الصورة في اللابتوب، وتحت القناة في الجوال */
+        .poster-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .actions-desktop { display: none; }
+
+        @media (min-width: 769px) {
+            .poster-col {
+                width: 40%;
+                flex-shrink: 0;
+            }
+
+            .poster-col .poster-box { width: 100%; }
+
+            .actions-desktop { display: flex; }
+
+            .actions-mobile { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -459,9 +508,18 @@
 
             <!-- المحتوى الرئيسي -->
             <div class="main-content">
-                <!-- بوستر المسلسل -->
-                <div class="poster-box">
-                    <img src="https://file.garden/ao7xEgCEriMlir-p/photo/Enjoy.png" alt="بوستر بالهنا">
+                <!-- بوستر المسلسل + أزرار المشاهدة (اللابتوب) -->
+                <div class="poster-col">
+                    <div class="poster-box">
+                        <img src="https://file.garden/ao7xEgCEriMlir-p/photo/Enjoy.png" alt="بوستر بالهنا">
+                    </div>
+
+                    <div class="action-buttons actions-desktop">
+                        <a href="https://youtube.com/playlist?list=PLD9Sg1EyW6000O1VXf95e9p5L7hcFGfbr&amp;si=MCobr2itBr87hrqh" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
+                            <span>لمشاهدة المقتطفات عبر</span>
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- قسم التفاصيل -->
@@ -520,8 +578,8 @@
                         </div>
                     </div>
 
-                    <!-- أزرار التفاعل -->
-                    <div class="action-buttons">
+                    <!-- أزرار التفاعل (الجوال) -->
+                    <div class="action-buttons actions-mobile">
                         <a href="https://youtube.com/playlist?list=PLD9Sg1EyW6000O1VXf95e9p5L7hcFGfbr&amp;si=MCobr2itBr87hrqh" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
                             <span>لمشاهدة المقتطفات عبر</span>
                             <i class="fa-brands fa-youtube"></i>
