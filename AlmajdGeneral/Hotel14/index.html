@@ -28,11 +28,11 @@
     --line:rgba(255,255,255,.07);
     --text:#f6efe4;            /* أبيض دافئ للنصوص */
     --muted:#bdb3a5;
-    --copper:#d4793a;          /* برتقالي نحاسي للعناوين والأزرار المهمة */
-    --copper-light:#e9a06a;
-    --copper-dark:#a95a26;
-    --copper-grad:linear-gradient(135deg,#e08a4a,#b9652c);
-    --glow:0 0 0 1px rgba(212,121,58,.55),0 6px 18px rgba(212,121,58,.22); /* توهج نحاسي خفيف */
+    --copper:#2f8fe0;          /* برتقالي أزرق للعناوين والأزرار المهمة */
+    --copper-light:#7cbcf2;
+    --copper-dark:#1d64a8;
+    --copper-grad:linear-gradient(135deg,#45a3f2,#1f6fc0);
+    --glow:0 0 0 1px rgba(47,143,224,.55),0 6px 18px rgba(47,143,224,.22); /* توهج أزرق خفيف */
     --radius:18px;
 
     /* ===== مقاسات المشغل الصوتي ===== */
@@ -51,10 +51,10 @@
     background:linear-gradient(180deg,#1a1a1a,var(--bg) 40%,var(--bg-deep));
     background-attachment:fixed;
   }
-  /* لمعة نحاسية خافتة جداً أعلى الصفحة تتنفس ببطء */
+  /* لمعة أزرقة خافتة جداً أعلى الصفحة تتنفس ببطء */
   body::before{
     content:"";position:fixed;inset:0 0 auto 0;height:380px;z-index:-1;pointer-events:none;
-    background:radial-gradient(50% 100% at 50% 0%,rgba(212,121,58,.12),transparent 72%);
+    background:radial-gradient(50% 100% at 50% 0%,rgba(47,143,224,.12),transparent 72%);
     animation:breathe 22s ease-in-out infinite;
   }
   @keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
@@ -68,7 +68,7 @@
     line-height:1.6;               /* مساحة كافية لنقاط الياء */
     padding-bottom:.08em;margin-bottom:8px;
     color:var(--copper);           /* لون صريح بدل التدرج حتى لا تُقص النقاط */
-    text-shadow:0 2px 14px rgba(212,121,58,.18);
+    text-shadow:0 2px 14px rgba(47,143,224,.18);
   }
   .details-btn{
     display:inline-flex;align-items:center;gap:8px;
@@ -97,7 +97,7 @@
   .parts-nav button:hover,.parts-nav button:focus-visible{color:var(--text);box-shadow:var(--glow);outline:none}
   .parts-nav button[aria-selected="true"]{
     color:#fff8ef;background:var(--copper-grad);border-color:transparent;
-    box-shadow:0 4px 14px rgba(212,121,58,.28);
+    box-shadow:0 4px 14px rgba(47,143,224,.28);
   }
 
   /* بطاقة الجزء: رمادي معدني */
