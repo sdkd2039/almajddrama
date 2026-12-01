@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>عالم سعيد</title>
+<link rel="icon" type="image/png" href="https://i.ibb.co/ccsCcjDf/Dramaintrosalmajd.png">
+<link rel="apple-touch-icon" href="https://i.ibb.co/ccsCcjDf/Dramaintrosalmajd.png">
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://almajddrama.giize.com">
+<link rel="preload" as="font" type="font/ttf" crossorigin
+      href="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Majd2-Bold.ttf">
+<style>
+  @font-face{
+    font-family:"Majd2";
+    src:url("https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Majd2-Bold.ttf") format("truetype");
+    font-weight:100 900;font-style:normal;font-display:swap;
+  }
+
+  :root{
+    /* ===== لوحة الألوان ===== */
+    --bg:#141414;              /* خلفية فحمية داكنة */
+    --bg-deep:#0e0e0e;
+    --card:#2b2e33;            /* رمادي معدني للبطاقات */
+    --card-2:#353940;
+    --card-edge:#41464e;
+    --line:rgba(255,255,255,.07);
+    --text:#f6efe4;            /* أبيض دافئ للنصوص */
+    --muted:#bdb3a5;
+    --copper:#d4793a;          /* برتقالي نحاسي للعناوين والأزرار المهمة */
+    --copper-light:#e9a06a;
+    --copper-dark:#a95a26;
+    --copper-grad:linear-gradient(135deg,#e08a4a,#b9652c);
+    --glow:0 0 0 1px rgba(212,121,58,.55),0 6px 18px rgba(212,121,58,.22); /* توهج نحاسي خفيف */
+    --radius:18px;
+
+    /* ===== مقاسات المشغل الصوتي ===== */
+    --player-max-w:100%;
+    --player-h-natural:680px;
+    --player-h-expanded:1500px;   /* الجوال */
+  }
+  @media (min-width:768px){  :root{ --player-h-expanded:1300px; } }                      /* التابلت */
+  @media (min-width:1024px){ :root{ --player-max-w:900px; --player-h-expanded:1100px; } } /* الكمبيوتر */
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Majd2","Tajawal","Segoe UI",Tahoma,sans-serif;
+    color:var(--text);line-height:1.7;min-height:100vh;overflow-x:hidden;
+    background:linear-gradient(180deg,#1a1a1a,var(--bg) 40%,var(--bg-deep));
+    background-attachment:fixed;
+  }
+  /* لمعة نحاسية خافتة جداً أعلى الصفحة تتنفس ببطء */
+  body::before{
+    content:"";position:fixed;inset:0 0 auto 0;height:380px;z-index:-1;pointer-events:none;
+    background:radial-gradient(50% 100% at 50% 0%,rgba(212,121,58,.12),transparent 72%);
+    animation:breathe 22s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+
+  .wrap{width:100%;max-width:960px;margin:0 auto;padding:0 16px 48px}
+
+  /* العنوان */
+  .page-head{text-align:center;padding:30px 0 18px}
+  .page-head h1{
+    font-size:clamp(2.1rem,8vw,3rem);
+    line-height:1.6;               /* مساحة كافية لنقاط الياء */
+    padding-bottom:.08em;margin-bottom:8px;
+    color:var(--copper);           /* لون صريح بدل التدرج حتى لا تُقص النقاط */
+    text-shadow:0 2px 14px rgba(212,121,58,.18);
+  }
+  .details-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    text-decoration:none;color:var(--text);font-size:1rem;
+    padding:9px 20px;border-radius:999px;
+    background:var(--card);border:1px solid var(--card-edge);
+    transition:box-shadow .3s,border-color .3s,transform .3s;
+  }
+  .details-btn:hover,.details-btn:focus-visible{box-shadow:var(--glow);border-color:transparent;transform:translateY(-1px);outline:none}
+  .details-btn svg{width:18px;height:18px;color:var(--copper-light)}
+
+  /* أزرار الأجزاء */
+  .parts-nav{
+    position:sticky;top:0;z-index:20;
+    display:flex;gap:8px;padding:10px 0;margin-bottom:16px;
+    background:rgba(20,20,20,.92);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .parts-nav button{
+    flex:1;font:inherit;font-size:1.02rem;white-space:nowrap;cursor:pointer;
+    color:var(--muted);background:var(--card);
+    padding:9px 10px;border-radius:12px;border:1px solid var(--card-edge);
+    transition:color .3s,box-shadow .3s,background .3s;
+  }
+  .parts-nav button:hover,.parts-nav button:focus-visible{color:var(--text);box-shadow:var(--glow);outline:none}
+  .parts-nav button[aria-selected="true"]{
+    color:#fff8ef;background:var(--copper-grad);border-color:transparent;
+    box-shadow:0 4px 14px rgba(212,121,58,.28);
+  }
+
+  /* بطاقة الجزء: رمادي معدني */
+  .part{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--card-edge);border-radius:var(--radius);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.45);
+    padding:20px 20px 24px;
+    animation:fadeIn .5s ease;
+  }
+  .part[hidden]{display:none}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .label{display:flex;align-items:center;gap:8px;font-size:1.05rem;color:var(--copper-light);margin:2px 0 10px}
+  .label svg{width:20px;height:20px;color:var(--copper);flex-shrink:0}
+
+  .yt{
+    position:relative;width:100%;max-width:900px;margin:0 auto 22px;
+    aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;
+  }
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  @supports not (aspect-ratio:16/9){ .yt{height:0;padding-top:56.25%} }
+
+  .audio-box{width:100%;max-width:var(--player-max-w);margin:0 auto}
+  .audio-frame{
+    display:block;width:100%;border:0;border-radius:14px;overflow:hidden;
+    height:var(--player-h-natural);min-height:520px;background:var(--bg);
+    transition:height .5s ease;
+  }
+  .audio-box.expanded .audio-frame{height:var(--player-h-expanded)}
+  .expand-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:10px;padding:11px 16px;
+    font:inherit;font-size:1rem;color:var(--text);cursor:pointer;
+    background:var(--bg);border:1px solid var(--card-edge);border-radius:12px;
+    transition:box-shadow .3s,border-color .3s;
+  }
+  .expand-btn:hover,.expand-btn:focus-visible{box-shadow:var(--glow);border-color:transparent;outline:none}
+  .expand-btn svg{width:18px;height:18px;color:var(--copper);transition:transform .4s}
+  .audio-box.expanded .expand-btn svg{transform:rotate(180deg)}
+  .audio-box.auto .expand-btn{display:none}
+
+  /* زر "تصغير المشغل" العائم */
+  .float-collapse{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
+    display:flex;align-items:center;gap:8px;
+    font:inherit;font-size:1rem;color:#fff8ef;cursor:pointer;
+    padding:11px 22px;border:0;border-radius:999px;background:var(--copper-grad);
+    box-shadow:0 10px 26px rgba(0,0,0,.5);
+    transform:translate(-50%,140%);opacity:0;pointer-events:none;
+    transition:transform .35s ease,opacity .35s ease,box-shadow .3s;
+  }
+  .float-collapse.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .float-collapse:hover,.float-collapse:focus-visible{box-shadow:0 10px 26px rgba(0,0,0,.5),var(--glow);outline:none}
+  .float-collapse svg{width:18px;height:18px}
+
+  @media (max-width:1023px){
+    .wrap{padding:0 0 36px}
+    .page-head{padding-left:14px;padding-right:14px}
+    .parts-nav{padding-left:12px;padding-right:12px}
+    .part{border-radius:0;border-left:0;border-right:0;padding:16px 0 20px}
+    .label{padding:0 14px}
+    .yt,.audio-frame{border-radius:0}
+    .expand-btn{width:calc(100% - 28px);margin:10px 14px 0}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+
+  /* أزرار البداية / النهاية داخل الجزء */
+  .seg{
+    display:flex;gap:6px;padding:4px;margin:0 auto 16px;max-width:420px;
+    background:var(--bg);border:1px solid var(--card-edge);border-radius:12px;
+  }
+  .seg button{
+    flex:1;font:inherit;font-size:.98rem;cursor:pointer;white-space:nowrap;
+    color:var(--muted);background:transparent;border:0;border-radius:9px;padding:7px 10px;
+    transition:color .3s,background .3s,box-shadow .3s;
+  }
+  .seg button:hover,.seg button:focus-visible{color:var(--text);box-shadow:var(--glow);outline:none}
+  .seg button[aria-selected="true"]{color:#fff8ef;background:var(--copper-grad)}
+  .shara[hidden]{display:none}
+  .shara{animation:fadeIn .4s ease}
+  @media (max-width:1023px){ .seg{margin:0 14px 14px} }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="page-head">
+    <h1>عالم سعيد</h1>
+    <a class="details-btn" href="https://almajddrama.giize.com/Majdkids/World-Saaed/details" target="_top">
+      تفاصيل المسلسل
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+  </header>
+
+
+  <section class="part" id="main" role="tabpanel">
+    <div class="label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>شارة الفيديو</div>
+    <div class="yt">
+      <iframe class="yt-frame" src="https://www.youtube.com/embed/cs9qhnMQCuY?rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+        title="شارة الفيديو — الشارة" loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <div class="label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>الشارة الصوتية</div>
+    <div class="audio-box">
+      <iframe class="audio-frame" src="https://almajddrama.giize.com/Player.html?id=63&view=standalone"
+        title="الشارة الصوتية — الشارة" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen webkitallowfullscreen mozallowfullscreen scrolling="no"></iframe>
+      <button class="expand-btn" type="button" aria-expanded="false">
+        <span>توسيع المشغل</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+
+<button class="float-collapse" type="button" aria-hidden="true" tabindex="-1">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+  <span>تصغير المشغل</span>
+</button>
+
+<script>
+/* لا تحتاج تعديل أي شيء في هذا الجزء */
+(function(){
+  var tabs  = [].slice.call(document.querySelectorAll('.parts-nav button'));
+  var parts = [].slice.call(document.querySelectorAll('.part'));
+  var boxes = [].slice.call(document.querySelectorAll('.audio-box'));
+  var floatBtn = document.querySelector('.float-collapse');
+  var nav = document.querySelector('.parts-nav');
+
+  function isShown(el){ return !!(el && el.offsetParent !== null); }
+
+  /* ===== توسيع / تصغير المشغل ===== */
+  function setExpanded(box, on){
+    box.classList.toggle('expanded', on);
+    var btn = box.querySelector('.expand-btn');
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    btn.querySelector('span').textContent = on ? 'تصغير المشغل' : 'توسيع المشغل';
+    updateFloat();
+  }
+  function collapseAndReturn(box){
+    setExpanded(box, false);
+    var off = nav ? nav.offsetHeight : 0;
+    var y = box.getBoundingClientRect().top + window.pageYOffset - off - 12;
+    window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+  }
+  boxes.forEach(function(box){
+    box.querySelector('.expand-btn').addEventListener('click', function(){
+      if (box.classList.contains('expanded')) collapseAndReturn(box); else setExpanded(box, true);
+    });
+  });
+
+  /* زر التصغير العائم */
+  function activeBox(){
+    return boxes.filter(function(b){ return isShown(b) && b.classList.contains('expanded') && !b.classList.contains('auto'); })[0] || null;
+  }
+  function updateFloat(){
+    var box = activeBox(), show = false;
+    if (box){
+      var vh = window.innerHeight, r = box.getBoundingClientRect(),
+          b = box.querySelector('.expand-btn').getBoundingClientRect();
+      show = (r.top < vh && r.bottom > 0) && !(b.top < vh && b.bottom > 0);
+    }
+    floatBtn.classList.toggle('show', show);
+    floatBtn.setAttribute('aria-hidden', show ? 'false' : 'true');
+    floatBtn.tabIndex = show ? 0 : -1;
+  }
+  floatBtn.addEventListener('click', function(){ var b = activeBox(); if (b) collapseAndReturn(b); });
+  var ticking = false;
+  function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; updateFloat(); }); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+
+  /* إيقاف ما بداخل عنصر (فيديو + صوت) عند الانتقال لغيره */
+  function stopIn(el){
+    [].forEach.call(el.querySelectorAll('.yt-frame'), function(yt){
+      if (yt.contentWindow) yt.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), '*');
+    });
+    [].forEach.call(el.querySelectorAll('.audio-frame'), function(au){
+      var s = au.getAttribute('src'); if (s) au.setAttribute('src', s);
+    });
+    [].forEach.call(el.querySelectorAll('.audio-box'), function(b){ setExpanded(b, false); });
+  }
+
+  /* ===== أزرار الأجزاء ===== */
+  function showPart(id, scroll){
+    parts.forEach(function(p){
+      var on = p.id === id;
+      if (!on && !p.hidden) stopIn(p);
+      p.hidden = !on;
+    });
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.part === id ? 'true' : 'false'); });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    if (scroll && nav){
+      var navTop = nav.getBoundingClientRect().top + window.pageYOffset;
+      if (window.pageYOffset > navTop) window.scrollTo({top:navTop, behavior:'smooth'});
+    }
+    updateFloat();
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ showPart(t.dataset.part, true); }); });
+  var start = (location.hash || '').slice(1);
+  if (start && tabs.some(function(t){ return t.dataset.part === start; })) showPart(start, false);
+
+  /* ===== أزرار شارة البداية / النهاية ===== */
+  [].forEach.call(document.querySelectorAll('.seg'), function(seg){
+    var btns = [].slice.call(seg.querySelectorAll('button'));
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        btns.forEach(function(b){
+          var on = b === btn, el = document.getElementById(b.dataset.shara);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          if (!on && !el.hidden) stopIn(el);
+          el.hidden = !on;
+        });
+        updateFloat();
+      });
+    });
+  });
+
+  /* ===== ارتفاع تلقائي إذا أرسل المشغل ارتفاعه عبر postMessage ===== */
+  var frames = [].slice.call(document.querySelectorAll('.audio-frame'));
+  function readHeight(d){
+    if (typeof d === 'string'){ try { d = JSON.parse(d); } catch(e){ return null; } }
+    if (typeof d === 'number') return d;
+    if (!d || typeof d !== 'object') return null;
+    var h = parseFloat(d.height || d.frameHeight || d.iframeHeight || d.docHeight || d.scrollHeight ||
+            (d.data && (d.data.height || d.data.frameHeight)));
+    return isFinite(h) ? h : null;
+  }
+  window.addEventListener('message', function(e){
+    var frame = frames.filter(function(f){ return f.contentWindow === e.source; })[0];
+    if (!frame || /youtube/i.test(e.origin || '')) return;
+    var h = readHeight(e.data);
+    if (!h || h < 200 || h > 6000) return;
+    var box = frame.closest('.audio-box');
+    box.classList.add('auto'); box.classList.remove('expanded');
+    frame.style.minHeight = '0';
+    frame.style.height = Math.ceil(h + 4) + 'px';
+    updateFloat();
+  });
+})();
+</script>
+</body>
+</html>
