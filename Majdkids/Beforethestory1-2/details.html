@@ -426,6 +426,18 @@
             }
         }
 
+        /* مجموعة أزرار اليوتيوب: أيقونة كبيرة واحدة + الأزرار فوق بعض */
+        .yt-group { display: flex; gap: 10px; align-items: stretch; width: 100%; }
+        .yt-tile {
+            flex: 0 0 64px; display: flex; align-items: center; justify-content: center;
+            background: var(--btn-promo-bg); border: 1px solid var(--btn-promo-border);
+            border-radius: 12px; color: #fff; text-decoration: none; font-size: 1.9rem;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+        .yt-tile:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 10px 22px rgba(220, 38, 38, 0.32); }
+        .yt-stack { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
         /* زر هادف (سين) بلون وشعار مختلف */
         :root {
             --btn-hadif-bg: linear-gradient(135deg, #1f2937 0%, #111827 100%);
@@ -594,14 +606,13 @@
                     </div>
 
                     <div class="action-buttons actions-desktop">
-                        <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
-                            <i class="fa-brands fa-youtube"></i>
-                            <span>برومو المسلسل</span>
-                        </a>
-                        <a href="https://youtube.com/playlist?list=PLJLEQ92sgU-3ECskl-iptV2PQrlXLUGZS&amp;si=YTpxNAwT93z-4q9g" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
-                            <span>لمشاهدة المقتطفات عبر</span>
-                            <i class="fa-brands fa-youtube"></i>
-                        </a>
+                        <div class="yt-group">
+                            <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="yt-tile" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+                            <div class="yt-stack">
+                                <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>برومو المسلسل</span></a>
+                                <a href="https://youtube.com/playlist?list=PLJLEQ92sgU-3ECskl-iptV2PQrlXLUGZS&amp;si=YTpxNAwT93z-4q9g" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>لمشاهدة المقتطفات</span></a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -666,14 +677,13 @@
 
                     <!-- أزرار التفاعل (الجوال) -->
                     <div class="action-buttons actions-mobile">
-                        <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
-                            <i class="fa-brands fa-youtube"></i>
-                            <span>برومو المسلسل</span>
-                        </a>
-                        <a href="https://youtube.com/playlist?list=PLJLEQ92sgU-3ECskl-iptV2PQrlXLUGZS&amp;si=YTpxNAwT93z-4q9g" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo">
-                            <span>لمشاهدة المقتطفات عبر</span>
-                            <i class="fa-brands fa-youtube"></i>
-                        </a>
+                        <div class="yt-group">
+                            <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="yt-tile" aria-label="يوتيوب"><i class="fa-brands fa-youtube"></i></a>
+                            <div class="yt-stack">
+                                <a href="https://youtu.be/xzZhGKiJ2Tc?si=XLSZdzhrGk-jiSz0" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>برومو المسلسل</span></a>
+                                <a href="https://youtube.com/playlist?list=PLJLEQ92sgU-3ECskl-iptV2PQrlXLUGZS&amp;si=YTpxNAwT93z-4q9g" target="_blank" rel="noopener noreferrer" class="watch-btn btn-promo"><span>لمشاهدة المقتطفات</span></a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
