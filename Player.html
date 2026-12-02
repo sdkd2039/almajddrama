@@ -1060,8 +1060,9 @@ function createPlayer(record) {
   const embedButton = card.querySelector("button.embed-toggle");
   // واجهة التضمين لا تظهر للزوار العاديين؛ افتح لوحة النسخ بإضافة ?admin=1.
   const isEmbedAdmin = new URLSearchParams(location.search).get("admin") === "1";
-  embedButton.hidden = !isEmbedAdmin;
-  embedButton.addEventListener("click", async () => {
+  if (embedButton) {
+    embedButton.hidden = !isEmbedAdmin;
+    embedButton.addEventListener("click", async () => {
     const embedUrl = new URL("Player.html", location.href);
     embedUrl.searchParams.set("id", String(record.id));
     embedUrl.searchParams.set("view", "standalone");
@@ -1078,14 +1079,17 @@ function createPlayer(record) {
     } catch {
       window.prompt("انسخ كود التضمين:", snippet);
     }
-  });
+    });
+  }
 
 
   // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
   const tapSyncPanel = card.querySelector(".tap-sync-panel");
   const isTapSyncAdmin = new URLSearchParams(location.search).get("admin") === "1";
-  tapSyncPanel.hidden = !isTapSyncAdmin;
-  if (isTapSyncAdmin) {
+  if (tapSyncPanel) {
+    tapSyncPanel.hidden = !isTapSyncAdmin;
+  }
+  if (tapSyncPanel && isTapSyncAdmin) {
     const syncInput = tapSyncPanel.querySelector(".tap-sync-input");
     const syncStart = tapSyncPanel.querySelector(".tap-sync-start");
     const syncRecord = tapSyncPanel.querySelector(".tap-sync-record");
