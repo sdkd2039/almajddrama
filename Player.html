@@ -659,6 +659,16 @@ body.translation-focus-lock .translation-area.translation-focus {
 .tap-sync-hint{color:#94a3b8;font-size:.88rem;line-height:1.7}
 .tap-sync-panel textarea,.tap-sync-output{width:100%;min-height:130px;resize:vertical;direction:rtl;text-align:right;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font:inherit;line-height:1.8;outline:none}
 .tap-sync-panel textarea:focus,.tap-sync-output:focus{border-color:#38bdf8}
+
+.tap-sync-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tap-sync-edit-actions button{min-height:44px;padding:9px 14px;border:1px solid #0ea5e9;border-radius:10px;background:#0c4a6e;color:#f0f9ff;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-edit-actions button.tap-sync-apply{background:#26364d;border-color:#475569}
+.tap-sync-input{min-height:190px!important}
+.tap-sync-line{grid-template-columns:36px minmax(0,1fr) auto!important}
+.tap-sync-line .words{min-width:0;overflow-wrap:anywhere}
+.tap-sync-line button{padding:5px 9px;border:1px solid #475569;border-radius:8px;background:#26364d;color:#f8fafc;font:inherit;cursor:pointer}
+.tap-sync-line button:disabled{opacity:.4;cursor:not-allowed}
+
 .tap-sync-actions{display:flex;flex-wrap:wrap;gap:8px}
 .tap-sync-actions button{flex:1 1 125px;min-height:44px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
 .tap-sync-actions button.primary{background:#0369a1;border-color:#0284c7}
@@ -1028,7 +1038,11 @@ function createPlayer(record) {
         <strong>إنشاء ملف SRT بالمزامنة اليدوية</strong>
       </div>
       <div class="tap-sync-hint">ألصق النص، بحيث يكون كل سطر في سطر مستقل. شغّل الصوت ثم سجّل توقيت كل سطر عند بدايته.</div>
-      <textarea class="tap-sync-input" placeholder="ألصق نص الترجمة هنا، كل جملة في سطر..."></textarea>
+      <textarea class="tap-sync-input" placeholder="اكتب أو ألصق الترجمة هنا، كل جملة في سطر مستقل..."></textarea>
+      <div class="tap-sync-edit-actions">
+        <button class="tap-sync-add" type="button">＋ إضافة سطر جديد</button>
+        <button class="tap-sync-apply" type="button">تحديث قائمة السطور</button>
+      </div>
       <div class="tap-sync-actions">
         <button class="primary tap-sync-start" type="button">بدء المزامنة</button>
         <button class="primary tap-sync-record" type="button" disabled>تسجيل السطر التالي</button>
@@ -1130,6 +1144,21 @@ function createPlayer(record) {
       (index + 1) + "\n" + syncTime(item.start / 1000) + " --> " +
       syncTime(item.end / 1000) + "\n" + syncTexts[index]
     ).join("\n\n");
+    const syncRefreshTexts = () => {
+      syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    };
+    const syncAddLine = () => {
+      const start = syncInput.selectionStart ?? syncInput.value.length;
+      const end = syncInput.selectionEnd ?? start;
+      const before = syncInput.value.slice(0, start);
+      const after = syncInput.value.slice(end);
+      const prefix = before && !before.endsWith("\n") ? "\n" : "";
+      syncInput.value = before + prefix + "سطر ترجمة جديد" + (after ? "\n" + after : "");
+      const caret = (before + prefix + "سطر ترجمة جديد").length;
+      syncInput.focus();
+      syncInput.setSelectionRange(caret, caret);
+      syncStatus.textContent = "أُضيف سطر جديد. استبدل النص المؤقت ثم اضغط «تحديث قائمة السطور».";
+    };
     const syncRender = () => {
       syncCurrent.textContent = syncFinished
         ? "اكتملت المزامنة — يمكنك نسخ ملف SRT."
@@ -1156,7 +1185,26 @@ function createPlayer(record) {
         times.textContent = timing
           ? syncTime(timing.start / 1000) + " → " + syncTime(timing.end / 1000)
           : (index === syncActiveIndex ? "قيد التسجيل" : "—");
-        row.append(num, words, times);
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "حذف";
+        edit.title = "حذف هذا السطر";
+        edit.disabled = !!syncTimings[index] || (syncStarted && index <= syncActiveIndex);
+        edit.addEventListener("click", () => {
+          if (edit.disabled) return;
+          const rows = syncInput.value.split(/\r?\n/);
+          let seen = -1, target = -1;
+          for (let n = 0; n < rows.length; n++) {
+            if (rows[n].trim()) seen++;
+            if (seen === index) { target = n; break; }
+          }
+          if (target >= 0) rows.splice(target, 1);
+          syncInput.value = rows.join("\n");
+          syncRefreshTexts();
+          syncRender();
+          syncStatus.textContent = "تم حذف السطر " + (index + 1) + ".";
+        });
+        row.append(num, words, times, edit);
         syncLines.appendChild(row);
       });
       syncOutput.value = syncBuildSrt();
@@ -1166,7 +1214,7 @@ function createPlayer(record) {
       syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
     };
     const syncBegin = () => {
-      syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      syncRefreshTexts();
       syncTimings = [];
       syncActiveIndex = -1;
       syncNextIndex = 0;
@@ -1225,6 +1273,17 @@ function createPlayer(record) {
       }
       syncRender();
     };
+    tapSyncPanel.querySelector(".tap-sync-add").addEventListener("click", syncAddLine);
+    tapSyncPanel.querySelector(".tap-sync-apply").addEventListener("click", () => {
+      syncRefreshTexts();
+      syncTimings = [];
+      syncActiveIndex = -1;
+      syncNextIndex = 0;
+      syncStarted = false;
+      syncFinished = false;
+      syncStatus.textContent = "تم تحديث القائمة: " + syncTexts.length + " سطرًا. اضغط «بدء المزامنة».";
+      syncRender();
+    });
     syncStart.addEventListener("click", syncBegin);
     syncRecord.addEventListener("click", syncStep);
     syncBack.addEventListener("click", syncUndo);
