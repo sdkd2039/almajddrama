@@ -1022,6 +1022,25 @@ function createPlayer(record) {
         </button>
       </div>
     </section>
+
+    <section class="tap-sync-panel" hidden aria-label="إنشاء ملف ترجمة SRT">
+      <div class="tap-sync-heading">
+        <strong>إنشاء ملف SRT بالمزامنة اليدوية</strong>
+      </div>
+      <div class="tap-sync-hint">ألصق النص، بحيث يكون كل سطر في سطر مستقل. شغّل الصوت ثم سجّل توقيت كل سطر عند بدايته.</div>
+      <textarea class="tap-sync-input" placeholder="ألصق نص الترجمة هنا، كل جملة في سطر..."></textarea>
+      <div class="tap-sync-actions">
+        <button class="primary tap-sync-start" type="button">بدء المزامنة</button>
+        <button class="primary tap-sync-record" type="button" disabled>تسجيل السطر التالي</button>
+        <button class="tap-sync-back" type="button" disabled>تراجع</button>
+        <button class="tap-sync-reset" type="button">إعادة ضبط</button>
+        <button class="primary tap-sync-copy" type="button" disabled>نسخ ملف SRT</button>
+      </div>
+      <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
+      <div class="tap-sync-status" role="status" aria-live="polite"></div>
+      <div class="tap-sync-lines"></div>
+      <textarea class="tap-sync-output" readonly aria-label="محتوى ملف SRT"></textarea>
+    </section>
   `;
 
   playersList.appendChild(card);
