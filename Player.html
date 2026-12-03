@@ -1048,7 +1048,10 @@ function createPlayer(record) {
         <button class="primary tap-sync-record" type="button" disabled>تسجيل السطر التالي</button>
         <button class="tap-sync-back" type="button" disabled>تراجع</button>
         <button class="tap-sync-reset" type="button">إعادة ضبط</button>
-        <button class="primary tap-sync-copy" type="button" disabled>نسخ ملف SRT</button>
+      </div>
+      <div class="tap-sync-actions tap-sync-save-actions" hidden>
+        <button class="primary tap-sync-download" type="button" disabled>طريقة 1: حفظ ملف SRT</button>
+        <button class="tap-sync-copy" type="button" disabled>طريقة 2: نسخ كنص</button>
       </div>
       <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
       <div class="tap-sync-status" role="status" aria-live="polite"></div>
@@ -1109,6 +1112,8 @@ function createPlayer(record) {
     const syncRecord = tapSyncPanel.querySelector(".tap-sync-record");
     const syncBack = tapSyncPanel.querySelector(".tap-sync-back");
     const syncReset = tapSyncPanel.querySelector(".tap-sync-reset");
+    const syncSaveActions = tapSyncPanel.querySelector(".tap-sync-save-actions");
+    const syncDownload = tapSyncPanel.querySelector(".tap-sync-download");
     const syncCopy = tapSyncPanel.querySelector(".tap-sync-copy");
     const syncCurrent = tapSyncPanel.querySelector(".tap-sync-current-text");
     const syncStatus = tapSyncPanel.querySelector(".tap-sync-status");
@@ -1210,7 +1215,10 @@ function createPlayer(record) {
       syncOutput.value = syncBuildSrt();
       syncRecord.disabled = !syncStarted || syncFinished || !syncTexts.length;
       syncBack.disabled = !syncStarted || (!syncTimings.length && syncActiveIndex <= 0);
-      syncCopy.disabled = syncTimings.length === 0;
+      // لا تظهر طريقتا الحفظ ولا تتاحان إلا بعد إغلاق توقيت آخر سطر.
+      syncSaveActions.hidden = !syncFinished;
+      syncDownload.disabled = !syncFinished;
+      syncCopy.disabled = !syncFinished;
       syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
     };
     const syncBegin = () => {
@@ -1296,15 +1304,32 @@ function createPlayer(record) {
       syncStatus.textContent = "تمت إعادة الضبط. اضغط «بدء المزامنة» للبدء من جديد.";
       syncRender();
     });
+    syncDownload.addEventListener("click", () => {
+      if (!syncFinished) return;
+      const output = "\\uFEFF" + syncBuildSrt();
+      const blob = new Blob([output], {type:"text/plain;charset=utf-8"});
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = String(record.name || "subtitles")
+        .replace(/[\\\\/:*?"<>|]/g, "_").trim() || "subtitles";
+      link.href = blobUrl;
+      link.download = safeName + ".srt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      syncStatus.textContent = "تم تجهيز ملف SRT للحفظ.";
+    });
     syncCopy.addEventListener("click", async () => {
+      if (!syncFinished) return;
       const output = syncBuildSrt();
       try {
         await navigator.clipboard.writeText(output);
-        syncStatus.textContent = "تم نسخ SRT. الصقه مباشرة في العمود F في Google Sheets.";
+        syncStatus.textContent = "تم نسخ نص SRT كاملًا. يمكنك لصقه في Google Sheets أو أي محرر نصوص.";
       } catch {
         syncOutput.focus();
         syncOutput.select();
-        syncStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد النص لنسخه يدويًا.";
+        syncStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد نص SRT كاملًا لنسخه يدويًا.";
       }
     });
     // Space يسجل التوقيت بدل تشغيل/إيقاف الصوت، ما دام التركيز ليس داخل حقل كتابة.
