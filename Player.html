@@ -1279,7 +1279,7 @@ function createPlayer(record) {
     });
     syncDownload.addEventListener("click", () => {
       if (!syncFinished) return;
-      const output = "\\uFEFF" + syncBuildSrt();
+      const output = "\uFEFF" + syncBuildSrt();
       const blob = new Blob([output], {type:"text/plain;charset=utf-8"});
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
