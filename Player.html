@@ -688,6 +688,41 @@ body.translation-focus-lock .translation-area.translation-focus {
 .tap-sync-output{direction:ltr;text-align:left;white-space:pre;min-height:180px;font-family:ui-monospace,monospace;font-size:.85rem}
 @media(max-width:520px){.tap-sync-panel{padding:12px}.tap-sync-line{grid-template-columns:30px minmax(0,1fr)}.tap-sync-line .times{grid-column:2;text-align:right}}
 
+/* مراجعة الترجمة وحفظها في Google Sheets (أداة الإدارة فقط) */
+.tap-sync-review[hidden],.tap-sync-lines[hidden],.tap-sync-actions[hidden]{display:none!important}
+.tap-sync-review{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid rgba(16,185,129,.35);border-radius:14px;background:rgba(16,185,129,.06)}
+.tap-sync-review-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tap-sync-review-head strong{color:#d1fae5;font-size:1.02rem}
+.tap-sync-review-count{color:#94a3b8;font-size:.85rem}
+.tap-sync-review-hint{color:#94a3b8;font-size:.85rem;line-height:1.7}
+.tap-sync-review-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;overscroll-behavior:contain;padding:2px}
+.tap-sync-cue{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0b1424}
+.tap-sync-cue.invalid{border-color:#f87171}
+.tap-sync-cue.playing{border-color:#38bdf8;background:rgba(2,132,199,.12)}
+.tap-sync-cue-top{display:flex;align-items:center;gap:8px}
+.tap-sync-cue-num{min-width:30px;color:#7dd3fc;font-weight:800}
+.tap-sync-cue-range{flex:1;direction:ltr;text-align:left;color:#94a3b8;font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tap-sync-cue-text{line-height:1.8;overflow-wrap:anywhere;color:#f8fafc}
+.tap-sync-cue button,.tap-sync-review-actions button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #475569;border-radius:10px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-cue button.danger{background:#7f1d1d;border-color:#991b1b}
+.tap-sync-cue textarea{width:100%;min-height:58px;resize:vertical;direction:rtl;text-align:right;background:#111c30;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px;font:inherit;font-size:16px;line-height:1.7;outline:none}
+.tap-sync-cue textarea:focus,.tap-sync-cue input:focus{border-color:#38bdf8}
+.tap-sync-time-row{display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center}
+.tap-sync-time-row label{color:#94a3b8;font-size:.85rem}
+.tap-sync-time-row input{width:100%;min-width:0;min-height:44px;direction:ltr;text-align:center;background:#111c30;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:8px 6px;font-family:ui-monospace,monospace;font-size:16px;outline:none}
+.tap-sync-time-row input.invalid{border-color:#f87171;color:#fecaca}
+.tap-sync-time-row button{padding:6px 4px!important;font-size:.85rem}
+.tap-sync-cue-tools{display:flex;gap:6px;flex-wrap:wrap}
+.tap-sync-cue-tools button{flex:1 1 90px}
+.tap-sync-review-warn{color:#fca5a5;font-size:.88rem;line-height:1.7;white-space:pre-line}
+.tap-sync-review-warn:empty{display:none}
+.tap-sync-actions button.sheet{background:#047857;border-color:#10b981}
+.tap-sync-sheet-status{font-size:.92rem;line-height:1.7;padding:10px 12px;border-radius:10px;white-space:pre-line}
+.tap-sync-sheet-status:empty{display:none}
+.tap-sync-sheet-status.ok{background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#a7f3d0}
+.tap-sync-sheet-status.error{background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+.tap-sync-sheet-status.busy{background:rgba(2,132,199,.12);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+@media(max-width:560px){.tap-sync-time-row{grid-template-columns:50px repeat(3,minmax(0,1fr))}.tap-sync-time-row input{grid-column:2/-1}.tap-sync-time-row button:nth-of-type(1){grid-column-start:2}.tap-sync-review{padding:10px}.tap-sync-cue{padding:9px}}
 .players-search-wrap{grid-column:1/-1;width:100%;max-width:760px;justify-self:center;position:relative;margin:0 auto 2px}
 .players-search{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:#1e293b;color:#f8fafc;font:inherit;font-size:1rem;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .players-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
@@ -790,6 +825,9 @@ body.translation-focus-lock .translation-area.translation-focus {
 <script>
 const SHEET_ID = "1rL5l72HK8KccymCdpfQE1eITLv-d-MNl0I-fIcpNgPA";
 const SHEET_NAME = "Player";
+// رابط وسيط الحفظ (Google Apps Script Web App). ليس سرًا؛ الحماية برمز الإدارة الذي يُكتب وقت الحفظ.
+const SRT_SAVE_URL = "https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec";
+
 
 const playersList = document.getElementById("playersList");
 const pageParams = new URLSearchParams(location.search);
@@ -1049,7 +1087,18 @@ function createPlayer(record) {
         <button class="primary tap-sync-download" type="button" disabled>حفظ الملف</button>
         <button class="tap-sync-copy" type="button" disabled>نسخ النص</button>
       </div>
-      <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
+      <div class="tap-sync-actions tap-sync-final-actions" hidden>
+          <button class="tap-sync-edit-toggle" type="button" aria-pressed="false">✏️ تعديل الترجمة</button>
+          <button class="primary sheet tap-sync-sheet-save" type="button">حفظ في Google Sheets</button>
+        </div>
+        <div class="tap-sync-sheet-status" role="status" aria-live="polite"></div>
+        <section class="tap-sync-review" hidden aria-label="مراجعة الترجمة">
+          <div class="tap-sync-review-head"><strong>المراجعة النهائية</strong><span class="tap-sync-review-count"></span></div>
+          <div class="tap-sync-review-hint">راجع الكلمات والتوقيتات. تعديل النص لا يغيّر التوقيت، وتعديل التوقيت لا يغيّر النص، والترقيم يتحدّث تلقائيًا.</div>
+          <div class="tap-sync-review-list"></div>
+          <div class="tap-sync-review-warn" role="alert"></div>
+        </section>
+        <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
       <div class="tap-sync-status" role="status" aria-live="polite"></div>
       <div class="tap-sync-lines"></div>
       <textarea class="tap-sync-output" readonly aria-label="محتوى ملف SRT"></textarea>
@@ -1115,6 +1164,19 @@ function createPlayer(record) {
     const syncStatus = tapSyncPanel.querySelector(".tap-sync-status");
     const syncLines = tapSyncPanel.querySelector(".tap-sync-lines");
     const syncOutput = tapSyncPanel.querySelector(".tap-sync-output");
+        const syncFinalActions = tapSyncPanel.querySelector(".tap-sync-final-actions");
+        const syncEditToggle = tapSyncPanel.querySelector(".tap-sync-edit-toggle");
+        const syncSheetSave = tapSyncPanel.querySelector(".tap-sync-sheet-save");
+        const syncSheetStatus = tapSyncPanel.querySelector(".tap-sync-sheet-status");
+        const syncReview = tapSyncPanel.querySelector(".tap-sync-review");
+        const syncReviewList = tapSyncPanel.querySelector(".tap-sync-review-list");
+        const syncReviewCount = tapSyncPanel.querySelector(".tap-sync-review-count");
+        const syncReviewWarn = tapSyncPanel.querySelector(".tap-sync-review-warn");
+        // نسخة المراجعة: [{start, end, text}] بالمللي ثانية؛ تُنشأ عند اكتمال المزامنة وتُعدَّل مستقلة عن النص الأصلي.
+        let syncCues = null;
+        let syncEditing = false;
+        let syncSaving = false;
+
     const SYNC_DEFAULT_MS = 3000;
     let syncTexts = [];
     let syncTimings = [];
@@ -1141,14 +1203,27 @@ function createPlayer(record) {
       if (endMs <= startMs) endMs = startMs + SYNC_DEFAULT_MS;
       return endMs;
     };
-    const syncBuildSrt = () => syncTimings.map((item, index) =>
-      (index + 1) + "\n" + syncTime(item.start / 1000) + " --> " +
-      syncTime(item.end / 1000) + "\n" + syncTexts[index]
-    ).join("\n\n");
+    const syncCurrentCues = () => syncCues || syncTimings.map((item, index) => ({
+          start:item.start, end:item.end, text:syncTexts[index]
+        }));
+        const syncBuildSrt = () => syncCurrentCues().map((item, index) =>
+          (index + 1) + "\n" +
+          syncTime(item.start / 1000) + " --> " + syncTime((item.end ?? item.start) / 1000) + "\n" +
+          String(item.text || "").replace(/\s*\n\s*/g, " ").trim()
+        ).join("\n\n");
     const syncRefreshTexts = () => {
       syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     };
     const syncRender = () => {
+          // نسخة المراجعة تُنشأ مرة واحدة عند اكتمال آخر سطر، وتُلغى إذا رجعنا للتسجيل.
+          if (syncFinished && !syncCues) {
+            syncCues = syncTimings.map((item, index) => ({start:item.start, end:item.end, text:syncTexts[index]}));
+            syncEditing = false;
+            syncSetSheetStatus("", "");
+          } else if (!syncFinished && syncCues) {
+            syncCues = null;
+            syncEditing = false;
+          }
       syncCurrent.textContent = syncFinished
         ? "اكتملت المزامنة — يمكنك نسخ ملف SRT."
         : syncActiveIndex >= 0
@@ -1204,6 +1279,10 @@ function createPlayer(record) {
       syncDownload.disabled = !syncFinished;
       syncCopy.disabled = !syncFinished;
       syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
+          syncLines.hidden = syncFinished;
+          syncFinalActions.hidden = !syncFinished;
+          syncReview.hidden = !syncFinished;
+          if (syncFinished) syncRenderReview();
     };
     const syncBegin = () => {
       syncRefreshTexts();
@@ -1265,7 +1344,260 @@ function createPlayer(record) {
       }
       syncRender();
     };
-    syncStart.addEventListener("click", syncBegin);
+            // ===== المراجعة النهائية وتعديل الترجمة =====
+        const SYNC_NUDGE_MS = 100;
+        const syncParseMs = value => {
+          const seconds = srtTimeToSeconds(String(value || "").trim());
+          return Number.isFinite(seconds) ? Math.round(seconds * 1000) : NaN;
+        };
+        const syncSetSheetStatus = (message, kind) => {
+          syncSheetStatus.textContent = message;
+          syncSheetStatus.className = "tap-sync-sheet-status" + (kind ? " " + kind : "");
+        };
+        const syncValidate = () => {
+          const problems = [];
+          const cues = syncCues || [];
+          if (!cues.length) problems.push("لا توجد أي سطور للحفظ.");
+          cues.forEach((cue, index) => {
+            const n = index + 1;
+            if (!String(cue.text || "").trim()) problems.push("السطر " + n + ": النص فارغ.");
+            if (!Number.isFinite(cue.start) || !Number.isFinite(cue.end)) problems.push("السطر " + n + ": توقيت غير صالح.");
+            else if (cue.end <= cue.start) problems.push("السطر " + n + ": النهاية يجب أن تكون بعد البداية.");
+            const next = cues[index + 1];
+            if (next && Number.isFinite(cue.end) && Number.isFinite(next.start) && cue.end > next.start) {
+              problems.push("تنبيه: السطر " + n + " يتداخل مع السطر " + (n + 1) + ".");
+            }
+          });
+          return {
+            errors: problems.filter(text => !text.startsWith("تنبيه")),
+            warnings: problems.filter(text => text.startsWith("تنبيه"))
+          };
+        };
+        const syncAfterEdit = ({sort = false, rerender = true} = {}) => {
+          if (sort) syncCues.sort((a, b) => (a.start - b.start) || (a.end - b.end));
+          syncOutput.value = syncBuildSrt();
+          const result = syncValidate();
+          syncReviewWarn.textContent = result.errors.concat(result.warnings).join("\n");
+          if (rerender) syncRenderReview();
+        };
+        const syncPlayCue = cue => {
+          if (!Number.isFinite(cue.start)) return;
+          audio.currentTime = cue.start / 1000;
+          audio.play().catch(() => {});
+        };
+        const syncMakeButton = (label, title, onClick, extraClass) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.title = title;
+          button.setAttribute("aria-label", title);
+          if (extraClass) button.className = extraClass;
+          button.addEventListener("click", onClick);
+          return button;
+        };
+        const syncTimeRow = (cue, key, labelText) => {
+          const row = document.createElement("div");
+          row.className = "tap-sync-time-row";
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.value = syncTime(cue[key] / 1000);
+          input.setAttribute("aria-label", labelText + " بصيغة HH:MM:SS,mmm");
+          const commit = () => {
+            const ms = syncParseMs(input.value);
+            if (!Number.isFinite(ms)) {
+              input.classList.add("invalid");
+              syncReviewWarn.textContent = "صيغة التوقيت غير صحيحة. استخدم مثل 00:01:23,450";
+              return;
+            }
+            input.classList.remove("invalid");
+            cue[key] = ms;
+            syncAfterEdit({sort:key === "start"});
+          };
+          input.addEventListener("change", commit);
+          input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
+          const nudge = delta => {
+            cue[key] = Math.max(0, (Number.isFinite(cue[key]) ? cue[key] : 0) + delta);
+            syncAfterEdit({sort:key === "start"});
+          };
+          row.append(
+            label,
+            input,
+            syncMakeButton("−0.1", labelText + " ناقص 0.1 ثانية", () => nudge(-SYNC_NUDGE_MS)),
+            syncMakeButton("+0.1", labelText + " زائد 0.1 ثانية", () => nudge(SYNC_NUDGE_MS)),
+            syncMakeButton("⏱", "ضبط " + labelText + " على موضع الصوت الحالي", () => {
+              cue[key] = syncNowMs();
+              syncAfterEdit({sort:key === "start"});
+            })
+          );
+          return row;
+        };
+        function syncRenderReview() {
+          if (!syncCues) return;
+          const keepScroll = syncReviewList.scrollTop;
+          syncReviewList.replaceChildren();
+          syncReviewCount.textContent = syncCues.length + " سطر";
+          syncEditToggle.textContent = syncEditing ? "✔️ إنهاء التعديل" : "✏️ تعديل الترجمة";
+          syncEditToggle.setAttribute("aria-pressed", String(syncEditing));
+          syncCues.forEach((cue, index) => {
+            const card = document.createElement("div");
+            const badTime = !Number.isFinite(cue.start) || !Number.isFinite(cue.end) || cue.end <= cue.start;
+            card.className = "tap-sync-cue" + (badTime || !String(cue.text || "").trim() ? " invalid" : "");
+            const top = document.createElement("div");
+            top.className = "tap-sync-cue-top";
+            const num = document.createElement("span");
+            num.className = "tap-sync-cue-num";
+            num.textContent = String(index + 1);
+            const range = document.createElement("span");
+            range.className = "tap-sync-cue-range";
+            range.textContent = syncTime(cue.start / 1000) + " → " + syncTime(cue.end / 1000);
+            top.append(num, range, syncMakeButton("▶", "تشغيل من بداية السطر " + (index + 1), () => syncPlayCue(cue)));
+            card.appendChild(top);
+            if (!syncEditing) {
+              const text = document.createElement("div");
+              text.className = "tap-sync-cue-text";
+              text.textContent = cue.text;
+              card.appendChild(text);
+            } else {
+              const text = document.createElement("textarea");
+              text.value = cue.text;
+              text.rows = 2;
+              text.setAttribute("aria-label", "نص السطر " + (index + 1));
+              // تعديل النص يغيّر النص فقط؛ التوقيت يبقى كما هو.
+              text.addEventListener("input", () => {
+                cue.text = text.value.replace(/\s*\n\s*/g, " ");
+                card.classList.toggle("invalid", badTime || !cue.text.trim());
+                syncAfterEdit({rerender:false});
+              });
+              const tools = document.createElement("div");
+              tools.className = "tap-sync-cue-tools";
+              tools.append(
+                syncMakeButton("➕ سطر بعده", "إضافة سطر جديد بعد السطر " + (index + 1), () => {
+                  const start = Number.isFinite(cue.end) ? cue.end : 0;
+                  const next = syncCues[index + 1];
+                  let end = start + SYNC_DEFAULT_MS;
+                  if (next && Number.isFinite(next.start) && next.start > start) end = Math.min(end, next.start);
+                  syncCues.splice(index + 1, 0, {start, end, text:""});
+                  syncAfterEdit();
+                }),
+                syncMakeButton("🗑 حذف", "حذف السطر " + (index + 1), () => {
+                  if (!window.confirm("حذف السطر " + (index + 1) + "؟\n" + (cue.text || ""))) return;
+                  syncCues.splice(index, 1);
+                  syncAfterEdit();
+                }, "danger")
+              );
+              card.append(text, syncTimeRow(cue, "start", "البداية"), syncTimeRow(cue, "end", "النهاية"), tools);
+            }
+            syncReviewList.appendChild(card);
+          });
+          syncReviewList.scrollTop = keepScroll;
+          const result = syncValidate();
+          syncReviewWarn.textContent = result.errors.concat(result.warnings).join("\n");
+          syncOutput.value = syncBuildSrt();
+        }
+        syncEditToggle.addEventListener("click", () => {
+          syncEditing = !syncEditing;
+          syncRenderReview();
+        });
+
+        // ===== الحفظ في Google Sheets عبر الوسيط =====
+        const SYNC_TOKEN_KEY = "almajd-srt-admin-token";
+        const syncGetToken = forceAsk => {
+          let token = "";
+          try { if (!forceAsk) token = sessionStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch {}
+          if (!token) {
+            token = (window.prompt("أدخل رمز الإدارة للحفظ في Google Sheets:") || "").trim();
+            if (token) { try { sessionStorage.setItem(SYNC_TOKEN_KEY, token); } catch {} }
+          }
+          return token;
+        };
+        const syncForgetToken = () => { try { sessionStorage.removeItem(SYNC_TOKEN_KEY); } catch {} };
+        const syncCallSheet = async payload => {
+          let response;
+          try {
+            response = await fetch(SRT_SAVE_URL, {
+              method:"POST",
+              headers:{"Content-Type":"text/plain;charset=utf-8"},
+              body:JSON.stringify(payload),
+              redirect:"follow",
+              cache:"no-store"
+            });
+          } catch {
+            throw new Error("تعذر الاتصال بخدمة الحفظ. تحقق من الإنترنت ثم أعد المحاولة.");
+          }
+          if (!response.ok) throw new Error("خدمة الحفظ أعادت خطأ (" + response.status + ").");
+          let data;
+          try { data = await response.json(); } catch { throw new Error("رد غير متوقع من خدمة الحفظ."); }
+          if (!data || data.ok !== true) {
+            const message = (data && data.error) || "فشل الحفظ لسبب غير معروف.";
+            if (/رمز الإدارة/.test(message)) syncForgetToken();
+            throw new Error(message);
+          }
+          return data;
+        };
+        const syncApplyToPlayer = srt => {
+          // تحديث الترجمة المعروضة في هذا المشغل فورًا دون إعادة تحميل الصفحة.
+          record.translation = srt;
+          const fresh = parseSrt(srt);
+          translation.lines.splice(0, translation.lines.length, ...fresh);
+          translation.plain = "";
+          translationText.dataset.renderedLine = "";
+          const oldList = translationArea.querySelector(".transcript-list");
+          if (oldList) { oldList.remove(); if (transcriptEnabled) buildTranscriptList(); updateTranslationPanel(); }
+          audio.dispatchEvent(new Event("timeupdate"));
+        };
+        syncSheetSave.addEventListener("click", async () => {
+          if (syncSaving || !syncFinished || !syncCues) return;
+          if (!SRT_SAVE_URL) { syncSetSheetStatus("لم يُضبط رابط خدمة الحفظ (SRT_SAVE_URL) في الصفحة بعد.", "error"); return; }
+          const result = syncValidate();
+          if (result.errors.length) {
+            syncSetSheetStatus("صحّح الأخطاء قبل الحفظ:\n" + result.errors.join("\n"), "error");
+            return;
+          }
+          if (result.warnings.length && !window.confirm(result.warnings.join("\n") + "\n\nهل تريد الحفظ رغم ذلك؟")) return;
+          const srt = syncBuildSrt();
+          const id = String(record.id ?? "").trim();
+          const name = String(record.name || "").trim();
+          if (!window.confirm("سيتم حفظ " + syncCues.length + " سطرًا في العمود F لصف:\n«" + name + "» (ID: " + id + ")\n\nمتابعة؟")) return;
+          const token = syncGetToken(false);
+          if (!token) { syncSetSheetStatus("أُلغي الحفظ: لم يُدخل رمز الإدارة.", "error"); return; }
+          syncSaving = true;
+          syncSheetSave.disabled = true;
+          try {
+            syncSetSheetStatus("جارٍ التحقق من صف الشارة في Google Sheets...", "busy");
+            const check = await syncCallSheet({action:"check", id, name, token});
+            const existing = String(check.existing || "").trim();
+            let replace = false;
+            if (existing) {
+              if (existing === srt.trim()) {
+                syncSetSheetStatus("الترجمة المحفوظة في الصف " + check.row + " مطابقة تمامًا؛ لا حاجة للحفظ.", "ok");
+                return;
+              }
+              const oldCount = parseSrt(existing).length;
+              const ok = window.confirm(
+                "⚠️ توجد ترجمة سابقة في صف «" + (check.name || name) + "» (الصف " + check.row + ")" +
+                (oldCount ? " فيها " + oldCount + " سطرًا" : "") + ".\n" +
+                "سيتم استبدالها نهائيًا بالترجمة الجديدة (" + syncCues.length + " سطرًا).\n\nهل تريد الاستبدال؟"
+              );
+              if (!ok) { syncSetSheetStatus("لم يتم الحفظ؛ بقيت الترجمة السابقة كما هي.", ""); return; }
+              replace = true;
+            }
+            syncSetSheetStatus("جارٍ الحفظ...", "busy");
+            const saved = await syncCallSheet({action:"save", id, name, token, srt, replace});
+            syncApplyToPlayer(srt);
+            syncSetSheetStatus("✅ تم حفظ الترجمة في Google Sheets — صف «" + (saved.name || name) + "» (الصف " + saved.row + "، العمود F).", "ok");
+          } catch (error) {
+            syncSetSheetStatus("❌ " + (error && error.message ? error.message : "فشل الحفظ."), "error");
+          } finally {
+            syncSaving = false;
+            syncSheetSave.disabled = false;
+          }
+        });
+        syncStart.addEventListener("click", syncBegin);
     syncRecord.addEventListener("click", syncStep);
     syncBack.addEventListener("click", syncUndo);
     syncReset.addEventListener("click", () => {
