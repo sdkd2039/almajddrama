@@ -1088,7 +1088,7 @@ function createPlayer(record) {
         <button class="tap-sync-copy" type="button" disabled>نسخ النص</button>
       </div>
       <div class="tap-sync-actions tap-sync-final-actions" hidden>
-          <button class="tap-sync-edit-toggle" type="button" aria-pressed="false">✏️ تعديل الترجمة</button>
+          <button class="tap-sync-edit-toggle" type="button" aria-pressed="false">✎ تعديل الترجمة</button>
           <button class="primary sheet tap-sync-sheet-save" type="button">حفظ في Google Sheets</button>
         </div>
         <div class="tap-sync-sheet-status" role="status" aria-live="polite"></div>
@@ -1441,7 +1441,7 @@ function createPlayer(record) {
           const keepScroll = syncReviewList.scrollTop;
           syncReviewList.replaceChildren();
           syncReviewCount.textContent = syncCues.length + " سطر";
-          syncEditToggle.textContent = syncEditing ? "✔️ إنهاء التعديل" : "✏️ تعديل الترجمة";
+          syncEditToggle.textContent = syncEditing ? "☑ إنهاء التعديل" : "✎ تعديل الترجمة";
           syncEditToggle.setAttribute("aria-pressed", String(syncEditing));
           syncCues.forEach((cue, index) => {
             const card = document.createElement("div");
@@ -1476,7 +1476,7 @@ function createPlayer(record) {
               const tools = document.createElement("div");
               tools.className = "tap-sync-cue-tools";
               tools.append(
-                syncMakeButton("➕ سطر بعده", "إضافة سطر جديد بعد السطر " + (index + 1), () => {
+                syncMakeButton("✚ سطر بعده", "إضافة سطر جديد بعد السطر " + (index + 1), () => {
                   const start = Number.isFinite(cue.end) ? cue.end : 0;
                   const next = syncCues[index + 1];
                   let end = start + SYNC_DEFAULT_MS;
@@ -1484,7 +1484,7 @@ function createPlayer(record) {
                   syncCues.splice(index + 1, 0, {start, end, text:""});
                   syncAfterEdit();
                 }),
-                syncMakeButton("🗑 حذف", "حذف السطر " + (index + 1), () => {
+                syncMakeButton("⌦ حذف", "حذف السطر " + (index + 1), () => {
                   if (!window.confirm("حذف السطر " + (index + 1) + "؟\n" + (cue.text || ""))) return;
                   syncCues.splice(index, 1);
                   syncAfterEdit();
@@ -1504,13 +1504,13 @@ function createPlayer(record) {
           syncRenderReview();
         });
 
-        // ===== الحفظ في Google Sheets عبر الوسيط =====
+        // ===== الحفظ في قوقل شيت عبر الوسيط =====
         const SYNC_TOKEN_KEY = "almajd-srt-admin-token";
         const syncGetToken = forceAsk => {
           let token = "";
           try { if (!forceAsk) token = sessionStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch {}
           if (!token) {
-            token = (window.prompt("أدخل رمز الإدارة للحفظ في Google Sheets:") || "").trim();
+            token = (window.prompt("أدخل رمز الإدارة للحفظ في قوقل شيت:") || "").trim();
             if (token) { try { sessionStorage.setItem(SYNC_TOKEN_KEY, token); } catch {} }
           }
           return token;
@@ -1568,7 +1568,7 @@ function createPlayer(record) {
           syncSaving = true;
           syncSheetSave.disabled = true;
           try {
-            syncSetSheetStatus("جارٍ التحقق من صف الشارة في Google Sheets...", "busy");
+            syncSetSheetStatus("جارٍ التحقق من صف الشارة في قوقل شيت...", "busy");
             const check = await syncCallSheet({action:"check", id, name, token});
             const existing = String(check.existing || "").trim();
             let replace = false;
@@ -1579,7 +1579,7 @@ function createPlayer(record) {
               }
               const oldCount = parseSrt(existing).length;
               const ok = window.confirm(
-                "⚠️ توجد ترجمة سابقة في صف «" + (check.name || name) + "» (الصف " + check.row + ")" +
+                "⚠ توجد ترجمة سابقة في صف «" + (check.name || name) + "» (الصف " + check.row + ")" +
                 (oldCount ? " فيها " + oldCount + " سطرًا" : "") + ".\n" +
                 "سيتم استبدالها نهائيًا بالترجمة الجديدة (" + syncCues.length + " سطرًا).\n\nهل تريد الاستبدال؟"
               );
@@ -1589,9 +1589,9 @@ function createPlayer(record) {
             syncSetSheetStatus("جارٍ الحفظ...", "busy");
             const saved = await syncCallSheet({action:"save", id, name, token, srt, replace});
             syncApplyToPlayer(srt);
-            syncSetSheetStatus("✅ تم حفظ الترجمة في Google Sheets — صف «" + (saved.name || name) + "» (الصف " + saved.row + "، العمود F).", "ok");
+            syncSetSheetStatus("☑ تم حفظ الترجمة في قوقل شيت — صف «" + (saved.name || name) + "» (الصف " + saved.row + "، العمود F).", "ok");
           } catch (error) {
-            syncSetSheetStatus("❌ " + (error && error.message ? error.message : "فشل الحفظ."), "error");
+            syncSetSheetStatus("☒ " + (error && error.message ? error.message : "فشل الحفظ."), "error");
           } finally {
             syncSaving = false;
             syncSheetSave.disabled = false;
@@ -1630,7 +1630,7 @@ function createPlayer(record) {
       const output = syncBuildSrt();
       try {
         await navigator.clipboard.writeText(output);
-        syncStatus.textContent = "تم نسخ نص SRT كاملًا. يمكنك لصقه في Google Sheets أو أي محرر نصوص.";
+        syncStatus.textContent = "تم نسخ نص SRT كاملًا. يمكنك لصقه في قوقل شيت أو أي محرر نصوص.";
       } catch {
         syncOutput.focus();
         syncOutput.select();
