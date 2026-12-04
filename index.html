@@ -379,12 +379,14 @@
             content: "✦";
             position: absolute;
             right: 0;
-            transition: transform 0.3s ease;
+            line-height: 1;
+            transform-origin: 50% 50%;
+            transition: transform 0.4s ease, color 0.3s ease;
             color: var(--accent-gold);
             font-size: 16px;
         }
         details[open] summary::before {
-            transform: rotate(45deg);
+            transform: rotate(180deg);
             color: var(--accent-cyan);
         }
         .answer {
@@ -504,6 +506,69 @@
             font-size: .78rem;
             line-height: 1.8;
             font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .site-footer .footer-rights-name {
+            color: #e6eef9;
+            font-size: .9rem;
+            font-weight: 800;
+        }
+        /* سحب يمين ويسار بين (للتواصل والمتابعة) و(مواقع أخرى) */
+        .site-footer .footer-slider {
+            width: 100%;
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            touch-action: pan-x pan-y;
+        }
+        .site-footer .footer-slider::-webkit-scrollbar { display: none; }
+        .site-footer .footer-slider > .footer-section {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            padding: 4px 0 10px;
+        }
+        .site-footer .footer-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: -10px;
+        }
+        .site-footer .footer-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 99px;
+            background: rgba(219,229,245,.3);
+            cursor: pointer;
+            transition: width .25s ease, background .25s ease;
+        }
+        .site-footer .footer-dot.is-active {
+            width: 22px;
+            background: var(--accent-cyan, #79d7f3);
+        }
+        .site-footer .footer-dot:focus-visible { outline: 2px solid var(--accent-cyan, #79d7f3); outline-offset: 3px; }
+        /* تلميح السحب: حركة خفيفة مرة واحدة تكشف طرف القسم الثاني */
+        @keyframes footerNudge {
+            0%, 100% { transform: translateX(0); }
+            35%, 60% { transform: translateX(var(--nudge-x, 56px)); }
+        }
+        .site-footer .footer-slider.is-nudging > .footer-section {
+            animation: footerNudge 1.5s cubic-bezier(.45,.05,.25,1) 1;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .site-footer .footer-slider.is-nudging > .footer-section { animation: none; }
+            .site-footer .footer-slider { scroll-behavior: auto; }
+            .site-footer .footer-dot { transition: none; }
         }
         @media (max-width: 480px) {
             .site-footer { margin-top: 24px; padding: 20px 10px 13px; gap: 18px; }
@@ -1279,6 +1344,7 @@
     </div>
 
     <footer class="site-footer" aria-label="روابط الموقع">
+        <div class="footer-slider" id="footerSlider">
         <section class="footer-section footer-social" aria-labelledby="footer-social-title">
             <h2 class="footer-heading" id="footer-social-title">للتواصل والمتابعة</h2>
             <div class="footer-links">
@@ -1315,9 +1381,72 @@
                 <span class="footer-site footer-site-coming" aria-label="الموقع الثالث قريباً" title="قريباً">قريباً</span>
             </div>
         </section>
+        </div>
+        <div class="footer-dots" role="tablist" aria-label="أقسام التذييل">
+            <button type="button" class="footer-dot is-active" role="tab" aria-selected="true" aria-label="للتواصل والمتابعة" data-target="0"></button>
+            <button type="button" class="footer-dot" role="tab" aria-selected="false" aria-label="مواقع أخرى" data-target="1"></button>
+        </div>
+        <script>
+            (function () {
+                var slider = document.getElementById('footerSlider');
+                if (!slider) return;
+                var slides = slider.querySelectorAll('.footer-section');
+                var dots = document.querySelectorAll('.site-footer .footer-dot');
+                function setActive(n) {
+                    dots.forEach(function (d, k) {
+                        d.classList.toggle('is-active', k === n);
+                        d.setAttribute('aria-selected', k === n ? 'true' : 'false');
+                    });
+                }
+                slider.addEventListener('scroll', function () {
+                    var w = slider.clientWidth || 1;
+                    setActive(Math.min(slides.length - 1, Math.round(Math.abs(slider.scrollLeft) / w)));
+                }, { passive: true });
+                // تلميح السحب مرة واحدة في الجلسة عند ظهور التذييل
+                var interacted = false;
+                ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) {
+                    slider.addEventListener(ev, function () { interacted = true; }, { passive: true, once: true });
+                });
+                function seen() { try { return sessionStorage.getItem('footerNudged') === '1'; } catch (e) { return false; } }
+                function markSeen() { try { sessionStorage.setItem('footerNudged', '1'); } catch (e) {} }
+                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (!reduce && !seen() && 'IntersectionObserver' in window) {
+                    var rtlDir = getComputedStyle(slider).direction === 'rtl';
+                    // مسافة كافية ليظهر طرف عنوان القسم الثاني
+                    var nudge = Math.round(Math.min(170, slider.clientWidth * 0.4));
+                    slider.style.setProperty('--nudge-x', (rtlDir ? nudge : -nudge) + 'px');
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (en) {
+                            if (!en.isIntersecting) return;
+                            io.disconnect();
+                            setTimeout(function () {
+                                if (interacted || Math.abs(slider.scrollLeft) > 2) return;
+                                markSeen();
+                                slider.classList.add('is-nudging');
+                                slider.addEventListener('animationend', function () {
+                                    slider.classList.remove('is-nudging');
+                                }, { once: true });
+                            }, 600);
+                        });
+                    }, { threshold: 0.6 });
+                    io.observe(slider);
+                }
+                dots.forEach(function (d) {
+                    d.addEventListener('click', function () {
+                        var n = +d.getAttribute('data-target');
+                        var w = slider.clientWidth;
+                        var rtl = getComputedStyle(slider).direction === 'rtl';
+                        slider.scrollTo({ left: (rtl ? -1 : 1) * n * w });
+                        setActive(n);
+                    });
+                });
+            })();
+        </script>
+
 
         <div class="footer-rights">
-            شارات دراما المجد | جميع الحقوق محفوظة 2026 م - 1448 هـ ©
+            <span class="footer-rights-name">شارات دراما المجد</span>
+            <span class="footer-rights-text">جميع الحقوق محفوظة 2026 م - 1448 هـ ©</span>
         </div>
     </footer>
 
