@@ -400,45 +400,90 @@
             background: rgba(255, 255, 255, 0.08);
         }
 
+        /* تذييل الموقع: أيقونات وروابط واضحة على نمط التصميم المرجعي */
         footer {
             width: 100%;
             max-width: 1100px;
-            margin: 50px auto 10px auto;
-            border-top: 1px solid #334155;
-            padding: 25px 15px 10px 15px;
-            text-align: center;
+            margin: 58px auto 18px;
+            padding: 42px 18px 22px;
+            border-top: 1px solid rgba(255,255,255,.12);
             display: flex;
             flex-direction: column;
-            gap: 15px;
             align-items: center;
+            gap: 54px;
+            text-align: center;
         }
-        .footer-rights {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            font-weight: 500;
+        .footer-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+        }
+        .footer-heading {
+            color: #fff;
+            font-size: clamp(1.65rem, 4vw, 2.7rem);
+            line-height: 1.35;
+            font-weight: 900;
+            letter-spacing: .01em;
         }
         .footer-links {
             display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
             justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(14px, 2.8vw, 28px);
+            direction: ltr;
         }
         .footer-btn {
+            width: clamp(88px, 13vw, 132px);
+            aspect-ratio: 1;
             display: inline-flex;
+            justify-content: center;
             align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-decoration: none;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 17px;
             color: #fff;
-            transition: all 0.2s ease;
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(0,0,0,.22);
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
         }
-        .footer-btn.btn-instagram { background-color: #e1306c; }
-        .footer-btn.btn-telegram { background-color: #0088cc; }
-        .footer-btn.btn-feedback { background-color: #ff6600; }
-        .footer-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .footer-btn i { font-size: clamp(2.7rem, 6vw, 4.4rem); line-height: 1; }
+        .footer-btn:hover, .footer-btn:focus-visible {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(0,0,0,.3);
+            filter: brightness(1.08);
+            outline: none;
+        }
+        .footer-btn.btn-instagram { background: linear-gradient(135deg,#ffb347 0%,#ff3b30 45%,#c13584 100%); }
+        .footer-btn.btn-telegram { background: linear-gradient(135deg,#37a9c8,#36b6d1); }
+        .footer-btn.btn-feedback { background: linear-gradient(135deg,#ff8b2b,#bd4c00); }
+        .footer-btn.btn-website { background: linear-gradient(135deg,#161616,#292929); }
+        .footer-btn.btn-numbered { background: linear-gradient(135deg,#426ac4,#183b89); }
+        .footer-btn.btn-drama { background: linear-gradient(135deg,#858585,#333); }
+        .footer-caption {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .footer-rights {
+            color: var(--text-muted);
+            font-size: .88rem;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+        @media (max-width: 480px) {
+            footer { gap: 42px; padding-top: 34px; }
+            .footer-section { gap: 18px; }
+            .footer-btn { width: 84px; border-radius: 14px; }
+            .footer-btn i { font-size: 2.8rem; }
+        }
 
         /* PWA Modal Window Styles */
         .pwa-modal-overlay {
@@ -1203,18 +1248,49 @@
         </script>
     </div>
 
-    <footer>
-        <div class="footer-links">
-            <a href="https://www.instagram.com/loveralmajd" target="_blank" class="footer-btn btn-instagram">
-                <i class="fa-brands fa-instagram"></i> انستقرام
-            </a>
-            <a href="https://t.me/Almajddrama" target="_blank" class="footer-btn btn-telegram">
-                <i class="fa-brands fa-telegram"></i> تليجرام
-            </a>
-            <a href="https://forms.gle/6WTCcbFk9sk4PqeG9" target="_blank" class="footer-btn btn-feedback">
-                <i class="fa-solid fa-comments"></i> آرائكــم
-            </a>
-        </div>
+    <footer aria-label="روابط الموقع">
+        <section class="footer-section" aria-labelledby="footer-social-title">
+            <h2 class="footer-heading" id="footer-social-title">للتواصل والمتابعة</h2>
+            <div class="footer-links">
+                <a href="https://forms.gle/6WTCcbFk9sk4PqeG9" target="_blank" rel="noopener noreferrer"
+                   class="footer-btn btn-feedback" aria-label="إرسال رأيك أو التواصل معنا" title="التواصل وإبداء الرأي">
+                    <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                    <span class="footer-caption">التواصل وإبداء الرأي</span>
+                </a>
+                <a href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer"
+                   class="footer-btn btn-telegram" aria-label="قناة شارات دراما المجد على تليجرام" title="تليجرام">
+                    <i class="fa-brands fa-telegram" aria-hidden="true"></i>
+                    <span class="footer-caption">تليجرام</span>
+                </a>
+                <a href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer"
+                   class="footer-btn btn-instagram" aria-label="حساب شارات دراما المجد على إنستغرام" title="إنستغرام">
+                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                    <span class="footer-caption">إنستغرام</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="footer-section" aria-labelledby="footer-sites-title">
+            <h2 class="footer-heading" id="footer-sites-title">مواقع أخرى</h2>
+            <div class="footer-links">
+                <a href="https://almajddrama.giize.com/" class="footer-btn btn-website"
+                   aria-label="العودة إلى موقع شارات دراما المجد" title="موقع شارات دراما المجد">
+                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                    <span class="footer-caption">موقع شارات دراما المجد</span>
+                </a>
+                <a href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer"
+                   class="footer-btn btn-numbered" aria-label="موقع معدودات" title="موقع معدودات">
+                    <i class="fa-solid fa-headphones" aria-hidden="true"></i>
+                    <span class="footer-caption">موقع معدودات</span>
+                </a>
+                <a href="https://remainingones.blogspot.com/?m=1" target="_blank" rel="noopener noreferrer"
+                   class="footer-btn btn-drama" aria-label="موقع المتبقي" title="موقع المتبقي">
+                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                    <span class="footer-caption">موقع المتبقي</span>
+                </a>
+            </div>
+        </section>
+
         <div class="footer-rights">
             جميع الحقوق محفوظة ©
             <br> شارات دراما المجد 1448 هـ - 2026 م
