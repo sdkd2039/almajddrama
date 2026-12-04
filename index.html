@@ -400,8 +400,8 @@
             background: rgba(255, 255, 255, 0.08);
         }
 
-        /* تذييل أنيق ومتوازن */
-        footer {
+        /* تذييل شارات دراما المجد */
+        .site-footer {
             width: 100%;
             max-width: 1100px;
             margin: 34px auto 8px;
@@ -413,88 +413,92 @@
             gap: 22px;
             text-align: center;
         }
-        .footer-section {
+        .site-footer .footer-section {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 11px;
+            gap: 12px;
             width: 100%;
         }
-        .footer-heading {
+        .site-footer .footer-heading {
             margin: 0;
             color: #f8fafc;
-            font-size: 1rem;
+            font-size: 1.04rem;
             line-height: 1.5;
             font-weight: 800;
-            letter-spacing: .01em;
         }
-        .footer-links, .footer-sites {
+        .site-footer .footer-links,
+        .site-footer .footer-sites {
             display: flex;
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 13px;
-            direction: ltr;
+            gap: 14px;
         }
-        .footer-btn {
-            width: 43px;
-            height: 43px;
+        .site-footer .footer-links { direction: ltr; }
+        .site-footer .footer-btn {
+            width: 48px;
+            height: 48px;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 14px;
             color: #fff;
             text-decoration: none;
-            box-shadow: 0 5px 14px rgba(0,0,0,.2);
+            box-shadow: 0 6px 16px rgba(0,0,0,.22);
             transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
         }
-        .footer-btn i { font-size: 1.45rem; line-height: 1; }
-        .footer-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,.28); filter: brightness(1.08); }
-        .footer-btn.btn-instagram { background: linear-gradient(145deg,#ffb347,#ff3b30 52%,#c13584); }
-        .footer-btn.btn-telegram { background: linear-gradient(145deg,#39b8dc,#1686b4); }
-        .footer-btn.btn-feedback { background: linear-gradient(145deg,#ff963b,#d45a0c); }
-        .footer-sites { direction: rtl; gap: 17px; }
-        .footer-site-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            min-width: 58px;
-            text-decoration: none;
+        .site-footer .footer-btn i { font-size: 1.65rem; line-height: 1; }
+        .site-footer .footer-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,0,0,.3);
+            filter: brightness(1.08);
         }
-        .footer-site {
-            width: 53px;
-            height: 53px;
+        .site-footer .btn-instagram { background: linear-gradient(145deg,#ffb347,#ff3b30 52%,#c13584); }
+        .site-footer .btn-telegram { background: linear-gradient(145deg,#39b8dc,#1686b4); }
+        .site-footer .btn-feedback { background: linear-gradient(145deg,#ff963b,#d45a0c); }
+        .site-footer .footer-sites { direction: rtl; gap: 16px; }
+        .site-footer .footer-site-item {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 13px;
+            text-decoration: none;
+        }
+        .site-footer .footer-site {
+            width: 58px;
+            height: 58px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
             overflow: hidden;
-            background: linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
-            border: 1px solid rgba(255,255,255,.14);
-            box-shadow: 0 5px 15px rgba(0,0,0,.2);
+            background: linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+            border: 1px solid rgba(255,255,255,.16);
+            box-shadow: 0 6px 16px rgba(0,0,0,.22);
             transition: transform .2s ease, border-color .2s ease;
         }
-        .footer-site-item:hover .footer-site { transform: translateY(-3px); border-color: rgba(255,255,255,.32); }
-        .footer-site img { display: block; width: 100%; height: 100%; object-fit: contain; }
-        .footer-site-coming {
-            color: #cbd5e1;
-            font-size: .67rem;
+        .site-footer .footer-site-item:hover .footer-site {
+            transform: translateY(-4px);
+            border-color: rgba(255,255,255,.38);
+        }
+        .site-footer .footer-site img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .site-footer .footer-site-coming {
+            color: #dbe5f5;
+            font-size: .72rem;
             font-weight: 800;
             text-align: center;
             line-height: 1.4;
-            padding: 4px;
+            padding: 5px;
         }
-        .footer-site-label {
-            color: #aebbd0;
-            font-size: .72rem;
-            line-height: 1.35;
-            font-weight: 600;
-        }
-        .footer-rights {
+        .site-footer .footer-rights {
             width: 100%;
-            padding-top: 13px;
+            padding-top: 14px;
             border-top: 1px solid rgba(148,163,184,.13);
             color: #aebbd0;
             font-size: .78rem;
@@ -502,12 +506,13 @@
             font-weight: 500;
         }
         @media (max-width: 480px) {
-            footer { margin-top: 26px; padding: 21px 10px 13px; gap: 19px; }
-            .footer-heading { font-size: .96rem; }
-            .footer-links, .footer-sites { gap: 12px; }
-            .footer-btn { width: 41px; height: 41px; }
-            .footer-site { width: 49px; height: 49px; }
-            .footer-site-item { min-width: 54px; }
+            .site-footer { margin-top: 24px; padding: 20px 10px 13px; gap: 18px; }
+            .site-footer .footer-heading { font-size: .98rem; }
+            .site-footer .footer-links, .site-footer .footer-sites { gap: 12px; }
+            .site-footer .footer-btn { width: 44px; height: 44px; border-radius: 13px; }
+            .site-footer .footer-btn i { font-size: 1.5rem; }
+            .site-footer .footer-site { width: 54px; height: 54px; border-radius: 13px; }
+            .site-footer .footer-rights { font-size: .73rem; }
         }
 
         /* PWA Modal Window Styles */
@@ -1273,8 +1278,8 @@
         </script>
     </div>
 
-    <footer aria-label="روابط الموقع">
-        <section class="footer-section" aria-labelledby="footer-social-title">
+    <footer class="site-footer" aria-label="روابط الموقع">
+        <section class="footer-section footer-social" aria-labelledby="footer-social-title">
             <h2 class="footer-heading" id="footer-social-title">للتواصل والمتابعة</h2>
             <div class="footer-links">
                 <a href="https://forms.gle/6WTCcbFk9sk4PqeG9" target="_blank" rel="noopener noreferrer"
@@ -1292,7 +1297,7 @@
             </div>
         </section>
 
-        <section class="footer-section" aria-labelledby="footer-sites-title">
+        <section class="footer-section footer-other-sites" aria-labelledby="footer-sites-title">
             <h2 class="footer-heading" id="footer-sites-title">مواقع أخرى</h2>
             <div class="footer-sites">
                 <a class="footer-site-item" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer"
@@ -1300,19 +1305,14 @@
                     <span class="footer-site">
                         <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/numbered256.png" alt="شعار معدودات" loading="lazy">
                     </span>
-                    <span class="footer-site-label">معدودات</span>
                 </a>
                 <a class="footer-site-item" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer"
                    aria-label="آهات صوتية" title="آهات صوتية">
                     <span class="footer-site">
                         <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%201.png" alt="شعار آهات صوتية" loading="lazy">
                     </span>
-                    <span class="footer-site-label">آهات صوتية</span>
                 </a>
-                <div class="footer-site-item" aria-label="الموقع الثالث قريباً" title="قريباً">
-                    <span class="footer-site footer-site-coming">قريباً</span>
-                    <span class="footer-site-label">موقع ثالث</span>
-                </div>
+                <span class="footer-site footer-site-coming" aria-label="الموقع الثالث قريباً" title="قريباً">قريباً</span>
             </div>
         </section>
 
