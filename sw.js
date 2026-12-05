@@ -1,59 +1,102 @@
-// sw.js - Complete Service Worker
+// sw.js - Service Worker
+// v2: الصفحة والبيانات تُجلب من الشبكة أولاً (حتى تظهر التحديثات فوراً)،
+// والنسخة المحفوظة تُستخدم فقط عند انقطاع الإنترنت.
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'almajd-drama-v1';
+const CACHE_NAME = 'almajd-drama-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
 ];
 
-// Install Event
+// Install: تجهيز نسخة احتياطية للعمل دون إنترنت
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS_TO_CACHE.map((u) => new Request(u, { cache: 'reload' }))))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
 
-// Activate Event
+// Activate: حذف الكاش القديم (v1) اللي كان يعرض نسخة قديمة من الموقع
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((names) => Promise.all(names.map((n) => (n !== CACHE_NAME ? caches.delete(n) : null))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch Event
-self.addEventListener('fetch', (event) => {
-  const requestUrl = new URL(event.request.url);
+const MAX_ENTRIES = 150;
+// حد أقصى لحجم الكاش حتى لا يكبر ويثقل المتصفح مع الوقت
+function trimCache(cache) {
+  return cache.keys().then((keys) => {
+    if (keys.length <= MAX_ENTRIES) return;
+    return Promise.all(keys.slice(0, keys.length - MAX_ENTRIES).map((k) => cache.delete(k)));
+  });
+}
 
-  // Bypass OneSignal system requests from Cache
-  if (
-    requestUrl.hostname.includes('onesignal.com') ||
-    requestUrl.pathname.includes('OneSignalSDKWorker.js')
-  ) {
+function isStaticAsset(request) {
+  return ['image', 'font', 'style'].includes(request.destination);
+}
+
+// الشبكة أولاً، ثم الكاش عند انقطاع الإنترنت
+function networkFirst(request) {
+  return fetch(request, { cache: 'no-cache' })
+    .then((response) => {
+      if (response && response.ok && response.type !== 'opaque') {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+      }
+      return response;
+    })
+    .catch(() =>
+      caches.match(request).then((cached) => cached || (request.mode === 'navigate' ? caches.match('./index.html') : undefined))
+        .then((res) => res || Response.error())
+    );
+}
+
+// للصور والخطوط: عرض المحفوظ فوراً وتحديثه في الخلفية
+function staleWhileRevalidate(event) {
+  const request = event.request;
+  return caches.open(CACHE_NAME).then((cache) =>
+    cache.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response && (response.ok || response.type === 'opaque')) cache.put(request, response.clone()).then(() => trimCache(cache)).catch(() => {});
+          return response;
+        })
+        .catch(() => cached);
+      if (cached) {
+        event.waitUntil(network.catch(() => {}));
+        return cached;
+      }
+      return network;
+    })
+  );
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // طلبات OneSignal لا تمر عبر الكاش
+  if (url.hostname.includes('onesignal.com') || url.pathname.includes('OneSignalSDK')) return;
+
+  // الصوت والفيديو يمران مباشرة (لا كاش) حتى لا يثقل المتصفح
+  if (request.destination === 'audio' || request.destination === 'video' || request.headers.has('range')) return;
+
+  if (isStaticAsset(request)) {
+    event.respondWith(staleWhileRevalidate(event));
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request);
-    })
-  );
+  // الصفحات والسكربتات والبيانات: الشبكة أولاً
+  event.respondWith(networkFirst(request));
 });

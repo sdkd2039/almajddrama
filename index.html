@@ -2295,7 +2295,16 @@ async function runSmartSearch() {
 
         /* --- PWA Logic Integration --- */
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').then(() => {
+            // عند تفعيل نسخة جديدة من sw.js نعيد تحميل الصفحة مرة واحدة لتظهر آخر التحديثات
+            const hadController = !!navigator.serviceWorker.controller;
+            let swReloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadController || swReloaded) return;
+                swReloaded = true;
+                window.location.reload();
+            });
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+                reg.update().catch(() => {});
                 console.log('Service Worker Active');
             });
         }
