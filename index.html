@@ -2,6 +2,15 @@
 <html lang="ar" dir="rtl" data-theme="original">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // إخفاء index.html من الرابط ليظهر الموقع بالرابط الأساسي فقط
+        (function () {
+            var l = window.location;
+            if (/\/index\.html$/i.test(l.pathname) && window.history && history.replaceState) {
+                history.replaceState(null, '', l.pathname.replace(/index\.html$/i, '') + l.search + l.hash);
+            }
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شارات دراما المجد</title>
 

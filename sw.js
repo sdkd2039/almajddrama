@@ -53,7 +53,7 @@ function networkFirst(request) {
       return response;
     })
     .catch(() =>
-      caches.match(request).then((cached) => cached || (request.mode === 'navigate' ? caches.match('./index.html') : undefined))
+      caches.match(request).then((cached) => cached || (request.mode === 'navigate' ? caches.match('./') : undefined))
         .then((res) => res || Response.error())
     );
 }
