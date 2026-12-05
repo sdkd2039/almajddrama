@@ -1,7 +1,6 @@
 // sw.js - Service Worker
 // v2: الصفحة والبيانات تُجلب من الشبكة أولاً (حتى تظهر التحديثات فوراً)،
 // والنسخة المحفوظة تُستخدم فقط عند انقطاع الإنترنت.
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
 const CACHE_NAME = 'almajd-drama-v2';
 const ASSETS_TO_CACHE = [
@@ -85,9 +84,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-  // طلبات OneSignal لا تمر عبر الكاش
-  if (url.hostname.includes('onesignal.com') || url.pathname.includes('OneSignalSDK')) return;
 
   // الصوت والفيديو يمران مباشرة (لا كاش) حتى لا يثقل المتصفح
   if (request.destination === 'audio' || request.destination === 'video' || request.headers.has('range')) return;
