@@ -2027,9 +2027,19 @@ function createPlayer(record) {
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
 
+      // استخدم امتداد الملف الصوتي الحقيقي من الرابط، ثم MIME كخطة بديلة.
+      // لا نضيف mp3 تلقائيًا إلى ملفات m4a حتى لا يظهر الاسم بصيغة m4a.mp3.
+      const audioPath = new URL(record.audio, location.href).pathname;
+      const urlExtension = audioPath.match(/\.(m4a|mp3)$/i)?.[1]?.toLowerCase();
+      const mimeType = (blob.type || response.headers.get("content-type") || "").toLowerCase();
+      const mimeExtension = /audio\/(mp4|x-m4a)/i.test(mimeType) ? "m4a"
+        : /audio\/(mpeg|mp3)/i.test(mimeType) ? "mp3" : "";
+      const extension = urlExtension || mimeExtension;
+      const fileName = String(record.name || "audio").replace(/\.(m4a|mp3)$/i, "");
+
       const link = document.createElement("a");
       link.href = blobUrl;
-      link.download = (record.name || "audio") + ".mp3";
+      link.download = extension ? `${fileName}.${extension}` : fileName;
       document.body.appendChild(link);
       link.click();
       link.remove();
