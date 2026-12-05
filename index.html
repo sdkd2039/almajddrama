@@ -516,25 +516,11 @@
             font-size: .9rem;
             font-weight: 800;
         }
-        .site-footer .btn-devsites {
-            position: relative;
-            background: linear-gradient(145deg,#4f7cff,#5b3fd6);
+        .site-footer .btn-devsites { background: linear-gradient(145deg,#ff7eb6,#e0397f); }
+        .site-footer .btn-devsites-icon { width: 1.65rem; height: 1.65rem; display: block; }
+        @media (max-width: 480px) {
+            .site-footer .btn-devsites-icon { width: 1.5rem; height: 1.5rem; }
         }
-        .site-footer .btn-devsites .btn-plus {
-            position: absolute;
-            top: -6px;
-            left: -6px;
-            width: 20px;
-            height: 20px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: var(--accent-cyan, #79d7f3);
-            color: #0b1a33;
-            border: 2px solid var(--bg-color, #101B35);
-        }
-        .site-footer .btn-devsites .btn-plus i { font-size: .62rem; }
         @media (max-width: 480px) {
             .site-footer { margin-top: 24px; padding: 20px 10px 13px; gap: 18px; }
             .site-footer .footer-heading { font-size: .98rem; }
@@ -1313,8 +1299,11 @@
             <h2 class="footer-heading" id="footer-social-title">للتواصل والمتابعة</h2>
             <div class="footer-links">
                 <a href="./developer-sites.html" class="footer-btn btn-devsites" aria-label="مواقع أخرى" title="مواقع أخرى">
-                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                    <span class="btn-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+                    <svg class="btn-devsites-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M7.6 6.6V5.4A2.4 2.4 0 0 1 10 3h8.6A2.4 2.4 0 0 1 21 5.4v8.6a2.4 2.4 0 0 1-2.4 2.4h-1.2"/>
+                        <rect x="3" y="7.6" width="13.8" height="13.4" rx="2.6"/>
+                        <path d="M3 11.6h13.8"/>
+                    </svg>
                 </a>
                 <a href="https://forms.gle/6WTCcbFk9sk4PqeG9" target="_blank" rel="noopener noreferrer"
                    class="footer-btn btn-feedback" aria-label="التواصل وإبداء الرأي" title="التواصل وإبداء الرأي">
