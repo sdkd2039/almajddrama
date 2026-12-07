@@ -826,7 +826,7 @@ body.translation-focus-lock .translation-area.translation-focus {
 .page-container.mj-playing::before{opacity:1;animation:mjBreathe 4s ease-in-out infinite}
 @keyframes mjBreathe{50%{transform:scale(1.12)}}
 .page-container>*{position:relative;z-index:1}
-.page-container .top-meta-bar{justify-content:center}
+.page-container .top-meta-bar{justify-content:flex-start}
 /* اللابتوب: الصورة وبجانبها العنوان وتحته القناة | الجوال: الصورة ثم العنوان ثم القناة */
 @media(max-width:700px){
   .page-container .top-meta-bar,.page-container .meta-container{flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -2295,18 +2295,23 @@ function createPlayer(record) {
   scrubBox.setAttribute("aria-hidden", "true");
   card.appendChild(scrubBox);
   const clock = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-  let drag = null;
+  let drag = null, suppressClickUntil = 0;
+  card.addEventListener("click", event => {
+    if (Date.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation(); }
+  }, true);
+  card.addEventListener("dragstart", event => event.preventDefault());
   card.addEventListener("pointerdown", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.player-extra-actions,[class*='tap-sync']")) return;
+    // السحب يبدأ من أي مكان في المشغل، حتى فوق الأزرار
+    if (event.target.closest("input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.player-extra-actions,[class*='tap-sync']")) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false, start: audio.currentTime, target: audio.currentTime };
   });
   card.addEventListener("pointermove", event => {
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     if (!drag.on) {
-      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-      if (Math.abs(dx) < 18) return;
+      if (Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx) * 1.2) { drag = null; return; }
+      if (Math.abs(dx) < 16) return;
       drag.on = true;
       try { card.setPointerCapture(event.pointerId); } catch (_) {}
       const rect = card.getBoundingClientRect();
@@ -2325,6 +2330,7 @@ function createPlayer(record) {
     if (!drag || event.pointerId !== drag.id) return;
     if (drag.on) {
       if (event.type === "pointerup") audio.currentTime = drag.target;
+      suppressClickUntil = Date.now() + 400; // لا نضغط الزر اللي بدأ منه السحب
       scrubBox.classList.remove("show");
       lastTap = 0; seekModeUntil = 0;
     }
