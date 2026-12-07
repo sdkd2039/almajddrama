@@ -830,7 +830,7 @@ body.translation-focus-lock .translation-area.translation-focus {
 .page-container .meta-container{gap:14px}
 .page-container .track-info{align-items:center;text-align:center}
 .page-container .track-channel{justify-content:center}
-.page-container .poster-container{width:clamp(130px,38vw,160px);height:clamp(130px,38vw,160px);border-radius:26px;border:2px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1),box-shadow .5s}
+.page-container .poster-container{width:clamp(86px,22vw,100px);height:clamp(86px,22vw,100px);border-radius:18px;border:2px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1),box-shadow .5s}
 .page-container.mj-playing .poster-container{transform:scale(1.06);box-shadow:0 0 0 6px rgba(30,143,214,.25),0 24px 50px -14px rgba(30,143,214,.6)}
 .page-container>.audio-player{background:transparent;border:0;padding:0}
 .page-container .player-controls{justify-content:center;margin-top:6px}
@@ -852,6 +852,20 @@ body.translation-focus-lock .translation-area.translation-focus {
 .page-container .progress-bar{position:relative}
 .page-container .progress-bar::after{content:"";position:absolute;left:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(30,143,214,.35);transform:scale(0);transition:transform .2s}
 .page-container .timeline:hover .progress-bar::after,.page-container.mj-playing .progress-bar::after{transform:scale(1)}
+
+/* التقديم والتأخير بالضغط مرتين على الجانبين (مثل يوتيوب) */
+.page-container .top-meta-bar,.page-container>.audio-player{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.mj-seekfx{position:absolute;top:0;bottom:0;width:46%;z-index:6;pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:max(12px,calc(var(--y,120px) - 34px));color:#fff;transition:opacity .25s}
+.mj-seekfx.mj-right{right:0;background:radial-gradient(ellipse 100% 60% at 100% var(--y,120px),rgba(255,255,255,.16),transparent 70%)}
+.mj-seekfx.mj-left{left:0;background:radial-gradient(ellipse 100% 60% at 0% var(--y,120px),rgba(255,255,255,.16),transparent 70%)}
+.mj-seekfx.show{opacity:1}
+.mj-seekfx .mj-arr{display:flex;gap:2px;font-size:1rem}
+.mj-seekfx.mj-left .mj-arr{flex-direction:row-reverse}
+.mj-seekfx .mj-arr i{opacity:.25;animation:mjArr .7s infinite}
+.mj-seekfx .mj-arr i:nth-child(2){animation-delay:.15s}.mj-seekfx .mj-arr i:nth-child(3){animation-delay:.3s}
+@keyframes mjArr{0%,100%{opacity:.25}40%{opacity:1}}
+.mj-seekfx b{font-size:.95rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.mj-seekfx .mj-dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:mjRip .5s ease-out forwards}
 
 /* شريط الأدوات الموحّد: الترجمة، السرعة، التكرار، التحميل */
 .mj-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
@@ -2204,25 +2218,86 @@ function createPlayer(record) {
     }
   };
 
-  // اختصارات لوحة المفاتيح
-  card.addEventListener("keydown",event => {
-    if (["BUTTON","INPUT","TEXTAREA","SELECT"].includes(event.target.tagName)) return;
+  // ===== التقديم والتأخير بأسلوب يوتيوب =====
+  // الجانب الأيمن = تأخير، والأيسر = تقديم (نفس اتجاه شريط التقدم وأزرار المشغل)
+  const seekFx = document.createElement("div");
+  seekFx.className = "mj-seekfx";
+  seekFx.setAttribute("aria-hidden", "true");
+  card.appendChild(seekFx);
+  let fxTotal = 0, fxSide = "", fxTimer = 0;
+  const secondsLabel = n => n + (n <= 10 ? " ثوانٍ" : " ثانية");
 
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      audio.currentTime = Math.min(
-        audio.duration || 0,
-        audio.currentTime + 10
-      );
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      audio.currentTime = Math.max(0,audio.currentTime - 10);
-    } else if (event.code === "Space") {
-      event.preventDefault();
-      if (audio.paused) audio.play();
-      else audio.pause();
+  function seekBy(seconds, side, y, x) {
+    const end = Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + Math.max(0, seconds);
+    audio.currentTime = Math.min(end, Math.max(0, audio.currentTime + seconds));
+    if (fxSide !== side) fxTotal = 0;
+    fxSide = side;
+    fxTotal += Math.abs(seconds);
+    const poster = card.querySelector(".poster-container");
+    const fy = y != null ? y : (poster ? poster.getBoundingClientRect().top - card.getBoundingClientRect().top + poster.offsetHeight / 2 : 100);
+    seekFx.className = "mj-seekfx mj-" + side + " show";
+    seekFx.style.setProperty("--y", fy + "px");
+    const arrow = side === "right" ? "fa-caret-right" : "fa-caret-left";
+    seekFx.innerHTML = `<span class="mj-arr"><i class="fa-solid ${arrow}"></i><i class="fa-solid ${arrow}"></i><i class="fa-solid ${arrow}"></i></span><b>${secondsLabel(fxTotal)}</b>`;
+    if (x != null) {
+      const dot = document.createElement("span");
+      dot.className = "mj-dot";
+      const fxRect = seekFx.getBoundingClientRect(), cardRect = card.getBoundingClientRect();
+      dot.style.left = (x - (fxRect.left - cardRect.left)) + "px";
+      dot.style.top = fy + "px";
+      seekFx.appendChild(dot);
+    }
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => { seekFx.classList.remove("show"); fxTotal = 0; fxSide = ""; }, 750);
+  }
+
+  // اللمس والفأرة: ضغطتان سريعتان على أحد الجانبين، وبعدها كل ضغطة تضيف 10 ثوانٍ
+  let lastTap = 0, lastTapSide = "", seekModeUntil = 0;
+  card.addEventListener("pointerup", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.mj-tools,.player-extra-actions,[class*='tap-sync']")) return;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const side = x > rect.width / 2 ? "right" : "left";
+    const seconds = side === "right" ? -10 : 10;
+    const now = Date.now();
+    if (now < seekModeUntil && side === fxSide) {
+      seekBy(seconds, side, y, x);
+      seekModeUntil = now + 750;
+    } else if (now - lastTap < 300 && side === lastTapSide) {
+      seekBy(seconds, side, y, x);
+      seekModeUntil = now + 750;
+      lastTap = 0;
+    } else {
+      lastTap = now;
+      lastTapSide = side;
     }
   });
+  card.addEventListener("dblclick", event => {
+    if (!event.target.closest("input,textarea,[contenteditable]")) window.getSelection()?.removeAllRanges();
+  });
+
+  // لوحة المفاتيح (اللابتوب): ← تقديم، → تأخير، J و L بعشر ثوانٍ، المسافة أو K للتشغيل
+  const playerApi = { seekBy, toggle: () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()) };
+  card.addEventListener("pointerdown", () => { window.__mjActivePlayer = playerApi; });
+  audio.addEventListener("play", () => { window.__mjActivePlayer = playerApi; });
+  if (!window.__mjActivePlayer) window.__mjActivePlayer = playerApi;
+  if (!window.__mjPlayerKeys) {
+    window.__mjPlayerKeys = true;
+    window.addEventListener("keydown", event => {
+      const player = window.__mjActivePlayer;
+      if (!player || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target && (target.isContentEditable || ["INPUT","TEXTAREA","SELECT"].includes(target.tagName))) return;
+      if (event.key === "ArrowLeft" || event.code === "KeyL") {
+        event.preventDefault(); player.seekBy(10, "left");
+      } else if (event.key === "ArrowRight" || event.code === "KeyJ") {
+        event.preventDefault(); player.seekBy(-10, "right");
+      } else if (event.code === "KeyK" || (event.code === "Space" && target.tagName !== "BUTTON")) {
+        event.preventDefault(); player.toggle();
+      }
+    });
+  }
   return card;
 }
 
