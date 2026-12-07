@@ -826,10 +826,14 @@ body.translation-focus-lock .translation-area.translation-focus {
 .page-container.mj-playing::before{opacity:1;animation:mjBreathe 4s ease-in-out infinite}
 @keyframes mjBreathe{50%{transform:scale(1.12)}}
 .page-container>*{position:relative;z-index:1}
-.page-container .top-meta-bar,.page-container .meta-container{flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.page-container .meta-container{gap:14px}
-.page-container .track-info{align-items:center;text-align:center}
-.page-container .track-channel{justify-content:center}
+.page-container .top-meta-bar{justify-content:center}
+/* اللابتوب: الصورة وبجانبها العنوان وتحته القناة | الجوال: الصورة ثم العنوان ثم القناة */
+@media(max-width:700px){
+  .page-container .top-meta-bar,.page-container .meta-container{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .page-container .meta-container{gap:14px}
+  .page-container .track-info{align-items:center;text-align:center}
+  .page-container .track-channel{justify-content:center}
+}
 .page-container .poster-container{width:clamp(86px,22vw,100px);height:clamp(86px,22vw,100px);border-radius:18px;border:2px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1),box-shadow .5s}
 .page-container.mj-playing .poster-container{transform:scale(1.06);box-shadow:0 0 0 6px rgba(30,143,214,.25),0 24px 50px -14px rgba(30,143,214,.6)}
 .page-container>.audio-player{background:transparent;border:0;padding:0}
@@ -866,6 +870,13 @@ body.translation-focus-lock .translation-area.translation-focus {
 @keyframes mjArr{0%,100%{opacity:.25}40%{opacity:1}}
 .mj-seekfx b{font-size:.95rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .mj-seekfx .mj-dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:mjRip .5s ease-out forwards}
+
+/* السحب يميناً ويساراً للتنقل في الشارة */
+.page-container{touch-action:pan-y}
+.mj-scrub{position:absolute;left:50%;top:var(--y,120px);z-index:7;pointer-events:none;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .2s,transform .2s;background:rgba(8,15,30,.82);border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:10px 18px;text-align:center;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45);white-space:nowrap}
+.mj-scrub.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mj-scrub b{display:block;font-size:1.35rem;font-weight:900;direction:ltr}
+.mj-scrub span{font-size:.85rem;color:#7dd3fc;font-weight:700}
 
 /* شريط الأدوات الموحّد: الترجمة، السرعة، التكرار، التحميل */
 .mj-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
@@ -2255,6 +2266,7 @@ function createPlayer(record) {
   let lastTap = 0, lastTapSide = "", seekModeUntil = 0;
   card.addEventListener("pointerup", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (drag && drag.on) return;
     if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.mj-tools,.player-extra-actions,[class*='tap-sync']")) return;
     const rect = card.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
@@ -2276,6 +2288,50 @@ function createPlayer(record) {
   card.addEventListener("dblclick", event => {
     if (!event.target.closest("input,textarea,[contenteditable]")) window.getSelection()?.removeAllRanges();
   });
+
+  // السحب يميناً ويساراً (الجوال واللابتوب): السحب لليسار تقديم ولليمين تأخير
+  const scrubBox = document.createElement("div");
+  scrubBox.className = "mj-scrub";
+  scrubBox.setAttribute("aria-hidden", "true");
+  card.appendChild(scrubBox);
+  const clock = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  let drag = null;
+  card.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.player-extra-actions,[class*='tap-sync']")) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false, start: audio.currentTime, target: audio.currentTime };
+  });
+  card.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+      if (Math.abs(dx) < 18) return;
+      drag.on = true;
+      try { card.setPointerCapture(event.pointerId); } catch (_) {}
+      const rect = card.getBoundingClientRect();
+      scrubBox.style.setProperty("--y", (drag.y - rect.top) + "px");
+      scrubBox.classList.add("show");
+    }
+    event.preventDefault();
+    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 120;
+    // عرض المشغل كاملاً = مدة الشارة كاملة، والاتجاه مثل شريط التقدم (من اليمين لليسار)
+    const shift = -dx / card.clientWidth * duration;
+    drag.target = Math.min(duration, Math.max(0, drag.start + shift));
+    const diff = Math.round(drag.target - drag.start);
+    scrubBox.innerHTML = `<b>${clock(drag.target)} / ${clock(duration)}</b><span>${diff >= 0 ? "+" : "−"}${secondsLabel(Math.abs(diff))}</span>`;
+  });
+  const endDrag = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    if (drag.on) {
+      if (event.type === "pointerup") audio.currentTime = drag.target;
+      scrubBox.classList.remove("show");
+      lastTap = 0; seekModeUntil = 0;
+    }
+    drag = null;
+  };
+  card.addEventListener("pointerup", endDrag);
+  card.addEventListener("pointercancel", endDrag);
 
   // لوحة المفاتيح (اللابتوب): ← تقديم، → تأخير، J و L بعشر ثوانٍ، المسافة أو K للتشغيل
   const playerApi = { seekBy, toggle: () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()) };
