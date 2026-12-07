@@ -689,6 +689,19 @@ body.translation-focus-lock .translation-area.translation-focus {
 @media(max-width:520px){.tap-sync-panel{padding:12px}.tap-sync-line{grid-template-columns:30px minmax(0,1fr)}.tap-sync-line .times{grid-column:2;text-align:right}}
 
 /* مراجعة الترجمة وحفظها في Google Sheets (أداة الإدارة فقط) */
+.tap-sync-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;background:#0b1424;border:1px solid #26364d;border-radius:14px}
+.tap-sync-mode{min-height:46px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,color .25s}
+.tap-sync-mode.active{background:#0369a1;color:#fff;box-shadow:0 6px 16px -8px rgba(3,105,161,.9)}
+.tap-sync-panel.mode-file .tap-sync-manual-only,.tap-sync-panel:not(.mode-file) .tap-sync-file{display:none!important}
+.tap-sync-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;padding:18px;border:2px dashed #334155;border-radius:14px;background:#0b1424;color:#cbd5e1;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.tap-sync-drop i{font-size:2rem;color:#38bdf8}
+.tap-sync-drop strong{font-size:1.02rem;color:#e0f2fe}
+.tap-sync-drop span{font-size:.85rem;color:#94a3b8}
+.tap-sync-drop:hover,.tap-sync-drop.over{border-color:#38bdf8;background:rgba(2,132,199,.1)}
+.tap-sync-drop:focus-within{outline:2px solid #38bdf8;outline-offset:2px}
+.tap-sync-file-name{color:#a7f3d0;font-size:.9rem;text-align:center;overflow-wrap:anywhere}
+.tap-sync-file-name:empty{display:none}
+.tap-sync-panel .tap-sync-output{direction:ltr;text-align:left}
 .tap-sync-review[hidden],.tap-sync-lines[hidden],.tap-sync-actions[hidden]{display:none!important}
 .tap-sync-review{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid rgba(16,185,129,.35);border-radius:14px;background:rgba(16,185,129,.06)}
 .tap-sync-review-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1196,11 +1209,24 @@ function createPlayer(record) {
 
     <section class="tap-sync-panel" hidden aria-label="إنشاء ملف ترجمة SRT">
       <div class="tap-sync-heading">
-        <strong>إنشاء ملف SRT بالمزامنة اليدوية</strong>
+        <strong>إنشاء ملف ترجمة SRT</strong>
       </div>
-      <div class="tap-sync-hint">ألصق النص، بحيث يكون كل سطر في سطر مستقل. شغّل الصوت ثم سجّل توقيت كل سطر عند بدايته.</div>
-      <textarea class="tap-sync-input" placeholder="اكتب أو ألصق الترجمة هنا، كل جملة في سطر مستقل..."></textarea>
-      <div class="tap-sync-actions">
+      <div class="tap-sync-modes" role="group" aria-label="طريقة الترجمة">
+        <button class="tap-sync-mode active" type="button" data-mode="manual" aria-pressed="true"><i class="fa-solid fa-hand-pointer"></i> مزامنة يدوية</button>
+        <button class="tap-sync-mode" type="button" data-mode="file" aria-pressed="false"><i class="fa-solid fa-file-arrow-up"></i> إرفاق ملف SRT</button>
+      </div>
+      <div class="tap-sync-file">
+        <label class="tap-sync-drop">
+          <input class="tap-sync-file-input" type="file" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
+          <i class="fa-solid fa-file-arrow-up"></i>
+          <strong>اختر ملف SRT</strong>
+          <span>أو اسحبه وأفلته هنا، وبعدها تقدر تعدّل النص والتوقيت</span>
+        </label>
+        <div class="tap-sync-file-name"></div>
+      </div>
+      <div class="tap-sync-hint tap-sync-manual-only">ألصق النص، بحيث يكون كل سطر في سطر مستقل. شغّل الصوت ثم سجّل توقيت كل سطر عند بدايته.</div>
+      <textarea class="tap-sync-input tap-sync-manual-only" placeholder="اكتب أو ألصق الترجمة هنا، كل جملة في سطر مستقل..."></textarea>
+      <div class="tap-sync-actions tap-sync-manual-only">
         <button class="primary tap-sync-start" type="button">بدء المزامنة</button>
         <button class="primary tap-sync-record" type="button" disabled>تسجيل السطر التالي</button>
         <button class="tap-sync-back" type="button" disabled>تراجع</button>
@@ -1223,7 +1249,7 @@ function createPlayer(record) {
         </section>
         <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
       <div class="tap-sync-status" role="status" aria-live="polite"></div>
-      <div class="tap-sync-lines"></div>
+      <div class="tap-sync-lines tap-sync-manual-only"></div>
       <textarea class="tap-sync-output" readonly aria-label="محتوى ملف SRT"></textarea>
     </section>
   `;
@@ -1625,6 +1651,77 @@ function createPlayer(record) {
         syncEditToggle.addEventListener("click", () => {
           syncEditing = !syncEditing;
           syncRenderReview();
+        });
+
+        // ===== طريقتان للترجمة: مزامنة يدوية أو إرفاق ملف SRT =====
+        const syncModeButtons = tapSyncPanel.querySelectorAll(".tap-sync-mode");
+        const syncFileInput = tapSyncPanel.querySelector(".tap-sync-file-input");
+        const syncDrop = tapSyncPanel.querySelector(".tap-sync-drop");
+        const syncFileName = tapSyncPanel.querySelector(".tap-sync-file-name");
+        const syncSetMode = mode => {
+          tapSyncPanel.classList.toggle("mode-file", mode === "file");
+          syncModeButtons.forEach(button => {
+            const on = button.dataset.mode === mode;
+            button.classList.toggle("active", on);
+            button.setAttribute("aria-pressed", String(on));
+          });
+          if (!syncFinished) {
+            syncCurrent.textContent = mode === "file"
+              ? "اختر ملف SRT لتحميل الترجمة"
+              : "ألصق النص ثم اضغط «بدء المزامنة»";
+          }
+        };
+        syncModeButtons.forEach(button => button.addEventListener("click", () => syncSetMode(button.dataset.mode)));
+
+        // قراءة الملف بترميز UTF-8، وإن ظهرت رموز تالفة نجرب ترميز ويندوز العربي
+        const syncReadFile = async file => {
+          const buffer = await file.arrayBuffer();
+          let text = new TextDecoder("utf-8").decode(buffer);
+          if (text.includes("\uFFFD")) {
+            try { text = new TextDecoder("windows-1256").decode(buffer); } catch {}
+          }
+          return text;
+        };
+        const syncLoadFile = async file => {
+          if (!file) return;
+          if (file.size > 2 * 1024 * 1024) {
+            syncStatus.textContent = "الملف كبير جدًا. اختر ملف SRT أصغر من 2 ميجابايت.";
+            return;
+          }
+          let lines = [];
+          try { lines = parseSrt(await syncReadFile(file)); } catch { lines = []; }
+          if (!lines.length) {
+            syncStatus.textContent = "ما قدرت أقرأ أي سطر من الملف. تأكد أنه ملف SRT صحيح.";
+            window.MajdUI?.toast("تعذّر قراءة ملف SRT");
+            return;
+          }
+          syncTexts = lines.map(line => line.text);
+          syncInput.value = syncTexts.join("\n");
+          syncTimings = lines.map(line => ({start:Math.round(line.start * 1000), end:Math.round(line.end * 1000)}));
+          syncActiveIndex = -1;
+          syncNextIndex = syncTexts.length;
+          syncStarted = true;
+          syncFinished = true;
+          syncCues = null;
+          syncRender();
+          // افتح التعديل مباشرة: نفس أدوات تعديل النص والتوقيت في المزامنة اليدوية
+          syncEditing = true;
+          syncRenderReview();
+          syncFileName.textContent = "✓ " + file.name;
+          syncCurrent.textContent = "تم تحميل الملف — عدّل النص أو التوقيت ثم احفظ.";
+          syncStatus.textContent = "تم تحميل " + syncTexts.length + " سطرًا من الملف.";
+          window.MajdUI?.toast("تم تحميل ملف الترجمة");
+          syncFileInput.value = "";
+        };
+        syncFileInput.addEventListener("change", () => syncLoadFile(syncFileInput.files[0]));
+        ["dragenter", "dragover"].forEach(type => syncDrop.addEventListener(type, event => {
+          event.preventDefault();
+          syncDrop.classList.add("over");
+        }));
+        ["dragleave", "drop"].forEach(type => syncDrop.addEventListener(type, () => syncDrop.classList.remove("over")));
+        syncDrop.addEventListener("drop", event => {
+          event.preventDefault();
+          syncLoadFile(event.dataTransfer?.files?.[0]);
         });
 
         // ===== الحفظ في قوقل شيت عبر الوسيط =====
