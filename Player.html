@@ -871,12 +871,13 @@ body.translation-focus-lock .translation-area.translation-focus {
 .mj-seekfx b{font-size:.95rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .mj-seekfx .mj-dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:mjRip .5s ease-out forwards}
 
-/* السحب يميناً ويساراً للتنقل في الشارة */
-.page-container{touch-action:pan-y}
-.mj-scrub{position:absolute;left:50%;top:var(--y,120px);z-index:7;pointer-events:none;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .2s,transform .2s;background:rgba(8,15,30,.82);border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:10px 18px;text-align:center;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45);white-space:nowrap}
-.mj-scrub.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.mj-scrub b{display:block;font-size:1.35rem;font-weight:900;direction:ltr}
-.mj-scrub span{font-size:.85rem;color:#7dd3fc;font-weight:700}
+/* سحب شريط التقدم بالإصبع أو الماوس */
+.page-container .timeline{touch-action:none}
+.page-container .timeline::before{content:"";position:absolute;left:0;right:0;top:-16px;bottom:-16px}
+.page-container .timeline.mj-scrubbing{height:10px}
+.page-container .timeline.mj-scrubbing .progress-bar::after{transform:scale(1.35)}
+.mj-tip{position:absolute;bottom:24px;transform:translateX(50%);background:#0b1424;border:1px solid rgba(56,189,248,.5);color:#fff;font-weight:800;font-size:.85rem;padding:4px 10px;border-radius:10px;opacity:0;pointer-events:none;direction:ltr;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:opacity .15s}
+.page-container .timeline.mj-scrubbing .mj-tip{opacity:1}
 
 /* شريط الأدوات الموحّد: الترجمة، السرعة، التكرار، التحميل */
 .mj-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
@@ -1881,10 +1882,11 @@ function createPlayer(record) {
     const current = audio.currentTime;
     const duration = audio.duration || 0;
 
-    progressBar.style.width =
-      duration ? (current / duration * 100) + "%" : "0%";
-
-    currentLabel.textContent = formatTime(current);
+    if (!timeline.classList.contains("mj-scrubbing")) {
+      progressBar.style.width =
+        duration ? (current / duration * 100) + "%" : "0%";
+      currentLabel.textContent = formatTime(current);
+    }
 
     if (!captionsEnabled && !transcriptEnabled) return;
 
@@ -1950,7 +1952,42 @@ function createPlayer(record) {
       Math.max(0, Math.min(1, ratio)) * audio.duration;
   }
 
-  timeline.addEventListener("click",seek);
+  // سحب شريط التقدم: يتحرك مع الإصبع أو الماوس، والصوت ينتقل عند الإفلات
+  const timeTip = document.createElement("span");
+  timeTip.className = "mj-tip";
+  timeline.appendChild(timeTip);
+  let scrubTime = null;
+  const ratioAt = x => {
+    const rect = timeline.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (rect.right - x) / rect.width));
+  };
+  const previewAt = x => {
+    const ratio = ratioAt(x);
+    scrubTime = ratio * audio.duration;
+    progressBar.style.width = ratio * 100 + "%";
+    currentLabel.textContent = formatTime(scrubTime);
+    timeTip.textContent = formatTime(scrubTime);
+    timeTip.style.right = ratio * 100 + "%";
+  };
+  timeline.addEventListener("pointerdown", event => {
+    if (!audio.duration || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    try { timeline.setPointerCapture(event.pointerId); } catch (_) {}
+    timeline.classList.add("mj-scrubbing");
+    previewAt(event.clientX);
+  });
+  timeline.addEventListener("pointermove", event => {
+    if (timeline.classList.contains("mj-scrubbing")) previewAt(event.clientX);
+  });
+  const endScrub = event => {
+    if (!timeline.classList.contains("mj-scrubbing")) return;
+    timeline.classList.remove("mj-scrubbing");
+    if (event.type === "pointerup" && scrubTime != null) audio.currentTime = scrubTime;
+    else audio.dispatchEvent(new Event("timeupdate"));
+    scrubTime = null;
+  };
+  timeline.addEventListener("pointerup", endScrub);
+  timeline.addEventListener("pointercancel", endScrub);
 
   // التكرار
   loopButton.onclick = () => {
@@ -2266,7 +2303,6 @@ function createPlayer(record) {
   let lastTap = 0, lastTapSide = "", seekModeUntil = 0;
   card.addEventListener("pointerup", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (drag && drag.on) return;
     if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.mj-tools,.player-extra-actions,[class*='tap-sync']")) return;
     const rect = card.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
@@ -2288,56 +2324,6 @@ function createPlayer(record) {
   card.addEventListener("dblclick", event => {
     if (!event.target.closest("input,textarea,[contenteditable]")) window.getSelection()?.removeAllRanges();
   });
-
-  // السحب يميناً ويساراً (الجوال واللابتوب): السحب لليسار تقديم ولليمين تأخير
-  const scrubBox = document.createElement("div");
-  scrubBox.className = "mj-scrub";
-  scrubBox.setAttribute("aria-hidden", "true");
-  card.appendChild(scrubBox);
-  const clock = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-  let drag = null, suppressClickUntil = 0;
-  card.addEventListener("click", event => {
-    if (Date.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation(); }
-  }, true);
-  card.addEventListener("dragstart", event => event.preventDefault());
-  card.addEventListener("pointerdown", event => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    // السحب يبدأ من أي مكان في المشغل، حتى فوق الأزرار
-    if (event.target.closest("input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.player-extra-actions,[class*='tap-sync']")) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false, start: audio.currentTime, target: audio.currentTime };
-  });
-  card.addEventListener("pointermove", event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.on) {
-      if (Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx) * 1.2) { drag = null; return; }
-      if (Math.abs(dx) < 16) return;
-      drag.on = true;
-      try { card.setPointerCapture(event.pointerId); } catch (_) {}
-      const rect = card.getBoundingClientRect();
-      scrubBox.style.setProperty("--y", (drag.y - rect.top) + "px");
-      scrubBox.classList.add("show");
-    }
-    event.preventDefault();
-    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 120;
-    // عرض المشغل كاملاً = مدة الشارة كاملة، والاتجاه مثل شريط التقدم (من اليمين لليسار)
-    const shift = -dx / card.clientWidth * duration;
-    drag.target = Math.min(duration, Math.max(0, drag.start + shift));
-    const diff = Math.round(drag.target - drag.start);
-    scrubBox.innerHTML = `<b>${clock(drag.target)} / ${clock(duration)}</b><span>${diff >= 0 ? "+" : "−"}${secondsLabel(Math.abs(diff))}</span>`;
-  });
-  const endDrag = event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    if (drag.on) {
-      if (event.type === "pointerup") audio.currentTime = drag.target;
-      suppressClickUntil = Date.now() + 400; // لا نضغط الزر اللي بدأ منه السحب
-      scrubBox.classList.remove("show");
-      lastTap = 0; seekModeUntil = 0;
-    }
-    drag = null;
-  };
-  card.addEventListener("pointerup", endDrag);
-  card.addEventListener("pointercancel", endDrag);
 
   // لوحة المفاتيح (اللابتوب): ← تقديم، → تأخير، J و L بعشر ثوانٍ، المسافة أو K للتشغيل
   const playerApi = { seekBy, toggle: () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()) };
