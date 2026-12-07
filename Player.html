@@ -814,6 +814,8 @@ body.translation-focus-lock .translation-area.translation-focus {
   .player-extra-actions .transcript-toggle { grid-column:1/-1; }
 }
 </style>
+<link rel="stylesheet" href="assets/majd-ui.css?v=1">
+<script src="assets/majd-ui.js?v=1" defer></script>
 </head>
 
 <body>
@@ -987,14 +989,10 @@ function createPlayer(record) {
           <div class="track-channel">
             <i class="fa-solid fa-tv"></i>
             <span>${safeChannel}</span>
+            <span class="mj-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
           </div>
         </div>
       </div>
-
-      <button class="control-btn btn-download-special downloadBtn"
-              title="تحميل الشارة">
-        <i class="fa-solid fa-cloud-arrow-down"></i>
-      </button>
     </div>
 
     <audio preload="metadata"></audio>
@@ -1012,45 +1010,55 @@ function createPlayer(record) {
       </div>
 
       <div class="player-controls">
-        <div class="speed-wrapper">
-          <button class="control-btn btn-speed">1.0x</button>
-          <div class="speed-menu">
-            <button class="speed-option" data-speed="0.5">0.5x</button>
-            <button class="speed-option" data-speed="0.75">0.75x</button>
-            <button class="speed-option selected" data-speed="1">1.0x</button>
-            <button class="speed-option" data-speed="1.25">1.25x</button>
-            <button class="speed-option" data-speed="1.5">1.5x</button>
-            <button class="speed-option" data-speed="2">2.0x</button>
-          </div>
-        </div>
-
         <div class="center-playback-group">
           <button class="control-btn btn-skip rewindBtn"
-                  title="تأخير 10 ثوانٍ">
+                  title="تأخير 10 ثوانٍ" aria-label="تأخير 10 ثوانٍ">
             <i class="fa-solid fa-forward-fast"></i>
           </button>
 
-          <button class="control-btn btn-play-pause">
+          <button class="control-btn btn-play-pause" aria-label="تشغيل">
             <i class="fa-solid fa-play"></i>
           </button>
 
           <button class="control-btn btn-skip forwardBtn"
-                  title="تقديم 10 ثوانٍ">
+                  title="تقديم 10 ثوانٍ" aria-label="تقديم 10 ثوانٍ">
             <i class="fa-solid fa-backward-fast"></i>
           </button>
         </div>
-
-        <button class="control-btn btn-loop" title="تكرار تلقائي">
-          <i class="fa-solid fa-arrows-rotate"></i>
-        </button>
       </div>
     </div>
 
+    <div class="mj-tools">
+      <button class="mj-tool translation-toggle" type="button" aria-pressed="false">
+        <span class="mj-ico"><i class="fa-solid fa-closed-captioning"></i></span>
+        <span class="mj-lbl">الترجمة</span>
+      </button>
+      <div class="speed-wrapper">
+        <button class="mj-tool btn-speed" type="button" aria-label="سرعة التشغيل">
+          <span class="mj-ico mj-spd">1x</span>
+          <span class="mj-lbl">السرعة</span>
+        </button>
+        <div class="speed-menu">
+          <button class="speed-option" data-speed="0.5">0.5x</button>
+          <button class="speed-option" data-speed="0.75">0.75x</button>
+          <button class="speed-option selected" data-speed="1">1.0x</button>
+          <button class="speed-option" data-speed="1.25">1.25x</button>
+          <button class="speed-option" data-speed="1.5">1.5x</button>
+          <button class="speed-option" data-speed="2">2.0x</button>
+        </div>
+      </div>
+      <button class="mj-tool btn-loop" type="button" aria-pressed="false" title="تكرار تلقائي">
+        <span class="mj-ico"><i class="fa-solid fa-arrows-rotate"></i></span>
+        <span class="mj-lbl">تكرار</span>
+      </button>
+      <button class="mj-tool downloadBtn" type="button" title="تحميل الشارة">
+        <span class="mj-ico"><i class="fa-solid fa-cloud-arrow-down"></i><span class="mj-ring"></span></span>
+        <span class="mj-lbl">تحميل</span>
+        <span class="mj-bar"></span>
+      </button>
+    </div>
+
     <div class="player-extra-actions">
-      <button class="translation-toggle" type="button" aria-pressed="false">
-      <i class="fa-solid fa-closed-captioning"></i>
-      إظهار الترجمة المتزامنة
-    </button>
       <button class="transcript-toggle" type="button" aria-pressed="false">
         <i class="fa-solid fa-list"></i> عرض النص والتوقيت
       </button>
@@ -1671,9 +1679,6 @@ function createPlayer(record) {
     transcriptButton.classList.toggle("active", transcriptEnabled);
     translationButton.setAttribute("aria-pressed", String(captionsEnabled));
     transcriptButton.setAttribute("aria-pressed", String(transcriptEnabled));
-    translationButton.innerHTML = captionsEnabled
-      ? '<i class="fa-solid fa-closed-captioning"></i> إيقاف الترجمة المتزامنة'
-      : '<i class="fa-solid fa-closed-captioning"></i> إظهار الترجمة المتزامنة';
     transcriptButton.innerHTML = transcriptEnabled
       ? '<i class="fa-solid fa-list"></i> إخفاء النص والتوقيت'
       : '<i class="fa-solid fa-list"></i> عرض النص والتوقيت';
@@ -1735,11 +1740,15 @@ function createPlayer(record) {
 
   audio.addEventListener("play", () => {
     startSyncLoop();
-    playIcon.className = "fa-solid fa-pause";
+    playIcon.className = "fa-solid fa-pause mj-swap";
+    playButton.setAttribute("aria-label", "إيقاف مؤقت");
+    card.classList.add("mj-playing");
   });
 
   audio.addEventListener("pause", () => {
-    playIcon.className = "fa-solid fa-play";
+    playIcon.className = "fa-solid fa-play mj-swap";
+    playButton.setAttribute("aria-label", "تشغيل");
+    card.classList.remove("mj-playing");
   });
 
   audio.addEventListener("loadedmetadata", () => {
@@ -1826,6 +1835,8 @@ function createPlayer(record) {
   loopButton.onclick = () => {
     audio.loop = !audio.loop;
     loopButton.classList.toggle("active-loop",audio.loop);
+    loopButton.setAttribute("aria-pressed", String(audio.loop));
+    window.MajdUI?.toast(audio.loop ? "التكرار مفعّل" : "التكرار متوقف");
   };
 
   // السرعة
@@ -1840,8 +1851,10 @@ function createPlayer(record) {
       const speed = Number(option.dataset.speed);
 
       audio.playbackRate = speed;
-      speedButton.textContent = speed + "x";
+      const speedLabel = speedButton.querySelector(".mj-spd");
+      if (speedLabel) speedLabel.textContent = speed + "x"; else speedButton.textContent = speed + "x";
       speedButton.classList.toggle("active-speed",speed !== 1);
+      if (window.MajdUI) { window.MajdUI.restart(speedButton, "mj-flip"); window.MajdUI.toast("السرعة " + speed + "x"); }
 
       speedMenu.querySelectorAll(".speed-option")
         .forEach(item => item.classList.remove("selected"));
@@ -1897,6 +1910,7 @@ function createPlayer(record) {
   translationButton.onclick = () => {
     captionsEnabled = !captionsEnabled;
     updateTranslationPanel();
+    window.MajdUI?.toast(captionsEnabled ? "الترجمة مفعّلة" : "الترجمة متوقفة");
     if (captionsEnabled) { audio.dispatchEvent(new Event("timeupdate")); startSyncLoop(); }
   };
 
@@ -2015,16 +2029,46 @@ function createPlayer(record) {
 
   // التحميل
   downloadButton.onclick = async () => {
-    const icon = downloadButton.querySelector("i");
+    if (downloadButton.classList.contains("loading-dl")) return;
+    const label = downloadButton.querySelector(".mj-lbl");
+    const setLabel = text => { if (label) label.textContent = text; };
+    const ui = window.MajdUI;
+    let saved = false;
 
     try {
+      downloadButton.classList.remove("mj-done");
       downloadButton.classList.add("loading-dl");
-      icon.className = "fa-solid fa-spinner fa-spin";
+      downloadButton.style.setProperty("--v", 0);
+      setLabel("0%");
+      ui?.toast("بدأ تحميل الشارة");
 
       const response = await fetch(record.audio);
       if (!response.ok) throw new Error("Download failed");
 
-      const blob = await response.blob();
+      // قراءة الملف على دفعات لعرض نسبة التحميل
+      const total = Number(response.headers.get("content-length")) || 0;
+      let blob;
+      if (response.body && response.body.getReader) {
+        const reader = response.body.getReader();
+        const parts = [];
+        let received = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          received += value.length;
+          if (total) {
+            const v = Math.min(100, received / total * 100);
+            downloadButton.style.setProperty("--v", v);
+            setLabel(Math.floor(v) + "%");
+          } else {
+            setLabel((received / 1048576).toFixed(1) + " MB");
+          }
+        }
+        blob = new Blob(parts, { type: response.headers.get("content-type") || "" });
+      } else {
+        blob = await response.blob();
+      }
       const blobUrl = URL.createObjectURL(blob);
 
       // استخدم امتداد الملف الصوتي الحقيقي من الرابط، ثم MIME كخطة بديلة.
@@ -2045,12 +2089,22 @@ function createPlayer(record) {
       link.remove();
 
       setTimeout(() => URL.revokeObjectURL(blobUrl),1000);
+      saved = true;
 
     } catch(error) {
+      ui?.toast("تعذّر التحميل المباشر، فُتح الملف في نافذة جديدة");
       window.open(record.audio,"_blank");
     } finally {
       downloadButton.classList.remove("loading-dl");
-      icon.className = "fa-solid fa-cloud-arrow-down";
+      downloadButton.style.setProperty("--v", 0);
+      if (saved) {
+        downloadButton.classList.add("mj-done");
+        setLabel("تم");
+        ui?.toast("حُفظت «" + (record.name || "الشارة") + "» في جهازك");
+        setTimeout(() => { downloadButton.classList.remove("mj-done"); setLabel("تحميل"); }, 4000);
+      } else {
+        setLabel("تحميل");
+      }
     }
   };
 

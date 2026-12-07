@@ -1177,6 +1177,8 @@
         }
 
     </style>
+    <link rel="stylesheet" href="assets/majd-ui.css?v=1">
+    <script src="assets/majd-ui.js?v=1" defer></script>
 </head>
 <body>
     <header>
@@ -2141,15 +2143,16 @@ async function runSmartSearch() {
             renderContent();
         }
 
-        function toggleFavorite(name) {
+        // تحديث المفضلة في مكانها بدون إعادة رسم البطاقات، حتى لا يختفي القلب ويرجع
+        function toggleFavorite(name, sourceButton, forceOn) {
             const cleanName = name.trim();
             favorites = loadFavorites();
+            const wasFav = favorites.includes(cleanName);
+            const on = forceOn === true ? true : !wasFav;
+            if (on === wasFav && forceOn === true) return false;
 
-            if (favorites.includes(cleanName)) {
-                favorites = favorites.filter(item => item !== cleanName);
-            } else {
-                favorites.push(cleanName);
-            }
+            if (on) favorites.push(cleanName);
+            else favorites = favorites.filter(item => item !== cleanName);
 
             try {
                 localStorage.setItem('majd_favs', JSON.stringify(favorites));
@@ -2157,7 +2160,28 @@ async function runSmartSearch() {
                 console.warn('تعذر حفظ المفضلة محلياً:', error);
             }
             updateFavCount();
-            renderContent();
+            const ui = window.MajdUI;
+            if (ui) ui.restart(favCountLabel, 'mj-bump');
+
+            seriesGrid.querySelectorAll('.btn-fav[data-favorite-name]').forEach(btn => {
+                if (btn.getAttribute('data-favorite-name') !== cleanName) return;
+                btn.classList.toggle('is-fav', on);
+                btn.setAttribute('aria-pressed', String(on));
+                btn.setAttribute('aria-label', on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة');
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+                if (ui && (btn === sourceButton || !sourceButton)) ui.favPop(btn, on);
+            });
+
+            if (ui) ui.toast(on ? `أُضيفت «${cleanName}» إلى المفضلة` : `أُزيلت «${cleanName}» من المفضلة`);
+
+            // في تبويب المفضلة: تختفي البطاقة بهدوء ثم تُحدَّث القائمة
+            if (activeTab === 'fav' && !on) {
+                const card = sourceButton && sourceButton.closest('.card');
+                if (card) { card.classList.add('mj-leave'); setTimeout(renderContent, 300); }
+                else renderContent();
+            }
+            return true;
         }
 
 
@@ -2172,7 +2196,19 @@ async function runSmartSearch() {
             const heart = event.target.closest('.btn-fav[data-favorite-name]');
             if (!heart) return;
             const name = heart.getAttribute('data-favorite-name');
-            if (name) toggleFavorite(name);
+            if (name) toggleFavorite(name, heart);
+        });
+
+        // ضغطتان سريعتان على صورة المسلسل = إضافة للمفضلة مع قلب كبير (مثل تيك توك)
+        window.addEventListener('DOMContentLoaded', () => {
+            const ui = window.MajdUI;
+            if (!ui) return;
+            ui.onDoubleTap(seriesGrid, '.card-img-container', (box, x, y) => {
+                const btn = box.closest('.card')?.querySelector('.btn-fav[data-favorite-name]');
+                if (!btn) return;
+                ui.bigHeart(box, x, y);
+                toggleFavorite(btn.getAttribute('data-favorite-name'), btn, true);
+            });
         });
 
         searchInput.addEventListener('input', renderContent);
