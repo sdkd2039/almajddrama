@@ -701,6 +701,8 @@ body.translation-focus-lock .translation-area.translation-focus {
 .tap-sync-drop:focus-within{outline:2px solid #38bdf8;outline-offset:2px}
 .tap-sync-file-name{color:#a7f3d0;font-size:.9rem;text-align:center;overflow-wrap:anywhere}
 .tap-sync-file-name:empty{display:none}
+.tap-sync-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.tap-sync-drop{position:relative}
 .tap-sync-panel .tap-sync-output{direction:ltr;text-align:left}
 .tap-sync-review[hidden],.tap-sync-lines[hidden],.tap-sync-actions[hidden]{display:none!important}
 .tap-sync-review{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid rgba(16,185,129,.35);border-radius:14px;background:rgba(16,185,129,.06)}
@@ -1221,7 +1223,7 @@ function createPlayer(record) {
       </div>
       <div class="tap-sync-file">
         <label class="tap-sync-drop">
-          <input class="tap-sync-file-input" type="file" accept=".srt,.txt,text/plain,application/x-subrip" hidden>
+          <input class="tap-sync-file-input" type="file" aria-label="اختر ملف SRT">
           <i class="fa-solid fa-file-arrow-up"></i>
           <strong>اختر ملف SRT</strong>
           <span>أو اسحبه وأفلته هنا، وبعدها تقدر تعدّل النص والتوقيت</span>
@@ -1679,7 +1681,10 @@ function createPlayer(record) {
 
         // قراءة الملف بترميز UTF-8، وإن ظهرت رموز تالفة نجرب ترميز ويندوز العربي
         const syncReadFile = async file => {
-          const buffer = await file.arrayBuffer();
+          const buffer = await (file.arrayBuffer ? file.arrayBuffer() : new Response(file).arrayBuffer());
+          const head = new Uint8Array(buffer.slice(0, 2));
+          if (head[0] === 0xFF && head[1] === 0xFE) return new TextDecoder("utf-16le").decode(buffer);
+          if (head[0] === 0xFE && head[1] === 0xFF) return new TextDecoder("utf-16be").decode(buffer);
           let text = new TextDecoder("utf-8").decode(buffer);
           if (text.includes("\uFFFD")) {
             try { text = new TextDecoder("windows-1256").decode(buffer); } catch {}
@@ -1695,7 +1700,9 @@ function createPlayer(record) {
           let lines = [];
           try { lines = parseSrt(await syncReadFile(file)); } catch { lines = []; }
           if (!lines.length) {
-            syncStatus.textContent = "ما قدرت أقرأ أي سطر من الملف. تأكد أنه ملف SRT صحيح.";
+            syncStatus.textContent = /\.(srt|txt)$/i.test(file.name || "")
+              ? "ما قدرت أقرأ أي سطر من الملف. تأكد أنه ملف SRT صحيح."
+              : "الملف المختار «" + (file.name || "") + "» ليس ملف SRT. اختر ملفًا ينتهي بـ .srt";
             window.MajdUI?.toast("تعذّر قراءة ملف SRT");
             return;
           }
