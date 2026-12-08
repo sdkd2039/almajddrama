@@ -24,7 +24,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.map((n) => (n !== CACHE_NAME ? caches.delete(n) : null))))
+      .then((names) => Promise.all(names.map((n) => (n.startsWith('almajd-drama') && n !== CACHE_NAME ? caches.delete(n) : null))))
       .then(() => self.clients.claim())
   );
 });
@@ -84,6 +84,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // نماذج الذكاء الاصطناعي ومكتبتها كبيرة ولها كاش خاص بها، فلا نخزنها هنا
+  if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$/.test(url.hostname) || url.pathname.includes('@huggingface/transformers')) return;
 
   // الصوت والفيديو يمران مباشرة (لا كاش) حتى لا يثقل المتصفح
   if (request.destination === 'audio' || request.destination === 'video' || request.headers.has('range')) return;

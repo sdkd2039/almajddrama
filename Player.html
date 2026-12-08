@@ -692,7 +692,23 @@ body.translation-focus-lock .translation-area.translation-focus {
 .tap-sync-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;background:#0b1424;border:1px solid #26364d;border-radius:14px}
 .tap-sync-mode{min-height:46px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,color .25s}
 .tap-sync-mode.active{background:#0369a1;color:#fff;box-shadow:0 6px 16px -8px rgba(3,105,161,.9)}
-.tap-sync-panel.mode-file .tap-sync-manual-only,.tap-sync-panel:not(.mode-file) .tap-sync-file{display:none!important}
+.tap-sync-panel.mode-file .tap-sync-manual-only,.tap-sync-panel.mode-ai .tap-sync-manual-only,.tap-sync-panel:not(.mode-file) .tap-sync-file,.tap-sync-panel:not(.mode-ai) .tap-sync-ai{display:none!important}
+.tap-sync-panel.mode-ai .tap-sync-review,.tap-sync-panel.mode-ai .tap-sync-final-actions,.tap-sync-panel.mode-ai .tap-sync-save-actions,.tap-sync-panel.mode-ai .tap-sync-current,.tap-sync-panel.mode-ai .tap-sync-output,.tap-sync-panel.mode-ai .tap-sync-sheet-status{display:none!important}
+.tap-sync-modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.tap-sync-mode{font-size:.9rem;padding:0 4px;text-align:center;line-height:1.3}
+@media(max-width:420px){.tap-sync-mode{flex-direction:column;gap:3px;min-height:56px;font-size:.82rem}}
+.tap-sync-ai{display:flex;flex-direction:column;gap:12px}
+.tap-sync-ai-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tap-sync-ai-row label{color:#cbd5e1;font-weight:700}
+.tap-sync-ai-row select{flex:1 1 200px;min-height:46px;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px}
+.tap-sync-ai-progress{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(2,132,199,.1);border:1px solid rgba(56,189,248,.35)}
+.tap-sync-ai-progress[hidden],.tap-sync-ai-result[hidden],.tap-sync-ai-done[hidden]{display:none!important}
+.tap-sync-ai-bar{height:8px;border-radius:8px;background:#1e293b;overflow:hidden}
+.tap-sync-ai-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ec4b6,#1e8fd6);border-radius:8px;transition:width .3s}
+.tap-sync-ai-bar.busy span{width:35%!important;animation:mjAiSlide 1.3s ease-in-out infinite}
+@keyframes mjAiSlide{0%{transform:translateX(120%)}100%{transform:translateX(-300%)}}
+.tap-sync-ai-text{color:#bae6fd;font-size:.9rem;line-height:1.7}
+.tap-sync-panel .tap-sync-ai-result{min-height:160px;direction:rtl;text-align:right;font-size:.95rem}
 .tap-sync-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;padding:18px;border:2px dashed #334155;border-radius:14px;background:#0b1424;color:#cbd5e1;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .tap-sync-drop i{font-size:2rem;color:#38bdf8}
 .tap-sync-drop strong{font-size:1.02rem;color:#e0f2fe}
@@ -1220,6 +1236,30 @@ function createPlayer(record) {
       <div class="tap-sync-modes" role="group" aria-label="طريقة الترجمة">
         <button class="tap-sync-mode active" type="button" data-mode="manual" aria-pressed="true"><i class="fa-solid fa-hand-pointer"></i> مزامنة يدوية</button>
         <button class="tap-sync-mode" type="button" data-mode="file" aria-pressed="false"><i class="fa-solid fa-file-arrow-up"></i> إرفاق ملف SRT</button>
+        <button class="tap-sync-mode" type="button" data-mode="ai" aria-pressed="false"><i class="fa-solid fa-wand-magic-sparkles"></i> ذكاء اصطناعي</button>
+      </div>
+      <div class="tap-sync-ai">
+        <div class="tap-sync-hint">يستمع الذكاء الاصطناعي للشارة ويكتب كلماتها مع التوقيت في ملف SRT. حمّل الملف، ثم ارفعه من «إرفاق ملف SRT» لتصحيح الإملاء والتوقيت فقط. يعمل داخل متصفحك ولا يُرسل الصوت لأي خادم. أول مرة يحمّل النموذج وقد يأخذ دقائق، وبعدها يُحفظ في المتصفح. الأفضل تشغيله من اللابتوب.</div>
+        <div class="tap-sync-ai-row">
+          <label for="mj-ai-model">الدقة</label>
+          <select class="tap-sync-ai-model" id="mj-ai-model">
+            <option value="Xenova/whisper-small">دقيق — حوالي 250 ميجابايت</option>
+            <option value="Xenova/whisper-base">سريع — حوالي 80 ميجابايت</option>
+          </select>
+        </div>
+        <div class="tap-sync-actions">
+          <button class="primary tap-sync-ai-run" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> بدء الترجمة بالذكاء الاصطناعي</button>
+          <button class="danger tap-sync-ai-stop" type="button" hidden>إيقاف</button>
+        </div>
+        <div class="tap-sync-ai-progress" hidden role="status" aria-live="polite">
+          <div class="tap-sync-ai-bar"><span></span></div>
+          <div class="tap-sync-ai-text"></div>
+        </div>
+        <textarea class="tap-sync-ai-result" readonly hidden aria-label="نتيجة الذكاء الاصطناعي"></textarea>
+        <div class="tap-sync-actions tap-sync-ai-done" hidden>
+          <button class="primary tap-sync-ai-download" type="button"><i class="fa-solid fa-download"></i> تحميل ملف SRT</button>
+          <button class="tap-sync-ai-open" type="button"><i class="fa-solid fa-pen"></i> فتحه للتعديل الآن</button>
+        </div>
       </div>
       <div class="tap-sync-file">
         <label class="tap-sync-drop">
@@ -1666,12 +1706,13 @@ function createPlayer(record) {
         const syncFileName = tapSyncPanel.querySelector(".tap-sync-file-name");
         const syncSetMode = mode => {
           tapSyncPanel.classList.toggle("mode-file", mode === "file");
+          tapSyncPanel.classList.toggle("mode-ai", mode === "ai");
           syncModeButtons.forEach(button => {
             const on = button.dataset.mode === mode;
             button.classList.toggle("active", on);
             button.setAttribute("aria-pressed", String(on));
           });
-          if (!syncFinished) {
+          if (!syncFinished && mode !== "ai") {
             syncCurrent.textContent = mode === "file"
               ? "اختر ملف SRT لتحميل الترجمة"
               : "ألصق النص ثم اضغط «بدء المزامنة»";
@@ -1706,6 +1747,11 @@ function createPlayer(record) {
             window.MajdUI?.toast("تعذّر قراءة ملف SRT");
             return;
           }
+          syncLoadLines(lines, file.name);
+          syncFileInput.value = "";
+        };
+        // تحميل أسطر جاهزة [{start,end,text}] بالثواني إلى المراجعة مع فتح التعديل
+        const syncLoadLines = (lines, sourceName) => {
           syncTexts = lines.map(line => line.text);
           syncInput.value = syncTexts.join("\n");
           syncTimings = lines.map(line => ({start:Math.round(line.start * 1000), end:Math.round(line.end * 1000)}));
@@ -1718,11 +1764,10 @@ function createPlayer(record) {
           // افتح التعديل مباشرة: نفس أدوات تعديل النص والتوقيت في المزامنة اليدوية
           syncEditing = true;
           syncRenderReview();
-          syncFileName.textContent = "✓ " + file.name;
+          syncFileName.textContent = "✓ " + sourceName;
           syncCurrent.textContent = "تم تحميل الملف — عدّل النص أو التوقيت ثم احفظ.";
           syncStatus.textContent = "تم تحميل " + syncTexts.length + " سطرًا من الملف.";
           window.MajdUI?.toast("تم تحميل ملف الترجمة");
-          syncFileInput.value = "";
         };
         syncFileInput.addEventListener("change", () => syncLoadFile(syncFileInput.files[0]));
         ["dragenter", "dragover"].forEach(type => syncDrop.addEventListener(type, event => {
@@ -1733,6 +1778,191 @@ function createPlayer(record) {
         syncDrop.addEventListener("drop", event => {
           event.preventDefault();
           syncLoadFile(event.dataTransfer?.files?.[0]);
+        });
+
+        // ===== الترجمة بالذكاء الاصطناعي (Whisper داخل المتصفح) =====
+        const aiModel = tapSyncPanel.querySelector(".tap-sync-ai-model");
+        const aiRun = tapSyncPanel.querySelector(".tap-sync-ai-run");
+        const aiStop = tapSyncPanel.querySelector(".tap-sync-ai-stop");
+        const aiProgress = tapSyncPanel.querySelector(".tap-sync-ai-progress");
+        const aiBar = tapSyncPanel.querySelector(".tap-sync-ai-bar");
+        const aiBarFill = aiBar.querySelector("span");
+        const aiText = tapSyncPanel.querySelector(".tap-sync-ai-text");
+        const aiResult = tapSyncPanel.querySelector(".tap-sync-ai-result");
+        const aiDone = tapSyncPanel.querySelector(".tap-sync-ai-done");
+        const aiDownload = tapSyncPanel.querySelector(".tap-sync-ai-download");
+        const aiOpen = tapSyncPanel.querySelector(".tap-sync-ai-open");
+        let aiLines = [];
+        let aiTimer = 0;
+        const aiSetProgress = (text, percent) => {
+          aiProgress.hidden = false;
+          aiText.textContent = text;
+          aiBar.classList.toggle("busy", percent == null);
+          aiBarFill.style.width = percent == null ? "" : Math.max(2, Math.min(100, percent)) + "%";
+        };
+        const aiBuildSrt = lines => lines.map((line, index) =>
+          (index + 1) + "\n" + syncTime(line.start) + " --> " + syncTime(line.end) + "\n" + line.text
+        ).join("\n\n");
+
+        // تحويل الصوت إلى قناة واحدة بتردد 16 كيلوهرتز كما يحتاجه Whisper
+        const aiDecodeAudio = async buffer => {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          let decoded;
+          try {
+            decoded = await new Promise((resolve, reject) => {
+              const result = ctx.decodeAudioData(buffer, resolve, reject);
+              if (result && result.then) result.then(resolve, reject);
+            });
+          } finally { try { ctx.close(); } catch {} }
+          const rate = 16000;
+          const offline = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * rate)), rate);
+          const source = offline.createBufferSource();
+          source.buffer = decoded;
+          source.connect(offline.destination);
+          source.start();
+          const rendered = await offline.startRendering();
+          return { samples: rendered.getChannelData(0), duration: decoded.duration };
+        };
+
+        // العامل (Worker) يشغّل النموذج بعيدًا عن واجهة الصفحة حتى لا تتجمد
+        const AI_LIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+        const aiWorkerCode = `
+          import { pipeline, env } from "${AI_LIB}";
+          env.allowLocalModels = false;
+          let asr = null, loadedModel = "";
+          self.onmessage = async ({ data }) => {
+            try {
+              if (!asr || loadedModel !== data.model) {
+                const files = {};
+                asr = await pipeline("automatic-speech-recognition", data.model, {
+                  dtype: "q8", device: "wasm",
+                  progress_callback: p => {
+                    if (p.status === "progress" && p.total) {
+                      files[p.file] = { loaded: p.loaded, total: p.total };
+                      let loaded = 0, total = 0;
+                      for (const k in files) { loaded += files[k].loaded; total += files[k].total; }
+                      self.postMessage({ type: "download", loaded, total });
+                    }
+                  }
+                });
+                loadedModel = data.model;
+              }
+              self.postMessage({ type: "running" });
+              const out = await asr(data.samples, {
+                language: "arabic", task: "transcribe",
+                return_timestamps: true, chunk_length_s: 30, stride_length_s: 5
+              });
+              self.postMessage({ type: "done", chunks: out.chunks || [], text: out.text || "" });
+            } catch (error) {
+              self.postMessage({ type: "error", message: String(error && error.message || error) });
+            }
+          };`;
+        let aiWorker = null;
+        const aiGetWorker = () => {
+          if (!aiWorker) {
+            const url = URL.createObjectURL(new Blob([aiWorkerCode], { type: "text/javascript" }));
+            aiWorker = new Worker(url, { type: "module" });
+          }
+          return aiWorker;
+        };
+        const aiFinish = () => {
+          clearInterval(aiTimer);
+          aiRun.disabled = false;
+          aiModel.disabled = false;
+          aiStop.hidden = true;
+        };
+        aiStop.addEventListener("click", () => {
+          if (aiWorker) { aiWorker.terminate(); aiWorker = null; }
+          aiFinish();
+          aiSetProgress("تم الإيقاف.", 0);
+          window.MajdUI?.toast("تم إيقاف الذكاء الاصطناعي");
+        });
+
+        aiRun.addEventListener("click", async () => {
+          aiRun.disabled = true;
+          aiModel.disabled = true;
+          aiStop.hidden = false;
+          aiResult.hidden = true;
+          aiDone.hidden = true;
+          aiLines = [];
+          try {
+            aiSetProgress("جاري تجهيز صوت الشارة…", null);
+            const response = await fetch(record.audio);
+            if (!response.ok) throw new Error("audio");
+            const { samples, duration } = await aiDecodeAudio(await response.arrayBuffer());
+            const worker = aiGetWorker();
+            const started = Date.now();
+            worker.onmessage = ({ data }) => {
+              if (data.type === "download") {
+                const mb = n => (n / 1048576).toFixed(0);
+                aiSetProgress("تحميل النموذج (أول مرة فقط): " + mb(data.loaded) + " / " + mb(data.total) + " ميجابايت", data.loaded / data.total * 100);
+              } else if (data.type === "running") {
+                clearInterval(aiTimer);
+                const tick = () => aiSetProgress("الذكاء الاصطناعي يستمع للشارة ويكتب الكلمات… " + Math.round((Date.now() - started) / 1000) + " ث", null);
+                tick();
+                aiTimer = setInterval(tick, 1000);
+              } else if (data.type === "done") {
+                aiFinish();
+                aiLines = (data.chunks || []).map(chunk => {
+                  const start = Number(chunk.timestamp?.[0]) || 0;
+                  let end = Number(chunk.timestamp?.[1]);
+                  if (!Number.isFinite(end) || end <= start) end = Math.min(duration, start + 3);
+                  const text = String(chunk.text || "").replace(/\s+/g, " ").trim();
+                  return { start, end, text };
+                }).filter(line => line.text && !/^[\[(（].*[\])）]$/.test(line.text));
+                if (!aiLines.length) {
+                  aiSetProgress("ما قدر الذكاء الاصطناعي يميّز كلمات في هذه الشارة. جرّب «دقيق» أو استخدم المزامنة اليدوية.", 0);
+                  return;
+                }
+                aiSetProgress("تم! " + aiLines.length + " سطرًا. حمّل الملف ثم ارفعه من «إرفاق ملف SRT» لتصحيح الإملاء والتوقيت.", 100);
+                aiResult.value = aiBuildSrt(aiLines);
+                aiResult.hidden = false;
+                aiDone.hidden = false;
+                window.MajdUI?.toast("انتهت الترجمة بالذكاء الاصطناعي");
+              } else if (data.type === "error") {
+                aiFinish();
+                if (aiWorker) { aiWorker.terminate(); aiWorker = null; }
+                aiSetProgress("حدث خطأ: " + data.message + " — جرّب «سريع» أو استخدم اللابتوب.", 0);
+              }
+            };
+            // فشل تحميل المكتبة نفسها (انقطاع الإنترنت أو متصفح قديم)
+            worker.onerror = event => {
+              event.preventDefault?.();
+              aiFinish();
+              if (aiWorker) { aiWorker.terminate(); aiWorker = null; }
+              aiSetProgress("ما قدرت أحمّل مكتبة الذكاء الاصطناعي. تأكد من الاتصال، أو جرّب متصفح كروم على اللابتوب.", 0);
+            };
+            aiSetProgress("جاري تحميل الذكاء الاصطناعي…", null);
+            const copy = new Float32Array(samples);
+            worker.postMessage({ model: aiModel.value, samples: copy }, [copy.buffer]);
+          } catch (error) {
+            aiFinish();
+            aiSetProgress(error && error.message === "audio"
+              ? "ما قدرت أجيب ملف صوت الشارة. تأكد من الاتصال وحاول مرة ثانية."
+              : "ما قدرت أقرأ صوت الشارة في هذا المتصفح. جرّب من اللابتوب.", 0);
+          }
+        });
+
+        aiDownload.addEventListener("click", () => {
+          if (!aiLines.length) return;
+          const blob = new Blob(["\uFEFF" + aiBuildSrt(aiLines)], { type: "text/plain;charset=utf-8" });
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          const safeName = String(record.name || "subtitles").replace(/[\\/:*?"<>|]/g, "_").trim() || "subtitles";
+          link.href = blobUrl;
+          link.download = safeName + " (ذكاء اصطناعي).srt";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+          window.MajdUI?.toast("تم تحميل ملف SRT");
+        });
+        aiOpen.addEventListener("click", () => {
+          if (!aiLines.length) return;
+          syncSetMode("file");
+          syncLoadLines(aiLines.map(line => ({ ...line })), "ترجمة الذكاء الاصطناعي");
+          tapSyncPanel.querySelector(".tap-sync-review")?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
         // ===== الحفظ في قوقل شيت عبر الوسيط =====
