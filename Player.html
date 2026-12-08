@@ -653,6 +653,20 @@ body.translation-focus-lock .translation-area.translation-focus {
 
 /* Tap-to-Sync: أداة الإدارة فقط */
 .tap-sync-panel[hidden]{display:none!important}
+.mj-login{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mjFadeIn .2s ease}
+@keyframes mjFadeIn{from{opacity:0}}
+.mj-login form{width:min(380px,100%);background:#101b2e;border:1px solid rgba(56,189,248,.3);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:mjRise .3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes mjRise{from{transform:translateY(20px) scale(.96);opacity:0}}
+.mj-login h3{margin:0;color:#e0f2fe;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.mj-login p{margin:0;color:#94a3b8;font-size:.9rem}
+.mj-login label{display:flex;flex-direction:column;gap:6px;color:#cbd5e1;font-weight:700;font-size:.92rem}
+.mj-login input{min-height:46px;border-radius:12px;border:1px solid #334155;background:#0b1424;color:#f8fafc;padding:10px 12px;font:inherit;font-size:16px}
+.mj-login input:focus{outline:2px solid #38bdf8;outline-offset:1px}
+.mj-login .mj-login-error{color:#fca5a5;font-size:.9rem;min-height:1.2em}
+.mj-login .mj-login-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.mj-login button{min-height:46px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:inherit;font-weight:800;cursor:pointer}
+.mj-login button[type=submit]{background:linear-gradient(145deg,#1e8fd6,#0d6fb0);border-color:transparent;color:#fff}
+.mj-login button:disabled{opacity:.6;cursor:wait}
 .tap-sync-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .tap-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tap-sync-heading strong{font-size:1.08rem;color:#e0f2fe}
@@ -1114,6 +1128,86 @@ function parseSrt(srt) {
     i = j - 1;
   }
   return lines.sort((a,b) => a.start - b.start);
+}
+
+// ===== تسجيل دخول الإدارة (اسم الحساب وكلمة المرور عبر Worker المجد AI) =====
+const MAJD_ADMIN_API = "https://majd-drama-ai.sultan2021alamoudi.workers.dev";
+const MAJD_ADMIN_KEY = "almajd-admin-auth";
+let majdLoginPending = null;
+function majdAdminSaved() {
+  try {
+    const auth = JSON.parse(localStorage.getItem(MAJD_ADMIN_KEY) || "null");
+    if (auth && auth.session && Number(auth.exp) > Date.now() + 60000) return auth;
+  } catch {}
+  return null;
+}
+function majdAdminLogout() {
+  try { localStorage.removeItem(MAJD_ADMIN_KEY); } catch {}
+  try { sessionStorage.removeItem("almajd-srt-admin-token"); } catch {}
+}
+// يرجع {session, sheetToken} أو null إذا أُلغي الدخول
+function majdAdminAuth(forceAsk) {
+  if (!forceAsk) {
+    const saved = majdAdminSaved();
+    if (saved) return Promise.resolve(saved);
+  }
+  if (majdLoginPending) return majdLoginPending;
+  majdLoginPending = new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "mj-login";
+    overlay.innerHTML = `
+      <form autocomplete="on">
+        <h3><i class="fa-solid fa-lock"></i> تسجيل دخول الإدارة</h3>
+        <p>للترجمة بالذكاء الاصطناعي والحفظ في قوقل شيت.</p>
+        <label>اسم الحساب<input name="username" autocomplete="username" required></label>
+        <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="mj-login-error" role="alert"></div>
+        <div class="mj-login-actions">
+          <button type="submit">دخول</button>
+          <button type="button" class="mj-login-cancel">إلغاء</button>
+        </div>
+      </form>`;
+    document.body.appendChild(overlay);
+    const form = overlay.querySelector("form");
+    const errorBox = overlay.querySelector(".mj-login-error");
+    const submit = form.querySelector('button[type="submit"]');
+    const finish = value => { overlay.remove(); majdLoginPending = null; resolve(value); };
+    overlay.querySelector(".mj-login-cancel").addEventListener("click", () => finish(null));
+    overlay.addEventListener("keydown", event => { if (event.key === "Escape") finish(null); });
+    setTimeout(() => form.username.focus(), 50);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      errorBox.textContent = "";
+      submit.disabled = true;
+      submit.textContent = "جاري الدخول…";
+      try {
+        const response = await fetch(MAJD_ADMIN_API + "/admin-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: form.username.value.trim(), password: form.password.value })
+        });
+        let data = {};
+        try { data = await response.json(); } catch {}
+        if (!response.ok || !data.session) throw new Error(data.error || "تعذّر تسجيل الدخول.");
+        const auth = {
+          session: data.session,
+          sheetToken: data.sheetToken || "",
+          exp: Date.now() + (Number(data.expiresInHours) || 12) * 3600000
+        };
+        try { localStorage.setItem(MAJD_ADMIN_KEY, JSON.stringify(auth)); } catch {}
+        window.MajdUI?.toast("تم تسجيل الدخول");
+        finish(auth);
+      } catch (error) {
+        errorBox.textContent = error && error.message && !/fetch|network/i.test(error.message)
+          ? error.message
+          : "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.";
+        submit.disabled = false;
+        submit.textContent = "دخول";
+        form.password.select();
+      }
+    });
+  });
+  return majdLoginPending;
 }
 
 function createPlayer(record) {
@@ -1793,17 +1887,6 @@ function createPlayer(record) {
         const aiBuildSrt = lines => lines.map((line, index) =>
           (index + 1) + "\n" + syncTime(line.start) + " --> " + syncTime(line.end) + "\n" + line.text
         ).join("\n\n");
-        // نفس رمز الإدارة المستخدم للحفظ في قوقل شيت
-        const aiGetToken = forceAsk => {
-          const key = "almajd-srt-admin-token";
-          let token = "";
-          try { if (!forceAsk) token = sessionStorage.getItem(key) || ""; } catch {}
-          if (!token) {
-            token = (window.prompt("أدخل رمز الإدارة لاستخدام الترجمة بالذكاء الاصطناعي:") || "").trim();
-            if (token) { try { sessionStorage.setItem(key, token); } catch {} }
-          }
-          return token;
-        };
         const aiFinish = () => {
           clearInterval(aiTimer);
           aiAbort = null;
@@ -1818,8 +1901,8 @@ function createPlayer(record) {
         });
 
         aiRun.addEventListener("click", async () => {
-          const token = aiGetToken(false);
-          if (!token) { aiSetProgress("أُلغي: لم يُدخل رمز الإدارة.", 0); return; }
+          const auth = await majdAdminAuth(false);
+          if (!auth) { aiSetProgress("أُلغي: لم يتم تسجيل الدخول.", 0); return; }
           aiRun.disabled = true;
           aiStop.hidden = false;
           aiResult.hidden = true;
@@ -1838,15 +1921,15 @@ function createPlayer(record) {
             aiTimer = setInterval(tick, 1000);
             const response = await fetch(AI_ENDPOINT, {
               method: "POST",
-              headers: { "Content-Type": audioBlob.type || "application/octet-stream", "X-Admin-Token": token },
+              headers: { "Content-Type": audioBlob.type || "application/octet-stream", "Authorization": "Bearer " + auth.session },
               body: audioBlob,
               signal
             });
             let data = {};
             try { data = await response.json(); } catch {}
             if (response.status === 401) {
-              try { sessionStorage.removeItem("almajd-srt-admin-token"); } catch {}
-              throw new Error("رمز الإدارة غير صحيح. اضغط «بدء الترجمة» وأدخله مرة ثانية.");
+              majdAdminLogout();
+              throw new Error("انتهت الجلسة. اضغط «بدء الترجمة» وسجّل الدخول مرة ثانية.");
             }
             if (response.status === 429) throw new Error("انتهى حد الاستخدام المجاني لليوم في Cloudflare. يتجدد الساعة 3 الفجر بتوقيت السعودية.");
             if (!response.ok) throw new Error(data.error || "تعذّر الاتصال بخادم الذكاء الاصطناعي.");
@@ -1886,16 +1969,12 @@ function createPlayer(record) {
 
         // ===== الحفظ في قوقل شيت عبر الوسيط =====
         const SYNC_TOKEN_KEY = "almajd-srt-admin-token";
-        const syncGetToken = forceAsk => {
-          let token = "";
-          try { if (!forceAsk) token = sessionStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch {}
-          if (!token) {
-            token = (window.prompt("أدخل رمز الإدارة للحفظ في قوقل شيت:") || "").trim();
-            if (token) { try { sessionStorage.setItem(SYNC_TOKEN_KEY, token); } catch {} }
-          }
-          return token;
+        // رمز الحفظ يأتي من تسجيل الدخول باسم الحساب وكلمة المرور
+        const syncGetToken = async forceAsk => {
+          const auth = await majdAdminAuth(forceAsk);
+          return auth ? auth.sheetToken : "";
         };
-        const syncForgetToken = () => { try { sessionStorage.removeItem(SYNC_TOKEN_KEY); } catch {} };
+        const syncForgetToken = () => majdAdminLogout();
         const syncCallSheet = async payload => {
           let response;
           try {
@@ -1943,8 +2022,8 @@ function createPlayer(record) {
           const id = String(record.id ?? "").trim();
           const name = String(record.name || "").trim();
           if (!window.confirm("سيتم حفظ " + syncCues.length + " سطرًا في العمود F لصف:\n«" + name + "» (ID: " + id + ")\n\nمتابعة؟")) return;
-          const token = syncGetToken(false);
-          if (!token) { syncSetSheetStatus("أُلغي الحفظ: لم يُدخل رمز الإدارة.", "error"); return; }
+          const token = await syncGetToken(false);
+          if (!token) { syncSetSheetStatus("أُلغي الحفظ: لم يتم تسجيل الدخول.", "error"); return; }
           syncSaving = true;
           syncSheetSave.disabled = true;
           try {
