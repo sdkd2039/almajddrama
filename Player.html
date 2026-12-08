@@ -1239,7 +1239,7 @@ function createPlayer(record) {
         <button class="tap-sync-mode" type="button" data-mode="ai" aria-pressed="false"><i class="fa-solid fa-wand-magic-sparkles"></i> ذكاء اصطناعي</button>
       </div>
       <div class="tap-sync-ai">
-        <div class="tap-sync-hint">يستمع الذكاء الاصطناعي للشارة ويكتب كلماتها مع التوقيت في ملف SRT. حمّل الملف، ثم ارفعه من «إرفاق ملف SRT» لتصحيح الإملاء والتوقيت فقط. يعمل داخل متصفحك ولا يُرسل الصوت لأي خادم. أول مرة يحمّل النموذج وقد يأخذ دقائق، وبعدها يُحفظ في المتصفح. الأفضل تشغيله من اللابتوب.</div>
+        <div class="tap-sync-hint">يستمع الذكاء الاصطناعي للشارة ويكتب كلماتها مع التوقيت، ثم تفتحها للتعديل لتصحيح الإملاء والتوقيت، ومن هناك تحفظ الملف أو ترسله لقوقل شيت. يعمل داخل متصفحك ولا يُرسل الصوت لأي خادم. أول مرة يحمّل النموذج وقد يأخذ دقائق، وبعدها يُحفظ في المتصفح. الأفضل تشغيله من اللابتوب.</div>
         <div class="tap-sync-ai-row">
           <label for="mj-ai-model">الدقة</label>
           <select class="tap-sync-ai-model" id="mj-ai-model">
@@ -1257,8 +1257,7 @@ function createPlayer(record) {
         </div>
         <textarea class="tap-sync-ai-result" readonly hidden aria-label="نتيجة الذكاء الاصطناعي"></textarea>
         <div class="tap-sync-actions tap-sync-ai-done" hidden>
-          <button class="primary tap-sync-ai-download" type="button"><i class="fa-solid fa-download"></i> تحميل ملف SRT</button>
-          <button class="tap-sync-ai-open" type="button"><i class="fa-solid fa-pen"></i> فتحه للتعديل الآن</button>
+          <button class="primary tap-sync-ai-open" type="button"><i class="fa-solid fa-pen"></i> فتح الترجمة للتعديل</button>
         </div>
       </div>
       <div class="tap-sync-file">
@@ -1790,7 +1789,6 @@ function createPlayer(record) {
         const aiText = tapSyncPanel.querySelector(".tap-sync-ai-text");
         const aiResult = tapSyncPanel.querySelector(".tap-sync-ai-result");
         const aiDone = tapSyncPanel.querySelector(".tap-sync-ai-done");
-        const aiDownload = tapSyncPanel.querySelector(".tap-sync-ai-download");
         const aiOpen = tapSyncPanel.querySelector(".tap-sync-ai-open");
         let aiLines = [];
         let aiTimer = 0;
@@ -1915,7 +1913,7 @@ function createPlayer(record) {
                   aiSetProgress("ما قدر الذكاء الاصطناعي يميّز كلمات في هذه الشارة. جرّب «دقيق» أو استخدم المزامنة اليدوية.", 0);
                   return;
                 }
-                aiSetProgress("تم! " + aiLines.length + " سطرًا. حمّل الملف ثم ارفعه من «إرفاق ملف SRT» لتصحيح الإملاء والتوقيت.", 100);
+                aiSetProgress("تم! " + aiLines.length + " سطرًا. اضغط «فتح الترجمة للتعديل» لتصحيح الإملاء والتوقيت ثم الحفظ.", 100);
                 aiResult.value = aiBuildSrt(aiLines);
                 aiResult.hidden = false;
                 aiDone.hidden = false;
@@ -1944,20 +1942,6 @@ function createPlayer(record) {
           }
         });
 
-        aiDownload.addEventListener("click", () => {
-          if (!aiLines.length) return;
-          const blob = new Blob(["\uFEFF" + aiBuildSrt(aiLines)], { type: "text/plain;charset=utf-8" });
-          const blobUrl = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          const safeName = String(record.name || "subtitles").replace(/[\\/:*?"<>|]/g, "_").trim() || "subtitles";
-          link.href = blobUrl;
-          link.download = safeName + " (ذكاء اصطناعي).srt";
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-          window.MajdUI?.toast("تم تحميل ملف SRT");
-        });
         aiOpen.addEventListener("click", () => {
           if (!aiLines.length) return;
           syncSetMode("file");
