@@ -670,6 +670,7 @@ body.translation-focus-lock .translation-area.translation-focus {
 .tap-sync-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .tap-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tap-sync-heading strong{font-size:1.08rem;color:#e0f2fe}
+.mj-logout{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(248,113,113,.4);background:rgba(127,29,29,.25);color:#fecaca;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tap-sync-hint{color:#94a3b8;font-size:.88rem;line-height:1.7}
 .tap-sync-panel textarea,.tap-sync-output{width:100%;min-height:130px;resize:vertical;direction:rtl;text-align:right;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font:inherit;line-height:1.8;outline:none}
 .tap-sync-panel textarea:focus,.tap-sync-output:focus{border-color:#38bdf8}
@@ -1146,7 +1147,7 @@ function majdAdminLogout() {
   try { sessionStorage.removeItem("almajd-srt-admin-token"); } catch {}
 }
 // يرجع {session, sheetToken} أو null إذا أُلغي الدخول
-function majdAdminAuth(forceAsk) {
+function majdAdminAuth(forceAsk, required) {
   if (!forceAsk) {
     const saved = majdAdminSaved();
     if (saved) return Promise.resolve(saved);
@@ -1158,13 +1159,13 @@ function majdAdminAuth(forceAsk) {
     overlay.innerHTML = `
       <form autocomplete="on">
         <h3><i class="fa-solid fa-lock"></i> تسجيل دخول الإدارة</h3>
-        <p>للترجمة بالذكاء الاصطناعي والحفظ في قوقل شيت.</p>
+        <p>${required ? "صفحة الإدارة تحتاج تسجيل الدخول." : "انتهت الجلسة، سجّل الدخول مرة ثانية."}</p>
         <label>اسم الحساب<input name="username" autocomplete="username" required></label>
         <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
         <div class="mj-login-error" role="alert"></div>
         <div class="mj-login-actions">
           <button type="submit">دخول</button>
-          <button type="button" class="mj-login-cancel">إلغاء</button>
+          <button type="button" class="mj-login-cancel">${required ? "رجوع" : "إلغاء"}</button>
         </div>
       </form>`;
     document.body.appendChild(overlay);
@@ -1208,6 +1209,27 @@ function majdAdminAuth(forceAsk) {
     });
   });
   return majdLoginPending;
+}
+
+// صفحة الإدارة (?admin=1) لا تفتح إلا بعد تسجيل الدخول
+const MAJD_WANTS_ADMIN = new URLSearchParams(location.search).get("admin") === "1";
+let MAJD_IS_ADMIN = MAJD_WANTS_ADMIN && !!majdAdminSaved();
+function majdLeaveAdmin() {
+  const url = new URL(location.href);
+  url.searchParams.delete("admin");
+  location.replace(url.href);
+}
+function majdAdminLogoutButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mj-logout";
+  button.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج';
+  button.addEventListener("click", () => {
+    if (!window.confirm("تسجيل الخروج من صفحة الإدارة؟")) return;
+    majdAdminLogout();
+    majdLeaveAdmin();
+  });
+  return button;
 }
 
 function createPlayer(record) {
@@ -1399,7 +1421,7 @@ function createPlayer(record) {
 
   const embedButton = card.querySelector("button.embed-toggle");
   // واجهة التضمين لا تظهر للزوار العاديين؛ افتح لوحة النسخ بإضافة ?admin=1.
-  const isEmbedAdmin = new URLSearchParams(location.search).get("admin") === "1";
+  const isEmbedAdmin = MAJD_IS_ADMIN;
   if (embedButton) {
     embedButton.hidden = !isEmbedAdmin;
     embedButton.addEventListener("click", async () => {
@@ -1425,9 +1447,10 @@ function createPlayer(record) {
 
   // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
   const tapSyncPanel = card.querySelector(".tap-sync-panel");
-  const isTapSyncAdmin = new URLSearchParams(location.search).get("admin") === "1";
+  const isTapSyncAdmin = MAJD_IS_ADMIN;
   if (tapSyncPanel) {
     tapSyncPanel.hidden = !isTapSyncAdmin;
+    if (isTapSyncAdmin) tapSyncPanel.querySelector(".tap-sync-heading")?.appendChild(majdAdminLogoutButton());
   }
   if (tapSyncPanel && isTapSyncAdmin) {
     const syncInput = tapSyncPanel.querySelector(".tap-sync-input");
@@ -2814,7 +2837,16 @@ async function loadAllPlayers() {
   }
 }
 
-loadAllPlayers();
+if (MAJD_WANTS_ADMIN && !MAJD_IS_ADMIN) {
+  playersList.innerHTML = '<div class="page-status"><i class="fa-solid fa-lock"></i> سجّل الدخول لفتح صفحة الإدارة</div>';
+  majdAdminAuth(true, true).then(auth => {
+    if (!auth) { majdLeaveAdmin(); return; }
+    MAJD_IS_ADMIN = true;
+    loadAllPlayers();
+  });
+} else {
+  loadAllPlayers();
+}
 </script>
 </body>
 </html>
