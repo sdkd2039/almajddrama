@@ -1243,7 +1243,7 @@ function createPlayer(record) {
         <div class="tap-sync-ai-row">
           <label for="mj-ai-model">الدقة</label>
           <select class="tap-sync-ai-model" id="mj-ai-model">
-            <option value="Xenova/whisper-small">دقيق — حوالي 250 ميجابايت</option>
+            <option value="onnx-community/whisper-small">دقيق — حوالي 220 ميجابايت</option>
             <option value="Xenova/whisper-base">سريع — حوالي 80 ميجابايت</option>
           </select>
         </div>
@@ -1802,7 +1802,7 @@ function createPlayer(record) {
         // الخروج من الصفحة بنفسك ليس توقفًا بسبب الذاكرة
         window.addEventListener("pagehide", () => { try { localStorage.removeItem(AI_CRASH_KEY); } catch {} });
         if (aiLowMemory) {
-          const accurate = aiModel.querySelector('option[value="Xenova/whisper-small"]');
+          const accurate = aiModel.querySelector('option[value="onnx-community/whisper-small"]');
           if (accurate) { accurate.disabled = true; accurate.textContent += " (يحتاج لابتوب)"; }
           aiModel.value = "Xenova/whisper-base";
         }
@@ -1861,7 +1861,7 @@ function createPlayer(record) {
               if (!asr || loadedModel !== data.model) {
                 const files = {};
                 asr = await pipeline("automatic-speech-recognition", data.model, {
-                  dtype: "q8", device: "wasm",
+                  dtype: data.dtype, device: "wasm",
                   progress_callback: p => {
                     if (p.status === "progress" && p.total) {
                       files[p.file] = { loaded: p.loaded, total: p.total };
@@ -1962,7 +1962,11 @@ function createPlayer(record) {
             };
             aiSetProgress("جاري تحميل الذكاء الاصطناعي…", null);
             const copy = new Float32Array(samples);
-            worker.postMessage({ model: aiModel.value, samples: copy }, [copy.buffer]);
+            // الدقيق: المُرمِّز مضغوط 4 بت (66 ميجا بدل 92) والباقي 8 بت، لتقليل الحجم مع الحفاظ على الدقة
+            const dtype = aiModel.value === "onnx-community/whisper-small"
+              ? { encoder_model: "q4", decoder_model_merged: "q8" }
+              : "q8";
+            worker.postMessage({ model: aiModel.value, dtype, samples: copy }, [copy.buffer]);
           } catch (error) {
             aiFinish();
             aiSetProgress(error && error.message === "audio"
