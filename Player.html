@@ -1792,6 +1792,33 @@ function createPlayer(record) {
         const aiOpen = tapSyncPanel.querySelector(".tap-sync-ai-open");
         let aiLines = [];
         let aiTimer = 0;
+
+        // الآيفون والآيباد (وأجهزة الذاكرة القليلة) يقفل الصفحة إذا زاد استهلاك الذاكرة،
+        // فنسمح فيها بالنموذج السريع فقط ونوضح أن اللابتوب أفضل
+        const aiIsIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const aiLowMemory = aiIsIOS || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+        const AI_CRASH_KEY = "almajd-ai-running";
+        // الخروج من الصفحة بنفسك ليس توقفًا بسبب الذاكرة
+        window.addEventListener("pagehide", () => { try { localStorage.removeItem(AI_CRASH_KEY); } catch {} });
+        if (aiLowMemory) {
+          const accurate = aiModel.querySelector('option[value="Xenova/whisper-small"]');
+          if (accurate) { accurate.disabled = true; accurate.textContent += " (يحتاج لابتوب)"; }
+          aiModel.value = "Xenova/whisper-base";
+        }
+        try {
+          if (localStorage.getItem(AI_CRASH_KEY)) {
+            localStorage.removeItem(AI_CRASH_KEY);
+            syncSetMode("ai");
+            aiProgress.hidden = false;
+            aiText.textContent = "آخر محاولة توقفت لأن ذاكرة الجهاز ما تحمّلت الذكاء الاصطناعي، فأُغلقت الصفحة. استخدم كروم على اللابتوب.";
+          } else if (aiLowMemory) {
+            aiProgress.hidden = false;
+            aiText.textContent = aiIsIOS
+              ? "تنبيه: الآيفون قد يغلق الصفحة بسبب الذاكرة. الأفضل استخدام اللابتوب، والمتاح هنا النموذج السريع فقط."
+              : "تنبيه: ذاكرة جهازك قليلة، فالمتاح هنا النموذج السريع فقط. الأفضل استخدام اللابتوب.";
+          }
+        } catch {}
         const aiSetProgress = (text, percent) => {
           aiProgress.hidden = false;
           aiText.textContent = text;
@@ -1865,6 +1892,7 @@ function createPlayer(record) {
           return aiWorker;
         };
         const aiFinish = () => {
+          try { localStorage.removeItem(AI_CRASH_KEY); } catch {}
           clearInterval(aiTimer);
           aiRun.disabled = false;
           aiModel.disabled = false;
@@ -1884,6 +1912,7 @@ function createPlayer(record) {
           aiResult.hidden = true;
           aiDone.hidden = true;
           aiLines = [];
+          try { localStorage.setItem(AI_CRASH_KEY, String(Date.now())); } catch {}
           try {
             aiSetProgress("جاري تجهيز صوت الشارة…", null);
             const response = await fetch(record.audio);
