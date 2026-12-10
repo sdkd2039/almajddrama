@@ -986,13 +986,19 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .translation-area:fullscreen .audio-player .center-playback-group,
 .translation-area.translation-focus .audio-player .center-playback-group{gap:clamp(28px,10vw,54px)}
 .translation-area:fullscreen .audio-player .btn-skip,
-.translation-area.translation-focus .audio-player .btn-skip{width:46px;height:46px;border-radius:50%;background:transparent;border:0;color:#e2e8f0;font-size:1.25rem}
+.translation-area.translation-focus .audio-player .btn-skip{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#e2e8f0;font-size:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
 .translation-area:fullscreen .audio-player .btn-skip:hover,
-.translation-area.translation-focus .audio-player .btn-skip:hover{background:rgba(255,255,255,.08)}
+.translation-area.translation-focus .audio-player .btn-skip:hover{background:rgba(255,255,255,.1)}
+.translation-area:fullscreen .audio-player .btn-skip i,
+.translation-area.translation-focus .audio-player .btn-skip i{margin:0;line-height:1}
 .translation-area:fullscreen .audio-player .btn-skip small,
-.translation-area.translation-focus .audio-player .btn-skip small{bottom:4px;font-size:9px;opacity:.85}
+.translation-area.translation-focus .audio-player .btn-skip small{position:static;font-size:10px;font-weight:800;line-height:1;opacity:.85}
 .translation-area:fullscreen .audio-player .btn-play-pause,
-.translation-area.translation-focus .audio-player .btn-play-pause{width:62px;height:62px;font-size:1.45rem;box-shadow:0 0 0 6px rgba(30,143,214,.14),0 12px 30px -8px rgba(30,143,214,.9)}
+.translation-area.translation-focus .audio-player .btn-play-pause{width:64px;height:64px;flex:0 0 64px;font-size:1.45rem;box-shadow:0 0 0 6px rgba(30,143,214,.14),0 12px 30px -8px rgba(30,143,214,.9)}
+.translation-area:fullscreen .audio-player .center-playback-group,
+.translation-area.translation-focus .audio-player .center-playback-group{display:grid;grid-template-columns:56px 64px 56px;align-items:center;justify-content:center;gap:clamp(30px,9vw,52px)}
+.translation-area:fullscreen .audio-player,
+.translation-area.translation-focus .audio-player{margin-bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));padding-bottom:20px}
 @media(max-width:600px){
   .translation-area:fullscreen .audio-player,
   .translation-area.translation-focus .audio-player{padding:14px 16px 16px;border-radius:24px}
