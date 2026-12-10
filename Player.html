@@ -953,6 +953,50 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 @media (prefers-reduced-motion:reduce){
   .mj-toast,.page-container *,.page-container{animation:none!important;transition:none!important}
 }
+
+/* أيقونة التكرار بشكل يوتيوب (مربع بسهمين)، وعند التفعيل تظهر علامة 1 */
+.mj-loop-ico svg{width:26px;height:26px;fill:currentColor;display:block;transition:transform .3s}
+.mj-loop-ico .mj-loop-one{display:none}
+.btn-loop.active-loop .mj-loop-ico .mj-loop-all{display:none}
+.btn-loop.active-loop .mj-loop-ico .mj-loop-one{display:block;animation:mjLoopOn .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mjLoopOn{0%{transform:scale(.6) rotate(-25deg)}100%{transform:none}}
+
+/* المشغل السفلي في وضع ملء الشاشة: شريط عائم أنيق */
+.translation-area:fullscreen .audio-player,
+.translation-area.translation-focus .audio-player{
+  width:min(100%,720px);max-width:720px;
+  margin:0 auto max(4px,env(safe-area-inset-bottom));
+  padding:16px clamp(16px,4vw,26px) 18px;
+  border-radius:28px;
+  border:1px solid rgba(56,189,248,.20);
+  background:linear-gradient(180deg,rgba(20,36,64,.78),rgba(8,17,33,.92));
+  box-shadow:0 22px 60px -18px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset,0 1px 0 rgba(255,255,255,.06) inset;
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+}
+.translation-area:fullscreen .audio-player .progress-container,
+.translation-area.translation-focus .audio-player .progress-container{margin:2px 0 14px}
+.translation-area:fullscreen .audio-player .timeline,
+.translation-area.translation-focus .audio-player .timeline{height:5px;background:rgba(148,163,184,.22)}
+.translation-area:fullscreen .audio-player .progress-bar,
+.translation-area.translation-focus .audio-player .progress-bar{background:linear-gradient(270deg,#1e8fd6,#38bdf8);box-shadow:0 0 12px rgba(56,189,248,.55)}
+.translation-area:fullscreen .audio-player .time-stamps,
+.translation-area.translation-focus .audio-player .time-stamps{margin-top:9px;font-size:12px;font-weight:700;color:rgba(203,213,225,.72);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.translation-area:fullscreen .audio-player .player-controls,
+.translation-area.translation-focus .audio-player .player-controls{justify-content:center;margin:0}
+.translation-area:fullscreen .audio-player .center-playback-group,
+.translation-area.translation-focus .audio-player .center-playback-group{gap:clamp(28px,10vw,54px)}
+.translation-area:fullscreen .audio-player .btn-skip,
+.translation-area.translation-focus .audio-player .btn-skip{width:46px;height:46px;border-radius:50%;background:transparent;border:0;color:#e2e8f0;font-size:1.25rem}
+.translation-area:fullscreen .audio-player .btn-skip:hover,
+.translation-area.translation-focus .audio-player .btn-skip:hover{background:rgba(255,255,255,.08)}
+.translation-area:fullscreen .audio-player .btn-skip small,
+.translation-area.translation-focus .audio-player .btn-skip small{bottom:4px;font-size:9px;opacity:.85}
+.translation-area:fullscreen .audio-player .btn-play-pause,
+.translation-area.translation-focus .audio-player .btn-play-pause{width:62px;height:62px;font-size:1.45rem;box-shadow:0 0 0 6px rgba(30,143,214,.14),0 12px 30px -8px rgba(30,143,214,.9)}
+@media(max-width:600px){
+  .translation-area:fullscreen .audio-player,
+  .translation-area.translation-focus .audio-player{padding:14px 16px 16px;border-radius:24px}
+}
 </style>
 <script id="majd-ui-js">
 /* رسائل التنبيه للمشغل | يوفّر window.MajdUI: toast و restart */
@@ -1311,7 +1355,7 @@ function createPlayer(record) {
         </div>
       </div>
       <button class="mj-tool btn-loop" type="button" aria-pressed="false" title="تكرار تلقائي">
-        <span class="mj-ico"><i class="fa-solid fa-arrows-rotate"></i></span>
+        <span class="mj-ico mj-loop-ico" aria-hidden="true"><svg class="mj-loop-all" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><svg class="mj-loop-one" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg></span>
         <span class="mj-lbl">تكرار</span>
       </button>
       <button class="mj-tool downloadBtn" type="button" title="تحميل الشارة">
