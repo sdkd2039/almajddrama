@@ -1684,7 +1684,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                     <div class="ai-match-title">${escapeAssistantHtml(item.name)}</div>
                     ${typeHtml}
                 </div>
-                <a href="${escapeAssistantHtml(item.url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-play"></i> مشاهدة الشارة</a>
+                <a href="${escapeAssistantHtml(item.url)}"${linkTargetAttr(item.url)}><i class="fa-solid fa-circle-play"></i> مشاهدة الشارة</a>
             </div>
         </div>`;
     }).join('');
@@ -2103,6 +2103,14 @@ async function runSmartSearch() {
         }
 
 
+        // روابط الموقع نفسه تُفتح داخل التطبيق (بدون شريط العنوان)، والروابط الخارجية في نافذة جديدة
+        function linkTargetAttr(url) {
+            try {
+                if (new URL(url, window.location.href).origin === window.location.origin) return '';
+            } catch (e) {}
+            return ' target="_blank" rel="noopener noreferrer"';
+        }
+
         function escapeCardHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, ch => ({
                 '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -2146,7 +2154,7 @@ async function runSmartSearch() {
                     <div class="card-content">
                         <h3 class="card-title">${safeName}</h3>
                         <div class="card-actions">
-                            <a href="${item.watchLink}" target="_blank" class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a>
+                            <a href="${item.watchLink}"${linkTargetAttr(item.watchLink)} class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a>
                             <button type="button" class="btn-fav ${isFav ? 'is-fav' : ''}" data-favorite-name="${safeName}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}" aria-pressed="${isFav}">
                                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                             </button>
