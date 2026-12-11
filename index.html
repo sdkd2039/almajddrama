@@ -2271,8 +2271,27 @@ async function runSmartSearch() {
             }
         }
 
-        function switchChannel(tabName) {
+        // روابط القنوات: كل قناة يظهر لها رابط خاص في نفس الصفحة بدون إعادة تحميل
+        const TAB_PATHS = { general: 'AlmajdGeneral', kids: 'Majdkids', massa: 'Masah', schedule: 'Table' };
+
+        function tabFromLocation() {
+            const fromQuery = new URLSearchParams(window.location.search).get('tab');
+            if (fromQuery && (TAB_PATHS[fromQuery] || fromQuery === 'fav')) return fromQuery;
+            const first = window.location.pathname.split('/').filter(Boolean)[0] || '';
+            const match = Object.keys(TAB_PATHS).find(key => TAB_PATHS[key].toLowerCase() === first.toLowerCase());
+            return match || 'home';
+        }
+
+        function updateTabUrl(tabName, replace) {
+            if (!window.history || !history.pushState) return;
+            const url = '/' + (TAB_PATHS[tabName] || '') + window.location.hash;
+            if (url === window.location.pathname + window.location.hash && !window.location.search) return;
+            history[replace ? 'replaceState' : 'pushState']({ tab: tabName }, '', url);
+        }
+
+        function switchChannel(tabName, fromHistory) {
             activeTab = tabName;
+            updateTabUrl(tabName, fromHistory === true || fromHistory === 'replace');
 
             // تغيير خلفية صفحة القناة فقط، دون المساس بألوان عناصر الموقع.
             const channelTheme = tabName === 'general' ? 'green'
@@ -2372,6 +2391,13 @@ async function runSmartSearch() {
 
         searchInput.addEventListener('input', renderContent);
         window.addEventListener('DOMContentLoaded', fetchAllData);
+
+        // فتح القناة من الرابط مباشرة، ودعم زر الرجوع في المتصفح
+        window.addEventListener('DOMContentLoaded', () => {
+            const startTab = tabFromLocation();
+            if (startTab !== 'home' || window.location.search) switchChannel(startTab, 'replace');
+        });
+        window.addEventListener('popstate', () => switchChannel(tabFromLocation(), true));
 
         /* --- PWA Logic Integration --- */
         if ('serviceWorker' in navigator) {
