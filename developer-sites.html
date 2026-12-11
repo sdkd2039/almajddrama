@@ -92,7 +92,6 @@
             background: linear-gradient(145deg, #e9d8a6, #79d7f3);
             color: #0a1229; font-size: 1.6rem;
             box-shadow: 0 12px 30px rgba(121,215,243,.25);
-            transform: rotate(-6deg);
         }
         .hero h1 { font-size: 2rem; line-height: 1.35; }
         .hero p { margin: 8px auto 0; max-width: 420px; color: #c3cee0; font-size: .92rem; line-height: 1.9; }
@@ -119,76 +118,80 @@
         .app.numbered { --a: #e9d8a6; --a-rgb: 233,216,166; --a2: #8a6a2a; }
         .app.vocal { --a: #79d7f3; --a-rgb: 121,215,243; --a2: #1f5f99; }
 
-        .app-banner {
-            position: relative;
-            height: 150px;
-            background:
-                radial-gradient(circle at 20% 30%, rgba(255,255,255,.25), transparent 35%),
-                linear-gradient(135deg, var(--a), var(--a2));
-            overflow: hidden;
-        }
-        .app-banner::before, .app-banner::after {
-            content: ""; position: absolute; border-radius: 50%;
-            border: 1.5px solid rgba(255,255,255,.28);
-        }
-        .app-banner::before { width: 220px; height: 220px; left: -60px; top: -90px; }
-        .app-banner::after { width: 140px; height: 140px; right: 8%; bottom: -80px; border-color: rgba(255,255,255,.2); }
-        .banner-icon {
-            position: absolute; left: 22px; top: 22px;
-            font-size: 3.4rem; color: rgba(10,18,41,.16);
-            transform: rotate(-12deg);
-        }
+        .app-head { display: flex; align-items: center; gap: 14px; }
         .app-logo {
-            position: absolute; z-index: 2;
-            top: 98px; right: 22px;
-            width: 104px; height: 104px;
-            border-radius: 28px;
+            flex: none;
+            width: 84px; height: 84px;
+            border-radius: 24px;
             background: #0f1a36;
-            border: 4px solid var(--surface);
-            box-shadow: 0 12px 26px rgba(0,0,0,.35);
+            border: 1px solid rgba(var(--a-rgb),.35);
+            box-shadow: 0 10px 24px rgba(0,0,0,.3), 0 0 22px rgba(var(--a-rgb),.12);
             overflow: hidden;
             display: grid; place-items: center;
         }
         .app-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-        .app-body { padding: 62px 22px 22px; }
+        .app-body { padding: 22px; }
+        .app-title { min-width: 0; }
         .app-name { font-size: 1.5rem; line-height: 1.3; }
         .app-domain {
             display: inline-flex; align-items: center; gap: 7px;
             margin-top: 8px; padding: 5px 11px; border-radius: 99px;
             background: rgba(var(--a-rgb),.1); color: var(--a);
             direction: ltr; font-family: ui-monospace, Menlo, monospace; font-size: .74rem;
+            max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .app-domain i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-        .app-desc { margin-top: 14px; margin-bottom: 4px; color: #cfd8e7; font-size: .92rem; line-height: 1.95; }
+        .app-domain i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+        .app-desc { margin-top: 16px; margin-bottom: 4px; color: #cfd8e7; font-size: .92rem; line-height: 1.95; }
 
 
-        .app-cta {
-            position: relative; overflow: hidden;
-            display: flex; align-items: center; justify-content: space-between;
-            margin-top: 20px; height: 56px; padding: 0 8px 0 20px;
-            border-radius: 18px;
-            background: var(--a); color: #0a1229;
-            text-decoration: none; font-size: 1rem;
-            box-shadow: 0 12px 26px rgba(var(--a-rgb),.25);
+        /* زر «اسحب لزيارة الموقع» بفكرة سحب قفل الآيفون القديم */
+        .slide {
+            --pad: 6px; --knob: 48px;
+            position: relative; display: block;
+            margin-top: 20px; height: 60px;
+            border-radius: 99px;
+            background: rgba(var(--a-rgb),.1);
+            border: 1px solid rgba(var(--a-rgb),.3);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,.35);
+            text-decoration: none; overflow: hidden;
+            user-select: none; -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
-        .app-cta b { padding-inline-start: 0; }
-        .app-cta .go {
-            width: 42px; height: 42px; border-radius: 13px;
+        .slide-fill {
+            position: absolute; top: 0; bottom: 0; right: 0;
+            width: calc(var(--knob) + var(--pad) * 2);
+            border-radius: 99px;
+            background: linear-gradient(270deg, rgba(var(--a-rgb),.15), rgba(var(--a-rgb),.4));
+        }
+        .slide-text {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding-right: calc(var(--knob) + var(--pad));
+            font-size: .98rem;
+            color: transparent;
+            background: linear-gradient(90deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.35) 40%, #fff 50%, rgba(255,255,255,.35) 60%, rgba(255,255,255,.35) 100%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text; background-clip: text;
+            animation: unlock 2.6s linear infinite;
+            pointer-events: none;
+        }
+        .slide-knob {
+            position: absolute; top: var(--pad); right: var(--pad);
+            width: var(--knob); height: var(--knob);
+            border-radius: 50%;
             display: grid; place-items: center;
-            background: rgba(10,18,41,.12);
-            transition: transform .3s ease;
+            background: linear-gradient(160deg, #fff, var(--a) 70%);
+            color: #0a1229; font-size: 1.1rem;
+            box-shadow: 0 6px 16px rgba(0,0,0,.35);
+            cursor: grab; touch-action: none;
         }
-        .app-cta:hover .go { transform: translateX(-4px); }
-        .app-cta::after {
-            content: ""; position: absolute; inset: 0;
-            background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
-            transform: translateX(120%);
-            animation: sheen 4.5s ease-in-out infinite;
-        }
-        .app.vocal .app-cta::after { animation-delay: 2.2s; }
-        .app-cta:active { transform: scale(.98); }
-        .app-cta:focus-visible, .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .slide.dragging .slide-knob { cursor: grabbing; }
+        .slide.back .slide-knob, .slide.back .slide-fill { transition: transform .4s cubic-bezier(.2,.9,.3,1.2), width .4s cubic-bezier(.2,.9,.3,1.2); }
+        .slide.back .slide-text { transition: opacity .3s ease; }
+        .slide.nudge .slide-knob { animation: nudge .6s ease; }
+        .slide.done .slide-text { animation: none; color: var(--a); opacity: 1 !important; padding-right: 0; padding-left: calc(var(--knob) + var(--pad)); }
+        .slide:focus-visible, .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
         /* قريباً: إطار متدرج يدور */
         .soon {
@@ -229,6 +232,8 @@
         }
         .page-footer strong { display: block; color: #e6eef9; font-size: .95rem; }
 
+        @keyframes unlock { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+        @keyframes nudge { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-26px); } 65% { transform: translateX(-8px); } }
         @keyframes sheen { 0%, 70% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes flip { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
@@ -240,12 +245,12 @@
             .sites { grid-template-columns: 1fr 1fr; }
             .app { display: flex; flex-direction: column; }
             .app-body { flex: 1; display: flex; flex-direction: column; }
-            .app-cta { margin-top: auto; }
+            .slide { margin-top: auto; }
             .hero { padding: 46px 22px 40px; }
             .hero h1 { font-size: 2.4rem; }
         }
         @media (max-width: 360px) {
-            .app-logo { width: 90px; height: 90px; top: 104px; }
+            .app-logo { width: 72px; height: 72px; border-radius: 20px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -265,40 +270,48 @@
         <section class="hero reveal">
             <div class="hero-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
             <h1>مواقع أخرى</h1>
-            <p>مشاريع سبق وأن طوّرها مالك الموقع، بإمكانكم الاطلاع عليها.</p>
+            <p>مشاريع سبق وأن طوّرها مالك الموقع،<br>بإمكانكم الاطلاع عليها.</p>
         </section>
 
         <div class="section-label">المواقع المنشورة</div>
 
         <main class="sites">
             <article class="app numbered reveal d1">
-                <div class="app-banner" aria-hidden="true"><i class="banner-icon fa-solid fa-book-quran"></i></div>
-                <div class="app-logo">
-                    <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/numbered256.png" alt="شعار معدودات" loading="lazy" decoding="async">
-                </div>
                 <div class="app-body">
-                    <h2 class="app-name">معدودات</h2>
-                    <span class="app-domain"><i aria-hidden="true"></i>numbered.casacam.net</span>
+                    <div class="app-head">
+                        <div class="app-logo">
+                            <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/numbered256.png" alt="شعار معدودات" loading="lazy" decoding="async">
+                        </div>
+                        <div class="app-title">
+                            <h2 class="app-name">معدودات</h2>
+                            <span class="app-domain"><i aria-hidden="true"></i>numbered.casacam.net</span>
+                        </div>
+                    </div>
                     <p class="app-desc">موقع يجمع بين التلاوات والأذكار، مع عدادات للمناسبات كرمضان وغيره، بالإضافة إلى مشاهدة منشورات نبض العدة والبث المباشر للحرمين.</p>
-                    <a class="app-cta" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer">
-                        <b>زيارة الموقع</b>
-                        <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+                    <a class="slide" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer" aria-label="زيارة الموقع">
+                        <span class="slide-fill" aria-hidden="true"></span>
+                        <span class="slide-text" aria-hidden="true">اسحب لزيارة الموقع</span>
+                        <span class="slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-left"></i></span>
                     </a>
                 </div>
             </article>
 
             <article class="app vocal reveal d2">
-                <div class="app-banner" aria-hidden="true"><i class="banner-icon fa-solid fa-wave-square"></i></div>
-                <div class="app-logo">
-                    <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%201.png" alt="شعار آهات صوتية" loading="lazy" decoding="async">
-                </div>
                 <div class="app-body">
-                    <h2 class="app-name">آهات صوتية</h2>
-                    <span class="app-domain"><i aria-hidden="true"></i>vocalagroans.ddnsgeek.com</span>
+                    <div class="app-head">
+                        <div class="app-logo">
+                            <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%201.png" alt="شعار آهات صوتية" loading="lazy" decoding="async">
+                        </div>
+                        <div class="app-title">
+                            <h2 class="app-name">آهات صوتية</h2>
+                            <span class="app-domain"><i aria-hidden="true"></i>vocalagroans.ddnsgeek.com</span>
+                        </div>
+                    </div>
                     <p class="app-desc">مكتبة للآهات والمؤثرات الصوتية الخالية من الموسيقى، تقدر تتصفحها وتستمع لها مباشرة وتحفظ المفضلة عندك.</p>
-                    <a class="app-cta" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer">
-                        <b>زيارة الموقع</b>
-                        <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+                    <a class="slide" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer" aria-label="زيارة الموقع">
+                        <span class="slide-fill" aria-hidden="true"></span>
+                        <span class="slide-text" aria-hidden="true">اسحب لزيارة الموقع</span>
+                        <span class="slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-left"></i></span>
                     </a>
                 </div>
             </article>
@@ -319,5 +332,77 @@
             جميع الحقوق محفوظة 2026 م - 1448 هـ ©
         </footer>
     </div>
+    <script>
+        // اسحب الدائرة لليسار حتى آخر الشريط ليُفتح الموقع
+        document.querySelectorAll('.slide').forEach(function (slide) {
+            var knob = slide.querySelector('.slide-knob');
+            var fill = slide.querySelector('.slide-fill');
+            var text = slide.querySelector('.slide-text');
+            var label = text.textContent;
+            slide.setAttribute('draggable', 'false');
+            slide.addEventListener('dragstart', function (e) { e.preventDefault(); });
+            var startX = 0, dx = 0, max = 0, dragging = false, locked = false;
+
+            function measure() {
+                var pad = parseFloat(getComputedStyle(slide).getPropertyValue('--pad')) || 6;
+                max = slide.clientWidth - knob.offsetWidth - pad * 2;
+                return pad;
+            }
+            function paint(x) {
+                var pad = measure();
+                knob.style.transform = 'translateX(' + (-x) + 'px)';
+                fill.style.width = (x + knob.offsetWidth + pad * 2) + 'px';
+                text.style.opacity = String(Math.max(0, 1 - x / (max * 0.6)));
+            }
+            function reset() {
+                slide.classList.add('back');
+                slide.classList.remove('done');
+                text.textContent = label;
+                dx = 0; paint(0);
+                setTimeout(function () { slide.classList.remove('back'); }, 450);
+            }
+            function open() {
+                locked = true;
+                slide.classList.add('done');
+                text.textContent = 'جارٍ فتح الموقع…';
+                text.style.opacity = '1';
+                if (navigator.vibrate) navigator.vibrate(15);
+                var win = window.open(slide.href, '_blank');
+                if (win) { try { win.opener = null; } catch (err) {} }
+                else setTimeout(function () { window.location.href = slide.href; }, 250);
+                setTimeout(function () { locked = false; reset(); }, 1400);
+            }
+
+            knob.addEventListener('pointerdown', function (e) {
+                if (locked) return;
+                dragging = true; startX = e.clientX; measure();
+                slide.classList.remove('back', 'nudge');
+                slide.classList.add('dragging');
+                knob.setPointerCapture(e.pointerId);
+            });
+            knob.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                dx = Math.min(max, Math.max(0, startX - e.clientX));
+                paint(dx);
+            });
+            function end() {
+                if (!dragging) return;
+                dragging = false;
+                slide.classList.remove('dragging');
+                if (dx >= max * 0.85) { paint(max); open(); } else reset();
+            }
+            knob.addEventListener('pointerup', end);
+            knob.addEventListener('pointercancel', end);
+
+            // الضغط العادي لا يفتح الموقع؛ يعطي تلميحاً بالسحب. لوحة المفاتيح (Enter) تفتحه مباشرة.
+            slide.addEventListener('click', function (e) {
+                if (e.detail === 0) return;
+                e.preventDefault();
+                if (locked || dx > 0) return;
+                slide.classList.remove('nudge'); void slide.offsetWidth; slide.classList.add('nudge');
+            });
+            window.addEventListener('resize', function () { if (!locked) { dx = 0; paint(0); } });
+        });
+    </script>
 </body>
 </html>
