@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشغل صوتي - دراما المجد</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+  --bg-color:#0f172a;
+  --card-bg:#1e293b;
+  --text-color:#f8fafc;
+  --primary-color:#0284c7;
+  --primary-hover:#0369a1;
+  --text-muted:#94a3b8;
+  --accent-gold:#ffd700;
+  --player-bg:#151f32;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:'Tajawal',sans-serif;
+}
+
+html { width:100%; min-height:100%; }
+body {
+  background:var(--bg-color);
+  color:var(--text-color);
+  min-height:100vh;
+  padding:clamp(10px,2.2vw,28px);
+  overflow-x:hidden;
+}
+body.is-embedded {
+  padding:0;
+  background:transparent;
+}
+body.is-embedded #playersList {
+  padding:0;
+  gap:0;
+}
+body.is-embedded .page-container,
+body.is-standalone-player .page-container {
+  max-width:none;
+  width:100%;
+  min-height:0;
+  margin:0;
+  border-radius:clamp(12px,2vw,22px);
+  box-shadow:none;
+}
+body.is-standalone-player {
+  min-height:100svh;
+  padding:clamp(10px,2vw,22px);
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+body.is-standalone-player #playersList {
+  max-width:900px;
+  width:100%;
+}
+body.is-standalone-player .page-container {
+  max-width:900px;
+  padding:clamp(16px,3vw,30px);
+}
+body.is-standalone-player .top-meta-bar {
+  gap:16px;
+}
+
+#playersList {
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  gap:clamp(14px,2vw,24px);
+}
+#playersList:has(.page-container:nth-child(2)) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
+}
+
+.page-container[hidden]{display:none !important}
+.page-container {
+  width:100%;
+  min-width:0;
+  max-width:760px;
+  justify-self:center;
+  background:var(--card-bg);
+  border-radius:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
+  padding:25px 30px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  border:1px solid rgba(255,255,255,.05);
+}
+
+.top-meta-bar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  gap:20px;
+}
+
+.meta-container {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  text-align:right;
+  min-width:0;
+}
+
+.poster-container {
+  width:90px;
+  height:90px;
+  border-radius:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,.4);
+  overflow:hidden;
+  border:2px solid rgba(255,255,255,.1);
+  flex-shrink:0;
+}
+
+.poster-container img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.track-info {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+}
+
+.track-title {
+  font-size:1.6rem;
+  font-weight:900;
+  margin-bottom:6px;
+  color:#fff;
+  overflow-wrap:anywhere;
+}
+
+.track-channel {
+  font-size:.95rem;
+  color:var(--primary-color);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.btn-download-special {
+  padding:8px 18px;
+  height:40px;
+  border-radius:6px;
+  background:#10b981;
+  color:#fff;
+  font-size:1.15rem;
+  border:1px solid #047857;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.btn-download-special.loading-dl {
+  background:#d97706;
+}
+
+.audio-player {
+  background:var(--player-bg);
+  border-radius:18px;
+  padding:20px;
+  border:1px solid rgba(255,255,255,.03);
+  width:100%;
+}
+
+.progress-container {
+  width:100%;
+  margin-bottom:15px;
+}
+
+.timeline {
+  width:100%;
+  height:6px;
+  background:#334155;
+  border-radius:10px;
+  cursor:pointer;
+  position:relative;
+}
+
+.timeline:hover {
+  height:8px;
+}
+
+.progress-bar {
+  height:100%;
+  width:0%;
+  background:linear-gradient(270deg,var(--primary-color),#0ea5e9);
+  border-radius:10px;
+}
+
+.time-stamps {
+  display:flex;
+  justify-content:space-between;
+  font-size:.85rem;
+  color:var(--text-muted);
+  margin-top:8px;
+  direction:rtl;
+}
+
+.time-stamps span {
+  direction:ltr;
+}
+
+.player-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+}
+
+.control-btn {
+  background:none;
+  border:none;
+  color:var(--text-color);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.speed-wrapper {
+  position:relative;
+}
+
+.btn-speed {
+  font-size:.85rem;
+  font-weight:700;
+  background:rgba(255,255,255,.06);
+  padding:8px 14px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.05);
+  color:var(--text-muted);
+  width:60px;
+}
+
+.btn-speed.active-speed {
+  color:var(--accent-gold);
+  background:rgba(255,215,0,.1);
+}
+
+.center-playback-group {
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.btn-skip {
+  font-size:1.35rem;
+  color:var(--text-muted);
+  width:38px;
+  height:38px;
+  border-radius:50%;
+}
+
+.btn-skip:hover {
+  color:#fff;
+  background:rgba(255,255,255,.05);
+}
+
+.btn-play-pause {
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:var(--primary-color);
+  color:#fff;
+  font-size:1.25rem;
+}
+
+.btn-loop {
+  width:38px;
+  height:38px;
+  font-size:1.1rem;
+  background:rgba(255,255,255,.06);
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.05);
+  color:var(--text-muted);
+}
+
+.btn-loop.active-loop {
+  color:#0ea5e9;
+  background:rgba(14,165,233,.1);
+}
+
+.speed-menu {
+  display:none;
+  position:absolute;
+  bottom:45px;
+  right:0;
+  background:#1e293b;
+  border:1px solid #334155;
+  border-radius:12px;
+  padding:5px;
+  z-index:10;
+  flex-direction:column;
+  gap:2px;
+}
+
+.speed-option {
+  background:none;
+  border:none;
+  color:var(--text-color);
+  padding:6px 14px;
+  font-size:.85rem;
+  font-weight:700;
+  border-radius:6px;
+  cursor:pointer;
+  width:65px;
+}
+
+.speed-option:hover {
+  background:var(--primary-color);
+  color:#fff;
+}
+
+.speed-option.selected {
+  background:rgba(2,132,199,.2);
+  color:#38bdf8;
+}
+
+/* الترجمة مخفية افتراضياً */
+
+.translation-toggle {
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.05);
+  color:#cbd5e1;
+  font-size:1rem;
+  cursor:pointer;
+}
+
+.translation-toggle:hover {
+  border-color:var(--primary-color);
+  color:#38bdf8;
+}
+
+.player-extra-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:4px}
+.player-extra-actions button{min-width:0;min-height:48px;line-height:1.45;white-space:normal}
+.player-extra-actions [hidden]{display:none!important}
+/* النص والتوقيت بعرض كامل، وتحته زر نسخ الرابط (للإدارة فقط) */
+.player-extra-actions .transcript-toggle{grid-column:1/-1;width:100%}
+.player-extra-actions .translation-toggle{grid-column:1/-1}
+.player-extra-actions .link-toggle{grid-column:1/-1}
+.link-toggle{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#111c30;color:#cbd5e1;font:inherit;cursor:pointer}
+.link-toggle:hover{border-color:var(--primary-color);color:#38bdf8}
+.transcript-toggle{flex:1;min-width:140px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#111c30;color:#cbd5e1;font:inherit;cursor:pointer}
+.transcript-toggle:hover{border-color:var(--primary-color);color:#38bdf8}
+.transcript-toggle.active{border-color:rgba(56,189,248,.55);color:#38bdf8;background:rgba(2,132,199,.14)}
+.translation-area {
+  display:none;
+  width:100%;
+  min-width:0;
+  background:var(--player-bg);
+  border-radius:16px;
+  padding:18px 15px;
+  border:1px solid rgba(255,255,255,.04);
+  flex-direction:column;
+  gap:15px;
+}
+
+.translation-area.visible {
+  display:flex;
+}
+
+.transcript-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:2px;overscroll-behavior:contain}
+.transcript-line{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:12px;width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035);color:#e2e8f0;text-align:right;font:inherit;cursor:pointer;transition:background .18s,border-color .18s}
+.transcript-line:hover,.transcript-line.active{background:rgba(2,132,199,.16);border-color:rgba(56,189,248,.5)}
+.transcript-time{direction:ltr;text-align:center;color:#38bdf8;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.transcript-words{line-height:1.75;overflow-wrap:anywhere}
+.transcript-empty{padding:12px;color:var(--text-muted);text-align:center;font-size:.9rem}
+button:focus-visible,.timeline:focus-visible{outline:2px solid #38bdf8;outline-offset:3px}
+
+.translation-text {
+  min-height:clamp(92px,14vw,150px);
+  display:block;
+  align-content:center;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+  direction:rtl;
+  unicode-bidi:plaintext;
+  text-align:center;
+  font-size:24px;
+  line-height:1.9;
+  font-weight:700;
+  color:#fff;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.translation-text.empty {
+  color:var(--text-muted);
+  font-size:15px;
+  font-weight:500;
+}
+
+/* تمييز الكلمات كلمةً كلمة من اليمين إلى اليسار */
+.karaoke-sweep{
+  display:inline;
+  direction:rtl;
+  unicode-bidi:isolate;
+  white-space:pre-wrap;
+  word-spacing:normal;
+  letter-spacing:normal;
+}
+.karaoke-word{
+  display:inline;
+  white-space:pre;
+  color:transparent;
+  background:linear-gradient(to left,#0ea5e9 0%,#0ea5e9 var(--word-progress,0%),#fff var(--word-progress,0%),#fff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  /* توسيع مساحة الخلفية عموديًا حتى تشمل نقاط الحروف والهمزات (ش، ث، إ...) */
+  padding-block:.45em;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  filter:drop-shadow(0 0 4px rgba(14,165,233,.10));
+}
+.karaoke-word.done{--word-progress:100%}
+.translation-area:fullscreen .karaoke-word,
+.translation-area.translation-focus .karaoke-word{
+  background-image:linear-gradient(to left,#38bdf8 0%,#38bdf8 var(--word-progress,0%),#dbeafe var(--word-progress,0%),#dbeafe 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.transcript-list {display:none}
+.transcript-list.visible {display:flex}
+.transcript-toggle.active {
+  border-color:rgba(56,189,248,.55);
+  color:#38bdf8;
+  background:rgba(2,132,199,.14);
+}
+
+.translation-tools {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+}
+
+.translation-tools button {
+  background:rgba(255,255,255,.06);
+  color:var(--text-muted);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:9px;
+  padding:9px 14px;
+  cursor:pointer;
+}
+
+/* تجربة عرض الترجمة بكامل الشاشة: مساحة قراءة + خلفية حية + مشغل ثابت */
+.translation-area:fullscreen,
+.translation-area.translation-focus {
+  position:fixed;
+  inset:0;
+  z-index:2147483000;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  min-height:0;
+  margin:0;
+  padding:clamp(14px,3vw,34px);
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto auto;
+  align-items:stretch;
+  gap:clamp(12px,2vh,22px);
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 15% 18%,rgba(8,145,178,.19),transparent 44%),
+    radial-gradient(ellipse at 88% 82%,rgba(124,58,237,.20),transparent 42%),
+    linear-gradient(145deg,#071426,#101a35 48%,#101629);
+  box-shadow:none;
+}
+.translation-area.translation-focus::before,
+.translation-area:fullscreen::before {
+  content:"";
+  position:absolute;
+  inset:-35%;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 28% 30%,rgba(14,165,233,.22),transparent 27%),
+    radial-gradient(circle at 70% 68%,rgba(168,85,247,.18),transparent 30%),
+    radial-gradient(circle at 50% 50%,rgba(20,184,166,.10),transparent 42%);
+  filter:blur(28px);
+  animation:translationAura 18s ease-in-out infinite alternate;
+}
+@keyframes translationAura {
+  0% { transform:translate3d(-4%,-2%,0) rotate(0deg) scale(1); }
+  50% { transform:translate3d(3%,4%,0) rotate(9deg) scale(1.08); }
+  100% { transform:translate3d(-2%,2%,0) rotate(-7deg) scale(1.03); }
+}
+.page-container.translation-focus-card .top-meta-bar,
+.page-container.translation-focus-card .player-extra-actions {
+  display:none !important;
+}
+.translation-area:fullscreen .translation-text,
+.translation-area.translation-focus .translation-text {
+  grid-row:1;
+  align-self:center;
+  justify-self:center;
+  width:min(100%,1200px);
+  min-height:0;
+  max-height:100%;
+  padding:clamp(12px,3vw,38px);
+  margin:0 auto;
+  display:block;
+  align-content:center;
+  text-align:center;
+  font-size:clamp(28px,5vw,62px);
+  line-height:1.9;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:balance;
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:clamp(18px,3vw,34px);
+  background:linear-gradient(145deg,rgba(20,34,58,.68),rgba(10,21,40,.56));
+  box-shadow:0 24px 80px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(14px);
+}
+.translation-area:fullscreen .karaoke-sweep,
+.translation-area.translation-focus .karaoke-sweep{
+  background:linear-gradient(to left,#38bdf8 0%,#38bdf8 var(--karaoke-progress,0%),#dbeafe var(--karaoke-progress,0%),#dbeafe 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.translation-area:fullscreen .transcript-list,
+.translation-area.translation-focus .transcript-list {
+  grid-row:2;
+  width:min(100%,1000px);
+  max-height:min(26vh,220px);
+  margin:0 auto;
+  overflow-y:auto;
+  background:rgba(9,20,38,.55);
+  border:1px solid rgba(148,163,184,.14);
+  border-radius:16px;
+  padding:8px;
+  backdrop-filter:blur(12px);
+}
+.translation-area:fullscreen .audio-player,
+.translation-area.translation-focus .audio-player {
+  grid-row:3;
+  width:min(100%,900px);
+  max-width:900px;
+  margin:0 auto;
+  padding:clamp(10px,1.7vw,16px);
+  border:1px solid rgba(148,163,184,.17);
+  border-radius:18px;
+  background:rgba(12,24,43,.88);
+  box-shadow:0 14px 40px rgba(0,0,0,.25);
+  backdrop-filter:blur(14px);
+}
+.translation-area:fullscreen .audio-player .progress-container,
+.translation-area.translation-focus .audio-player .progress-container {
+  margin-bottom:10px;
+}
+.translation-area:fullscreen .audio-player .btn-play-pause,
+.translation-area.translation-focus .audio-player .btn-play-pause {
+  width:46px;
+  height:46px;
+}
+.translation-area:fullscreen .translation-tools,
+.translation-area.translation-focus .translation-tools {
+  position:absolute;
+  top:12px;
+  left:14px;
+  z-index:5;
+  gap:6px;
+}
+.translation-area:fullscreen .translation-tools button,
+.translation-area.translation-focus .translation-tools button {
+  min-width:42px;
+  min-height:40px;
+  padding:7px 10px;
+  background:rgba(10,23,42,.68);
+  border-color:rgba(148,163,184,.22);
+  color:#dbeafe;
+}
+.translation-area:fullscreen .translation-tools .fullscreen,
+.translation-area.translation-focus .translation-tools .fullscreen {
+  order:-1;
+  color:#67e8f9;
+}
+body.translation-focus-lock { overflow:hidden; }
+body.translation-focus-lock .translation-area.translation-focus {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  max-height:none !important;
+  border-radius:0 !important;
+  overflow:hidden !important;
+  z-index:2147483000 !important;
+}
+.translation-area .fullscreen i { color:#38bdf8; }
+@media(max-width:600px) {
+  .translation-area:fullscreen,
+  .translation-area.translation-focus {
+    padding:12px 10px max(12px,env(safe-area-inset-bottom));
+    gap:10px;
+  }
+  .translation-area:fullscreen .translation-text,
+  .translation-area.translation-focus .translation-text {
+    width:100%;
+    padding:18px 12px;
+    font-size:clamp(25px,7vw,38px);
+    line-height:1.85;
+  }
+  .translation-area:fullscreen .transcript-list,
+  .translation-area.translation-focus .transcript-list {
+    max-height:24vh;
+    padding:6px;
+  }
+  .translation-area:fullscreen .audio-player,
+  .translation-area.translation-focus .audio-player {
+    padding:9px 10px;
+  }
+  .translation-area:fullscreen .translation-tools,
+  .translation-area.translation-focus .translation-tools {
+    top:8px;
+    left:8px;
+  }
+}
+
+
+/* Tap-to-Sync: أداة الإدارة فقط */
+.tap-sync-panel[hidden]{display:none!important}
+.mj-login{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mjFadeIn .2s ease}
+@keyframes mjFadeIn{from{opacity:0}}
+.mj-login form{width:min(380px,100%);background:#101b2e;border:1px solid rgba(56,189,248,.3);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:mjRise .3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes mjRise{from{transform:translateY(20px) scale(.96);opacity:0}}
+.mj-login h3{margin:0;color:#e0f2fe;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.mj-login p{margin:0;color:#94a3b8;font-size:.9rem}
+.mj-login label{display:flex;flex-direction:column;gap:6px;color:#cbd5e1;font-weight:700;font-size:.92rem}
+.mj-login input{min-height:46px;border-radius:12px;border:1px solid #334155;background:#0b1424;color:#f8fafc;padding:10px 12px;font:inherit;font-size:16px}
+.mj-login input:focus{outline:2px solid #38bdf8;outline-offset:1px}
+.mj-login .mj-login-error{color:#fca5a5;font-size:.9rem;min-height:1.2em}
+.mj-login .mj-login-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.mj-login button{min-height:46px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:inherit;font-weight:800;cursor:pointer}
+.mj-login button[type=submit]{background:linear-gradient(145deg,#1e8fd6,#0d6fb0);border-color:transparent;color:#fff}
+.mj-login button:disabled{opacity:.6;cursor:wait}
+.tap-sync-panel{width:100%;background:#101b2e;border:1px solid rgba(56,189,248,.24);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tap-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tap-sync-heading strong{font-size:1.08rem;color:#e0f2fe}
+.mj-logout{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(248,113,113,.4);background:rgba(127,29,29,.25);color:#fecaca;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tap-sync-hint{color:#94a3b8;font-size:.88rem;line-height:1.7}
+.tap-sync-panel textarea,.tap-sync-output{width:100%;min-height:130px;resize:vertical;direction:rtl;text-align:right;background:#0b1424;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font:inherit;line-height:1.8;outline:none}
+.tap-sync-panel textarea:focus,.tap-sync-output:focus{border-color:#38bdf8}
+
+.tap-sync-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tap-sync-edit-actions button{min-height:44px;padding:9px 14px;border:1px solid #0ea5e9;border-radius:10px;background:#0c4a6e;color:#f0f9ff;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-edit-actions button.tap-sync-apply{background:#26364d;border-color:#475569}
+.tap-sync-input{min-height:190px!important}
+.tap-sync-line{grid-template-columns:36px minmax(0,1fr) auto!important}
+.tap-sync-line .words{min-width:0;overflow-wrap:anywhere}
+.tap-sync-line button{padding:5px 9px;border:1px solid #475569;border-radius:8px;background:#26364d;color:#f8fafc;font:inherit;cursor:pointer}
+.tap-sync-line button:disabled{opacity:.4;cursor:not-allowed}
+
+.tap-sync-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tap-sync-actions button{flex:1 1 125px;min-height:44px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-actions button.primary{background:#0369a1;border-color:#0284c7}
+.tap-sync-actions button.danger{background:#7f1d1d;border-color:#991b1b}
+.tap-sync-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tap-sync-current{padding:13px;border-radius:12px;background:rgba(2,132,199,.13);border:1px solid rgba(56,189,248,.35);line-height:1.8}
+.tap-sync-current small{display:block;color:#7dd3fc;margin-bottom:4px}
+.tap-sync-current strong{display:block;font-size:1.12rem;overflow-wrap:anywhere}
+.tap-sync-status{color:#cbd5e1;font-size:.9rem;min-height:1.5em}
+.tap-sync-lines{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.tap-sync-line{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:start;padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.025)}
+.tap-sync-line.active{border-color:#38bdf8;background:rgba(2,132,199,.16)}
+.tap-sync-line.done{border-color:rgba(16,185,129,.25)}
+.tap-sync-line .num{color:#7dd3fc;font-weight:800}
+.tap-sync-line .words{line-height:1.7;overflow-wrap:anywhere}
+.tap-sync-line .times{direction:ltr;text-align:left;color:#94a3b8;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tap-sync-output{direction:ltr;text-align:left;white-space:pre;min-height:180px;font-family:ui-monospace,monospace;font-size:.85rem}
+@media(max-width:520px){.tap-sync-panel{padding:12px}.tap-sync-line{grid-template-columns:30px minmax(0,1fr)}.tap-sync-line .times{grid-column:2;text-align:right}}
+
+/* مراجعة الترجمة وحفظها في Google Sheets (أداة الإدارة فقط) */
+.tap-sync-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;background:#0b1424;border:1px solid #26364d;border-radius:14px}
+.tap-sync-mode{min-height:46px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,color .25s}
+.tap-sync-mode.active{background:#0369a1;color:#fff;box-shadow:0 6px 16px -8px rgba(3,105,161,.9)}
+.tap-sync-panel.mode-file .tap-sync-manual-only,.tap-sync-panel.mode-ai .tap-sync-manual-only,.tap-sync-panel:not(.mode-file) .tap-sync-file,.tap-sync-panel:not(.mode-ai) .tap-sync-ai{display:none!important}
+.tap-sync-panel.mode-ai .tap-sync-review,.tap-sync-panel.mode-ai .tap-sync-final-actions,.tap-sync-panel.mode-ai .tap-sync-save-actions,.tap-sync-panel.mode-ai .tap-sync-current,.tap-sync-panel.mode-ai .tap-sync-output,.tap-sync-panel.mode-ai .tap-sync-sheet-status{display:none!important}
+.tap-sync-modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.tap-sync-mode{font-size:.9rem;padding:0 4px;text-align:center;line-height:1.3}
+@media(max-width:420px){.tap-sync-mode{flex-direction:column;gap:3px;min-height:56px;font-size:.82rem}}
+.tap-sync-ai{display:flex;flex-direction:column;gap:12px}
+.tap-sync-ai-progress{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(2,132,199,.1);border:1px solid rgba(56,189,248,.35)}
+.tap-sync-ai-progress[hidden],.tap-sync-ai-result[hidden],.tap-sync-ai-done[hidden]{display:none!important}
+.tap-sync-ai-bar{height:8px;border-radius:8px;background:#1e293b;overflow:hidden}
+.tap-sync-ai-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ec4b6,#1e8fd6);border-radius:8px;transition:width .3s}
+.tap-sync-ai-bar.busy span{width:35%!important;animation:mjAiSlide 1.3s ease-in-out infinite}
+@keyframes mjAiSlide{0%{transform:translateX(120%)}100%{transform:translateX(-300%)}}
+.tap-sync-ai-text{color:#bae6fd;font-size:.9rem;line-height:1.7}
+.tap-sync-panel .tap-sync-ai-result{min-height:160px;direction:rtl;text-align:right;font-size:.95rem}
+.tap-sync-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;padding:18px;border:2px dashed #334155;border-radius:14px;background:#0b1424;color:#cbd5e1;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.tap-sync-drop i{font-size:2rem;color:#38bdf8}
+.tap-sync-drop strong{font-size:1.02rem;color:#e0f2fe}
+.tap-sync-drop span{font-size:.85rem;color:#94a3b8}
+.tap-sync-drop:hover,.tap-sync-drop.over{border-color:#38bdf8;background:rgba(2,132,199,.1)}
+.tap-sync-drop:focus-within{outline:2px solid #38bdf8;outline-offset:2px}
+.tap-sync-file-name{color:#a7f3d0;font-size:.9rem;text-align:center;overflow-wrap:anywhere}
+.tap-sync-file-name:empty{display:none}
+.tap-sync-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.tap-sync-drop{position:relative}
+.tap-sync-panel .tap-sync-output{direction:ltr;text-align:left}
+.tap-sync-review[hidden],.tap-sync-lines[hidden],.tap-sync-actions[hidden]{display:none!important}
+.tap-sync-review{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid rgba(16,185,129,.35);border-radius:14px;background:rgba(16,185,129,.06)}
+.tap-sync-review-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tap-sync-review-head strong{color:#d1fae5;font-size:1.02rem}
+.tap-sync-review-count{color:#94a3b8;font-size:.85rem}
+.tap-sync-review-hint{color:#94a3b8;font-size:.85rem;line-height:1.7}
+.tap-sync-review-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;overscroll-behavior:contain;padding:2px}
+.tap-sync-cue{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0b1424}
+.tap-sync-cue.invalid{border-color:#f87171}
+.tap-sync-cue.playing{border-color:#38bdf8;background:rgba(2,132,199,.12)}
+.tap-sync-cue-top{display:flex;align-items:center;gap:8px}
+.tap-sync-cue-num{min-width:30px;color:#7dd3fc;font-weight:800}
+.tap-sync-cue-range{flex:1;direction:ltr;text-align:left;color:#94a3b8;font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tap-sync-cue-text{line-height:1.8;overflow-wrap:anywhere;color:#f8fafc}
+.tap-sync-cue button,.tap-sync-review-actions button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #475569;border-radius:10px;background:#26364d;color:#f8fafc;font:inherit;font-weight:700;cursor:pointer}
+.tap-sync-cue button.danger{background:#7f1d1d;border-color:#991b1b}
+.tap-sync-cue textarea{width:100%;min-height:58px;resize:vertical;direction:rtl;text-align:right;background:#111c30;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px;font:inherit;font-size:16px;line-height:1.7;outline:none}
+.tap-sync-cue textarea:focus,.tap-sync-cue input:focus{border-color:#38bdf8}
+.tap-sync-time-row{display:grid;grid-template-columns:52px minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center}
+.tap-sync-time-row label{color:#94a3b8;font-size:.85rem}
+.tap-sync-time-row input{width:100%;min-width:0;min-height:44px;direction:ltr;text-align:center;background:#111c30;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:8px 6px;font-family:ui-monospace,monospace;font-size:16px;outline:none}
+.tap-sync-time-row input.invalid{border-color:#f87171;color:#fecaca}
+.tap-sync-time-row button{padding:6px 4px!important;font-size:.85rem}
+.tap-sync-cue-tools{display:flex;gap:6px;flex-wrap:wrap}
+.tap-sync-cue-tools button{flex:1 1 90px}
+.tap-sync-review-warn{color:#fca5a5;font-size:.88rem;line-height:1.7;white-space:pre-line}
+.tap-sync-review-warn:empty{display:none}
+.tap-sync-actions button.sheet{background:#047857;border-color:#10b981}
+.tap-sync-sheet-status{font-size:.92rem;line-height:1.7;padding:10px 12px;border-radius:10px;white-space:pre-line}
+.tap-sync-sheet-status:empty{display:none}
+.tap-sync-sheet-status.ok{background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.45);color:#a7f3d0}
+.tap-sync-sheet-status.error{background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+.tap-sync-sheet-status.busy{background:rgba(2,132,199,.12);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+@media(max-width:560px){.tap-sync-time-row{grid-template-columns:50px repeat(3,minmax(0,1fr))}.tap-sync-time-row input{grid-column:2/-1}.tap-sync-time-row button:nth-of-type(1){grid-column-start:2}.tap-sync-review{padding:10px}.tap-sync-cue{padding:9px}}
+.players-search-wrap{grid-column:1/-1;width:100%;max-width:760px;justify-self:center;position:relative;margin:0 auto 2px}
+.players-search{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:#1e293b;color:#f8fafc;font:inherit;font-size:1rem;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.players-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.13)}
+.players-search::placeholder{color:#94a3b8}
+.players-search-icon{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#38bdf8;pointer-events:none}
+.players-search-count{display:block;color:#94a3b8;font-size:.85rem;margin:7px 5px 0}
+.page-status {
+  color:var(--text-muted);
+  text-align:center;
+  padding:35px 10px;
+  font-size:15px;
+}
+
+@media(min-width:900px) {
+  #playersList:has(.page-container:nth-child(2)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .page-container { padding:25px 30px; max-width:700px; }
+  .translation-area { padding:24px; }
+  .translation-text { font-size:clamp(24px,2.4vw,34px); }
+  .transcript-list { max-height:460px; }
+}
+@media(max-width:700px) {
+  body { padding:10px; }
+  #playersList, #playersList:has(.page-container:nth-child(2)) {
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  .page-container {
+    width:100%;
+    max-width:600px;
+    padding:clamp(16px,4vw,22px);
+    gap:18px;
+    border-radius:20px;
+  }
+  /* نفس ترتيب التصميم المرجعي: الصورة ثم العنوان والقناة ثم زر التحميل */
+  .top-meta-bar {
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:14px;
+  }
+  .meta-container {
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    text-align:center;
+  }
+  .track-info { align-items:center; text-align:center; }
+  .poster-container {
+    width:clamp(82px,21vw,100px);
+    height:clamp(82px,21vw,100px);
+  }
+  .track-title { font-size:clamp(1.3rem,4.8vw,1.55rem); }
+  .track-channel {
+    justify-content:center;
+    font-size:clamp(.88rem,3.2vw,1rem);
+  }
+  .btn-download-special {
+    align-self:center;
+    width:64px;
+    height:44px;
+    margin-top:1px;
+  }
+  .audio-player { padding:clamp(15px,3.8vw,20px); }
+  .player-controls { gap:8px; }
+  .center-playback-group { gap:clamp(10px,3vw,16px); }
+  .btn-skip { width:36px; height:36px; }
+  .btn-play-pause { width:54px; height:54px; }
+  .player-extra-actions { gap:8px; }
+  .player-extra-actions button { font-size:.9rem; padding:11px 8px; }
+  .translation-area { padding:15px 12px; gap:12px; }
+  .translation-text { font-size:clamp(19px,5vw,23px); min-height:88px; line-height:1.85; }
+  .transcript-list { max-height:48vh; }
+  .transcript-line { grid-template-columns:58px minmax(0,1fr); padding:11px 10px; gap:9px; }
+}
+@media(max-width:380px) {
+  body { padding:7px; }
+  .page-container { padding:12px; gap:13px; }
+  .track-title { font-size:1.08rem; }
+  .track-channel { font-size:.74rem; }
+  .player-controls { gap:4px; }
+  .center-playback-group { gap:6px; }
+  .btn-speed { width:54px; padding:7px 8px; }
+  .player-extra-actions { grid-template-columns:1fr; }
+  .player-extra-actions .translation-toggle,
+  .player-extra-actions .transcript-toggle { grid-column:1/-1; }
+}
+</style>
+<style id="majd-ui">
+/* إخفاء المربع الأزرق عند لمس الأزرار في الجوال (مثل يوتيوب)، مع إبقاء الإطار لمستخدمي لوحة المفاتيح */
+html{-webkit-tap-highlight-color:transparent}
+button,a,[role="button"],.timeline{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not(:focus-visible){outline:none}
+/* حركات المشغل والتنبيه | شارات دراما المجد */
+/* ===== رسالة التنبيه ===== */
+.mj-toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,180%);background:#e9eef8;color:#0b1424;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.95rem;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.3,1.4,.5,1);z-index:99999;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.mj-toast.show{transform:translate(-50%,0)}
+
+/* ===== المشغل الاحترافي (نفس تصميم النموذج) ===== */
+.page-container{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--card-bg,#1e293b),#0f1a2e)}
+.page-container::before{content:"";position:absolute;left:-20%;right:-20%;top:-40%;height:70%;background:radial-gradient(closest-side,rgba(30,143,214,.35),transparent);opacity:.4;transition:opacity .6s;pointer-events:none;z-index:0}
+.page-container.mj-playing::before{opacity:1;animation:mjBreathe 4s ease-in-out infinite}
+@keyframes mjBreathe{50%{transform:scale(1.12)}}
+.page-container>*{position:relative;z-index:1}
+.page-container .top-meta-bar{justify-content:flex-start}
+/* اللابتوب: الصورة وبجانبها العنوان وتحته القناة | الجوال: الصورة ثم العنوان ثم القناة */
+@media(max-width:700px){
+  .page-container .top-meta-bar,.page-container .meta-container{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .page-container .meta-container{gap:14px}
+  .page-container .track-info{align-items:center;text-align:center}
+  .page-container .track-channel{justify-content:center}
+}
+.page-container .poster-container{width:clamp(86px,22vw,100px);height:clamp(86px,22vw,100px);border-radius:18px;border:2px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -16px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1),box-shadow .5s}
+.page-container.mj-playing .poster-container{transform:scale(1.06);box-shadow:0 0 0 6px rgba(30,143,214,.25),0 24px 50px -14px rgba(30,143,214,.6)}
+.page-container>.audio-player{background:transparent;border:0;padding:0}
+.page-container .player-controls{justify-content:center;margin-top:6px}
+.page-container .center-playback-group{display:flex;align-items:center;gap:clamp(22px,8vw,40px)}
+.page-container .btn-skip{width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e2e8f0;font-size:1.15rem;position:relative;transition:transform .15s,background .2s}
+.page-container .btn-skip small{position:absolute;bottom:5px;font-size:10px;font-weight:800;line-height:1}
+.page-container .btn-skip i{margin-bottom:6px}
+.page-container .btn-skip:hover{background:rgba(255,255,255,.1)}
+.page-container .btn-skip:active{transform:scale(.88)}
+.page-container .btn-play-pause{width:72px;height:72px;border-radius:50%;font-size:1.7rem;color:#fff;background:linear-gradient(145deg,#1e8fd6,#0d6fb0);box-shadow:0 12px 28px -10px rgba(30,143,214,.85);position:relative;overflow:hidden;transition:transform .2s}
+.page-container .btn-play-pause:active{transform:scale(.9)}
+.page-container .btn-play-pause i.fa-play{margin-inline-start:-4px}
+.page-container .btn-play-pause i.mj-swap{animation:mjSwap .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mjSwap{0%{transform:scale(0) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+.mj-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:mjRip .6s ease-out forwards;pointer-events:none}
+@keyframes mjRip{to{transform:scale(3);opacity:0}}
+.page-container .timeline{height:6px;transition:height .2s}
+.page-container .timeline:hover{height:9px}
+.page-container .progress-bar{position:relative}
+.page-container .progress-bar::after{content:"";position:absolute;left:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(30,143,214,.35);transform:scale(0);transition:transform .2s}
+.page-container .timeline:hover .progress-bar::after,.page-container.mj-playing .progress-bar::after{transform:scale(1)}
+
+/* التقديم والتأخير بالضغط مرتين على الجانبين (مثل يوتيوب) */
+.page-container .top-meta-bar,.page-container>.audio-player{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.mj-seekfx{position:absolute;top:0;bottom:0;width:46%;z-index:6;pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:max(12px,calc(var(--y,120px) - 34px));color:#fff;transition:opacity .25s}
+.mj-seekfx.mj-right{right:0;background:radial-gradient(ellipse 100% 60% at 100% var(--y,120px),rgba(255,255,255,.16),transparent 70%)}
+.mj-seekfx.mj-left{left:0;background:radial-gradient(ellipse 100% 60% at 0% var(--y,120px),rgba(255,255,255,.16),transparent 70%)}
+.mj-seekfx.show{opacity:1}
+.mj-seekfx .mj-arr{display:flex;gap:2px;font-size:1rem}
+.mj-seekfx.mj-left .mj-arr{flex-direction:row-reverse}
+.mj-seekfx .mj-arr i{opacity:.25;animation:mjArr .7s infinite}
+.mj-seekfx .mj-arr i:nth-child(2){animation-delay:.15s}.mj-seekfx .mj-arr i:nth-child(3){animation-delay:.3s}
+@keyframes mjArr{0%,100%{opacity:.25}40%{opacity:1}}
+.mj-seekfx b{font-size:.95rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.mj-seekfx .mj-dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:mjRip .5s ease-out forwards}
+
+/* سحب شريط التقدم بالإصبع أو الماوس */
+.page-container .timeline{touch-action:none}
+.page-container .timeline::before{content:"";position:absolute;left:0;right:0;top:-16px;bottom:-16px}
+.page-container .timeline.mj-scrubbing{height:10px}
+.page-container .timeline.mj-scrubbing .progress-bar::after{transform:scale(1.35)}
+.mj-tip{position:absolute;bottom:24px;transform:translateX(50%);background:#0b1424;border:1px solid rgba(56,189,248,.5);color:#fff;font-weight:800;font-size:.85rem;padding:4px 10px;border-radius:10px;opacity:0;pointer-events:none;direction:ltr;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:opacity .15s}
+.page-container .timeline.mj-scrubbing .mj-tip{opacity:1}
+
+/* شريط الأدوات الموحّد: الترجمة، السرعة، التكرار، التحميل */
+.mj-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.mj-tools .speed-wrapper{display:flex;min-width:0}
+.mj-tools .mj-tool[hidden]{display:none}
+.mj-tools:has(.share-image-toggle[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+.mj-tools .mj-tool.share-image-toggle{color:#fcd34d}
+.mj-tools .mj-tool.share-image-toggle:hover{background:rgba(251,191,36,.08)}
+.mj-tools .mj-tool{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:6px 2px;border:1px solid transparent;border-radius:14px;color:var(--text-muted,#94a3b8);font:700 .82rem/1.2 'Tajawal',sans-serif;cursor:pointer;position:relative;overflow:hidden;text-align:center;transition:background .25s,color .25s,border-color .25s,transform .15s;-webkit-tap-highlight-color:transparent}
+.mj-tools .mj-tool:hover{background:rgba(255,255,255,.05)}
+.mj-tools .mj-tool:active{transform:scale(.93)}
+.mj-tools .mj-tool:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.mj-tools .mj-ico{height:24px;display:grid;place-items:center;font-size:1.25rem}
+.mj-tools .mj-spd{font-size:1.05rem;font-weight:900;color:inherit}
+.mj-tools .mj-tool.active,.mj-tools .mj-tool.active-loop,.mj-tools .mj-tool.active-speed{color:#38bdf8;background:rgba(30,143,214,.13);border-color:rgba(56,189,248,.45)}
+.mj-tools .mj-tool.mj-flip .mj-spd{animation:mjFlipSpd .3s}
+@keyframes mjFlipSpd{50%{transform:scale(1.35)}}
+.mj-tools .speed-menu{bottom:72px;right:50%;transform:translateX(50%)}
+.mj-ring{width:22px;height:22px;border-radius:50%;background:conic-gradient(#38bdf8 calc(var(--v,0)*1%),rgba(255,255,255,.12) 0);display:none;place-items:center}
+.mj-ring::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--card-bg,#1e293b)}
+.mj-tools .mj-tool.loading-dl .mj-ring{display:grid}
+.mj-tools .mj-tool.loading-dl .mj-ico i{display:none}
+.mj-tools .mj-tool.loading-dl{color:#38bdf8}
+.mj-tools .mj-tool.mj-done{color:#2ec4b6;background:rgba(46,196,182,.12);border-color:rgba(46,196,182,.45)}
+.mj-tools .mj-tool.mj-done .mj-ico i{animation:mjPop .5s cubic-bezier(.17,.89,.32,1.49)}
+.mj-bar{position:absolute;inset:auto 0 0 0;height:3px;background:#38bdf8;transform-origin:right;transform:scaleX(calc(var(--v,0)/100));opacity:0;transition:opacity .2s}
+.mj-tools .mj-tool.loading-dl .mj-bar{opacity:1}
+
+@keyframes mjPop{0%{transform:scale(1)}25%{transform:scale(.55)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .mj-toast,.page-container *,.page-container{animation:none!important;transition:none!important}
+}
+
+/* أيقونة التكرار بشكل يوتيوب (مربع بسهمين)، وعند التفعيل تظهر علامة 1 */
+.mj-loop-ico svg{width:26px;height:26px;fill:currentColor;display:block;transition:transform .3s}
+.mj-loop-ico .mj-loop-one{display:none}
+.btn-loop.active-loop .mj-loop-ico .mj-loop-all{display:none}
+.btn-loop.active-loop .mj-loop-ico .mj-loop-one{display:block;animation:mjLoopOn .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mjLoopOn{0%{transform:scale(.6) rotate(-25deg)}100%{transform:none}}
+
+/* المشغل السفلي في وضع ملء الشاشة: شريط عائم أنيق */
+.translation-area:fullscreen .audio-player,
+.translation-area.translation-focus .audio-player{
+  width:min(100%,720px);max-width:720px;
+  margin:0 auto max(4px,env(safe-area-inset-bottom));
+  padding:16px clamp(16px,4vw,26px) 18px;
+  border-radius:28px;
+  border:1px solid rgba(56,189,248,.20);
+  background:linear-gradient(180deg,rgba(20,36,64,.78),rgba(8,17,33,.92));
+  box-shadow:0 22px 60px -18px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset,0 1px 0 rgba(255,255,255,.06) inset;
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+}
+.translation-area:fullscreen .audio-player .progress-container,
+.translation-area.translation-focus .audio-player .progress-container{margin:2px 0 6px}
+.translation-area:fullscreen .audio-player .timeline,
+.translation-area.translation-focus .audio-player .timeline{height:5px;background:rgba(148,163,184,.22)}
+.translation-area:fullscreen .audio-player .progress-bar,
+.translation-area.translation-focus .audio-player .progress-bar{background:linear-gradient(270deg,#1e8fd6,#38bdf8);box-shadow:0 0 12px rgba(56,189,248,.55)}
+.translation-area:fullscreen .audio-player .time-stamps,
+.translation-area.translation-focus .audio-player .time-stamps{margin-top:8px;font-size:12px;font-weight:700;color:rgba(203,213,225,.72);font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.translation-area:fullscreen .audio-player .player-controls,
+.translation-area.translation-focus .audio-player .player-controls{justify-content:center;margin:0}
+.translation-area:fullscreen .audio-player .center-playback-group,
+.translation-area.translation-focus .audio-player .center-playback-group{gap:clamp(28px,10vw,54px)}
+.translation-area:fullscreen .audio-player .btn-skip,
+.translation-area.translation-focus .audio-player .btn-skip{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#e2e8f0;font-size:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.translation-area:fullscreen .audio-player .btn-skip:hover,
+.translation-area.translation-focus .audio-player .btn-skip:hover{background:rgba(255,255,255,.1)}
+.translation-area:fullscreen .audio-player .btn-skip i,
+.translation-area.translation-focus .audio-player .btn-skip i{margin:0;line-height:1}
+.translation-area:fullscreen .audio-player .btn-skip small,
+.translation-area.translation-focus .audio-player .btn-skip small{position:static;font-size:10px;font-weight:800;line-height:1;opacity:.85}
+.translation-area:fullscreen .audio-player .btn-play-pause,
+.translation-area.translation-focus .audio-player .btn-play-pause{width:64px;height:64px;flex:0 0 64px;font-size:1.45rem;box-shadow:0 0 0 6px rgba(30,143,214,.14),0 12px 30px -8px rgba(30,143,214,.9)}
+.translation-area:fullscreen .audio-player .center-playback-group,
+.translation-area.translation-focus .audio-player .center-playback-group{display:grid;grid-template-columns:56px 64px 56px;align-items:center;justify-content:center;gap:clamp(30px,9vw,52px)}
+.translation-area:fullscreen .audio-player,
+.translation-area.translation-focus .audio-player{margin-bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));padding-bottom:16px}
+@media(max-width:600px){
+  .translation-area:fullscreen .audio-player,
+  .translation-area.translation-focus .audio-player{padding:14px 16px 16px;border-radius:24px}
+}
+</style>
+<script id="majd-ui-js">
+/* رسائل التنبيه للمشغل | يوفّر window.MajdUI: toast و restart */
+(() => {
+  const MJ = window.MajdUI = window.MajdUI || {};
+  // ===== رسالة التنبيه =====
+  let toastEl, toastTimer;
+  MJ.toast = msg => {
+    if (!document.body) return;
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'mj-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
+  };
+
+  // يعيد تشغيل حركة CSS على العنصر نفسه
+  MJ.restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+})();
+</script>
+<style id="majd-lyric-share">
+/* نافذة مشاركة سطر من الشارة كصورة */
+.mj-share{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mjFadeIn .2s ease}
+.mj-share-box{width:min(920px,100%);max-height:calc(100dvh - 28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;background:#101b2e;border:1px solid rgba(56,189,248,.28);border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+.mj-share-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mj-share-head h3{margin:0;color:#e0f2fe;font-size:1.12rem;display:flex;align-items:center;gap:8px}
+.mj-share-close{width:40px;height:40px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer;font-size:1.05rem}
+.mj-share-preview{display:flex;flex-direction:column;gap:12px;min-height:0}
+.mj-share-frame{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:#0b1424;border-radius:14px;border:1px solid rgba(255,255,255,.06);padding:10px}
+.mj-share-frame img{max-width:100%;max-height:min(58dvh,520px);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:block}
+.mj-share-frame .mj-share-wait{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:.9rem;background:rgba(11,20,36,.6);border-radius:14px}
+.mj-share-frame .mj-share-wait[hidden]{display:none}
+.mj-share-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mj-share-formats button{min-height:42px;border-radius:11px;border:1px solid #334155;background:#111c30;color:#cbd5e1;font:inherit;font-weight:700;cursor:pointer}
+.mj-share-formats button[aria-pressed=true]{border-color:#38bdf8;color:#38bdf8;background:rgba(2,132,199,.15)}
+.mj-share-side{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.mj-share-lines{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px;overscroll-behavior:contain}
+.mj-share-line{width:100%;text-align:right;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:#e2e8f0;font:inherit;line-height:1.7;cursor:pointer;transition:background .15s,border-color .15s}
+.mj-share-line:hover{border-color:rgba(56,189,248,.45)}
+.mj-share-line{display:flex;align-items:center;gap:10px}
+.mj-share-line::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #475569;transition:background .15s,border-color .15s}
+.mj-share-line[aria-checked=true]{background:rgba(56,189,248,.13);border-color:#38bdf8;color:#e0f2fe}
+.mj-share-line[aria-checked=true]::before{border-color:#38bdf8;background:#38bdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%231c1203' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.mj-share-label{color:#94a3b8;font-size:.88rem;font-weight:700}
+.mj-share-count{color:#38bdf8;font-weight:800}
+.mj-share-fonts{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;overscroll-behavior:contain}
+.mj-font{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 14px;border-radius:12px;border:1px solid #334155;background:#111c30;color:#e2e8f0;font-size:1.12rem;line-height:1.2;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.mj-font:hover{border-color:rgba(56,189,248,.5)}
+.mj-font[aria-checked=true]{border-color:#38bdf8;background:rgba(56,189,248,.13);color:#e0f2fe}
+.mj-font.loading{opacity:.55;cursor:wait}
+.mj-share-style{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.mj-share-joins{flex:1 1 220px;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mj-share-joins button,.mj-share-size button{min-height:42px;padding:4px 6px;border-radius:11px;border:1px solid #334155;background:#111c30;color:#cbd5e1;font:700 .86rem 'Tajawal',sans-serif;cursor:pointer;white-space:nowrap}
+.mj-share-joins button[aria-checked=true]{border-color:#38bdf8;color:#38bdf8;background:rgba(2,132,199,.15)}
+.mj-share-joins button:disabled{opacity:.4;cursor:not-allowed}
+.mj-share-size{flex:none;display:flex;align-items:center;gap:4px}
+.mj-share-size button{width:42px;font-size:1rem}
+.mj-share-size-val{min-width:44px;text-align:center;color:#7dd3fc;font-weight:800;font-size:.86rem}
+.mj-font-upload{font:700 .9rem 'Tajawal',sans-serif;color:#7dd3fc;border-style:dashed}
+.mj-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mj-share-actions button{min-height:48px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.mj-share-actions .mj-share-go{background:linear-gradient(145deg,#0ea5e9,#0284c7);border-color:transparent;color:#fff}
+.mj-share-actions button[hidden]{display:none}
+.mj-share-actions:has(button[hidden]) button{grid-column:1/-1}
+.mj-share-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:720px){
+  .mj-share{padding:0;align-items:flex-end}
+  .mj-share-box{grid-template-columns:minmax(0,1fr);border-radius:20px 20px 0 0;max-height:96dvh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .mj-share-frame img{max-height:42dvh}
+  .mj-share-lines{max-height:30dvh;flex:none}
+}
+</style>
+</head>
+
+<body>
+
+<main id="playersList">
+  <div class="page-status">جاري تحميل الشارات...</div>
+</main>
+
+<script>
+const SHEET_ID = "1rL5l72HK8KccymCdpfQE1eITLv-d-MNl0I-fIcpNgPA";
+const SHEET_NAME = "Player";
+// رابط وسيط الحفظ (Google Apps Script Web App). ليس سرًا؛ الحماية برمز الإدارة الذي يُكتب وقت الحفظ.
+const SRT_SAVE_URL = "https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec";
+
+
+const playersList = document.getElementById("playersList");
+const pageParams = new URLSearchParams(location.search);
+const requestedId = pageParams.get("id");
+const standaloneMode = pageParams.get("view") === "standalone";
+if (window.self !== window.top) document.body.classList.add("is-embedded");
+if (standaloneMode) document.body.classList.add("is-standalone-player");
+
+function getCell(row,index) {
+  const cell = row.c?.[index];
+  return cell?.v ?? cell?.f ?? "";
+}
+
+function getCellRaw(row,index) {
+  const cell = row.c?.[index];
+  return cell?.v ?? cell?.f ?? "";
+}
+
+// تجميع ترجمة SRT من العمود F: إما خلية واحدة تحوي الملف كاملًا،
+// أو سطر SRT في كل صف (صفوف تكملة أعمدتها A–E فارغة) حتى بداية الشارة التالية.
+// الصفوف الفارغة تُحفظ كسطر فارغ حتى يبقى ترتيب المقاطع وفواصلها كما هي.
+function collectSrtFromRows(rows,startIndex) {
+  const fragments = [];
+  for (let i = startIndex; i < rows.length; i++) {
+    const row = rows[i];
+    const hasRecord = [0,1,2,3,4].some(index =>
+      String(getCellRaw(row,index) ?? "").trim() !== ""
+    );
+    if (i > startIndex && hasRecord) break;
+    fragments.push(String(getCellRaw(row,5) ?? ""));
+  }
+  return fragments.join("\n").trim();
+}
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const min = Math.floor(seconds / 60);
+  const sec = Math.floor(seconds % 60);
+  return min + ":" + String(sec).padStart(2,"0");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function parseTranslation(value) {
+  const source = String(value ?? "").trim();
+  if (!source) return {lines:[], plain:""};
+
+  // التنسيق المعتمد: SRT
+  const srtLines = parseSrt(source);
+  if (srtLines.length) return {lines:srtLines, plain:""};
+
+  // قراءة مؤقتة للصفوف القديمة المحفوظة بصيغة JSON حتى يتم تحويلها إلى SRT في الشيت.
+  // يمكن حذف هذا الجزء بعد تحويل كل خلايا العمود F.
+  if (source.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(source);
+      if (Array.isArray(parsed)) {
+        const lines = parsed.map(item => ({
+          start:Number(item.start), end:Number(item.end), text:String(item.text || "").trim()
+        })).filter(item =>
+          Number.isFinite(item.start) && Number.isFinite(item.end) && item.end > item.start && item.text
+        ).sort((a,b) => a.start - b.start);
+        if (lines.length) return {lines, plain:""};
+      }
+    } catch(error) { /* ليس JSON */ }
+  }
+
+  if (source.includes("-->")) {
+    console.warn("SRT: لم يُقرأ أي مقطع صالح من الترجمة.", source.slice(0,200));
+    return {lines:[], plain:""};
+  }
+  // نص بلا توقيتات (مثل "غير متوفر") يُعرض كما هو
+  return {lines:[], plain:source};
+}
+
+// تحويل توقيت SRT إلى ثوانٍ. يقبل:
+// 00:00:02,400  00:00:02.400  00:02,400  0:02.4  00:00:02:400  00:00:02 (بلا أجزاء ثانية)
+function srtTimeToSeconds(value) {
+  const clean = String(value || "")
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .trim();
+  const match = clean.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{1,2})(?:[,.:](\d{1,3}))?$/);
+  if (!match) return NaN;
+  const hours = Number(match[1] || 0);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3]);
+  const fraction = match[4] ? Number((match[4] + "00").slice(0,3)) / 1000 : 0;
+  if (minutes > 59 || seconds > 59) return NaN;
+  return hours * 3600 + minutes * 60 + seconds + fraction;
+}
+
+const SRT_TIME = "[0-9\u0660-\u0669\u06F0-\u06F9]{1,2}(?::[0-9\u0660-\u0669\u06F0-\u06F9]{1,2}){1,2}(?:[,.:][0-9\u0660-\u0669\u06F0-\u06F9]{1,3})?";
+const SRT_TIMING_LINE = new RegExp("^(" + SRT_TIME + ")\\s*-{1,2}>\\s*(" + SRT_TIME + ")(?:\\s.*)?$");
+
+function parseSrt(srt) {
+  const rows = String(srt || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?|\u2028|\u2029/g, "\n")
+    .split("\n")
+    // إزالة علامات الاتجاه غير المرئية والمسافات غير القابلة للكسر التي قد يضيفها النسخ
+    .map(line => line.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").replace(/\u00A0/g, " ").trim());
+
+  const timingAt = index => {
+    const match = index < rows.length ? rows[index].match(SRT_TIMING_LINE) : null;
+    return match ? {start:srtTimeToSeconds(match[1]), end:srtTimeToSeconds(match[2])} : null;
+  };
+  // رقم المقطع = سطر أرقام فقط يليه مباشرة سطر توقيت (حتى لو بلا سطر فارغ بين المقاطع)
+  const isCueIndex = index => /^[0-9\u0660-\u0669\u06F0-\u06F9]+$/.test(rows[index]) && !!timingAt(index + 1);
+
+  const lines = [];
+  for (let i = 0; i < rows.length; i++) {
+    const timing = timingAt(i);
+    if (!timing) continue;
+    const textParts = [];
+    let j = i + 1;
+    for (; j < rows.length && !timingAt(j); j++) {
+      if (!rows[j] || isCueIndex(j)) continue;
+      const text = rows[j].replace(/<[^>]*>/g, "").replace(/\{\\[^}]*\}/g, "").trim();
+      if (text) textParts.push(text);
+    }
+    const text = textParts.join(" ").replace(/\s+/g, " ").trim();
+    if (Number.isFinite(timing.start) && Number.isFinite(timing.end) && timing.end > timing.start && text) {
+      lines.push({start:timing.start, end:timing.end, text});
+    }
+    i = j - 1;
+  }
+  return lines.sort((a,b) => a.start - b.start);
+}
+
+// ===== تسجيل دخول الإدارة (اسم الحساب وكلمة المرور عبر Worker المجد AI) =====
+const MAJD_ADMIN_API = "https://majd-drama-ai.sultan2021alamoudi.workers.dev";
+const MAJD_ADMIN_KEY = "almajd-admin-auth";
+let majdLoginPending = null;
+function majdAdminSaved() {
+  try {
+    const auth = JSON.parse(localStorage.getItem(MAJD_ADMIN_KEY) || "null");
+    if (auth && auth.session && Number(auth.exp) > Date.now() + 60000) return auth;
+  } catch {}
+  return null;
+}
+function majdAdminLogout() {
+  try { localStorage.removeItem(MAJD_ADMIN_KEY); } catch {}
+  try { sessionStorage.removeItem("almajd-srt-admin-token"); } catch {}
+}
+// يرجع {session, sheetToken} أو null إذا أُلغي الدخول
+function majdAdminAuth(forceAsk, required) {
+  if (!forceAsk) {
+    const saved = majdAdminSaved();
+    if (saved) return Promise.resolve(saved);
+  }
+  if (majdLoginPending) return majdLoginPending;
+  majdLoginPending = new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "mj-login";
+    overlay.innerHTML = `
+      <form autocomplete="on">
+        <h3><i class="fa-solid fa-lock"></i> تسجيل دخول الإدارة</h3>
+        <p>${required ? "صفحة الإدارة تحتاج تسجيل الدخول." : "انتهت الجلسة، سجّل الدخول مرة ثانية."}</p>
+        <label>اسم الحساب<input name="username" autocomplete="username" required></label>
+        <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="mj-login-error" role="alert"></div>
+        <div class="mj-login-actions">
+          <button type="submit">دخول</button>
+          <button type="button" class="mj-login-cancel">${required ? "رجوع" : "إلغاء"}</button>
+        </div>
+      </form>`;
+    document.body.appendChild(overlay);
+    const form = overlay.querySelector("form");
+    const errorBox = overlay.querySelector(".mj-login-error");
+    const submit = form.querySelector('button[type="submit"]');
+    const finish = value => { overlay.remove(); majdLoginPending = null; resolve(value); };
+    overlay.querySelector(".mj-login-cancel").addEventListener("click", () => finish(null));
+    overlay.addEventListener("keydown", event => { if (event.key === "Escape") finish(null); });
+    setTimeout(() => form.username.focus(), 50);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      errorBox.textContent = "";
+      submit.disabled = true;
+      submit.textContent = "جاري الدخول…";
+      try {
+        const response = await fetch(MAJD_ADMIN_API + "/admin-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: form.username.value.trim(), password: form.password.value })
+        });
+        let data = {};
+        try { data = await response.json(); } catch {}
+        if (!response.ok || !data.session) throw new Error(data.error || "تعذّر تسجيل الدخول.");
+        const auth = {
+          session: data.session,
+          sheetToken: data.sheetToken || "",
+          exp: Date.now() + (Number(data.expiresInHours) || 12) * 3600000
+        };
+        try { localStorage.setItem(MAJD_ADMIN_KEY, JSON.stringify(auth)); } catch {}
+        window.MajdUI?.toast("تم تسجيل الدخول");
+        finish(auth);
+      } catch (error) {
+        errorBox.textContent = error && error.message && !/fetch|network/i.test(error.message)
+          ? error.message
+          : "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.";
+        submit.disabled = false;
+        submit.textContent = "دخول";
+        form.password.select();
+      }
+    });
+  });
+  return majdLoginPending;
+}
+
+// صفحة الإدارة (?admin=1) لا تفتح إلا بعد تسجيل الدخول
+const MAJD_WANTS_ADMIN = new URLSearchParams(location.search).get("admin") === "1";
+let MAJD_IS_ADMIN = MAJD_WANTS_ADMIN && !!majdAdminSaved();
+function majdLeaveAdmin() {
+  const url = new URL(location.href);
+  url.searchParams.delete("admin");
+  location.replace(url.href);
+}
+function majdAdminLogoutButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mj-logout";
+  button.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج';
+  button.addEventListener("click", () => {
+    if (!window.confirm("تسجيل الخروج من صفحة الإدارة؟")) return;
+    majdAdminLogout();
+    majdLeaveAdmin();
+  });
+  return button;
+}
+
+// ===== رابط المشغل + مشاركة سطر من الشارة كصورة =====
+const MAJD_SITE_LABEL = "almajddrama.giize.com";
+
+function majdPlayerLink(record) {
+  const url = new URL("Player.html", location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("id", String(record.id).trim());
+  return url.href;
+}
+
+// أسطر الكلمات بدون توقيت، بلا تكرار (اللازمة تتكرر في الشارة)
+function majdLyricLines(source) {
+  const parsed = parseTranslation(source);
+  const raw = parsed.lines.length
+    ? parsed.lines.map(line => line.text)
+    : String(parsed.plain || "").split(/\n+/);
+  const seen = new Set();
+  return raw.map(text => String(text).replace(/\s+/g, " ").trim()).filter(text => {
+    if (!text || text.length < 2 || seen.has(text)) return false;
+    seen.add(text);
+    return true;
+  });
+}
+
+// ===== صور المشاركة: الشعار، البوستر، الخطوط =====
+const MAJD_FILE_GARDEN = "https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/";
+const MAJD_SHARE_MAX_LINES = 4;
+const MAJD_SHARE_STYLE_KEY = "almajd-share-style";
+// طريقة جمع الأسطر المختارة: كل سطر تحت الثاني، أو متصلة بنقطتين، أو متصلة بمسافة
+const MAJD_SHARE_JOINS = {stack:null, dots:".. ", space:" "};
+const majdJoinLines = (lines, join) => MAJD_SHARE_JOINS[join] && lines.length > 1 ? [lines.join(MAJD_SHARE_JOINS[join])] : lines;
+const MAJD_SHARE_FONT_KEY = "almajd-share-font";
+const majdWsrv = (src, output) => "https://wsrv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//, "")) + "&w=1200&output=" + output;
+
+// خطوط الموقع الخاصة أولًا، ثم مجموعة خطوط عربية من Google Fonts
+const MAJD_SHARE_FONTS = [
+  {id:"majd2", label:"خط المجد", family:"Majd2 Share", weight:400, src:[MAJD_FILE_GARDEN + "Majd2-Bold.ttf", "fonts/Majd2-Bold.ttf"]},
+  {id:"handicrafts", label:"عام الحِرف", family:"Handicrafts Share", weight:400, src:[MAJD_FILE_GARDEN + "TheYearofHandicrafts-Bold.otf", "fonts/TheYearofHandicrafts-Bold.otf"]},
+  {id:"tajawal", label:"تجوّل", family:"Tajawal", weight:900},
+  {id:"cairo", label:"القاهرة", family:"Cairo", weight:800, google:"Cairo:wght@800"},
+  {id:"reem", label:"ريم كوفي", family:"Reem Kufi", weight:700, google:"Reem+Kufi:wght@700"},
+  {id:"messiri", label:"المسيري", family:"El Messiri", weight:700, google:"El+Messiri:wght@700"},
+  {id:"amiri", label:"أميري", family:"Amiri", weight:700, google:"Amiri:wght@700"},
+  {id:"ruqaa", label:"رقعة", family:"Aref Ruqaa", weight:700, google:"Aref+Ruqaa:wght@700"},
+  {id:"lalezar", label:"لاله‌زار", family:"Lalezar", weight:400, google:"Lalezar"},
+  {id:"changa", label:"شانجا", family:"Changa", weight:800, google:"Changa:wght@800"},
+  {id:"marhey", label:"مرحي", family:"Marhey", weight:700, google:"Marhey:wght@700"},
+  {id:"rakkas", label:"ركّاس", family:"Rakkas", weight:400, google:"Rakkas"}
+];
+const majdFontCss = (font, size) => `${font.weight} ${size}px "${font.family}", Tajawal, sans-serif`;
+
+let majdGoogleFontsPromise = null;
+function majdLinkGoogleFonts() {
+  if (majdGoogleFontsPromise) return majdGoogleFontsPromise;
+  majdGoogleFontsPromise = new Promise(resolve => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?" +
+      MAJD_SHARE_FONTS.filter(font => font.google).map(font => "family=" + font.google).join("&") + "&display=swap";
+    link.onload = link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
+  return majdGoogleFontsPromise;
+}
+
+const majdFontLoads = new Map();
+function majdEnsureFont(font) {
+  if (majdFontLoads.has(font.id)) return majdFontLoads.get(font.id);
+  let promise;
+  if (font.ready) {
+    promise = Promise.resolve(true);
+  } else if (font.src) {
+    const face = new FontFace(font.family, font.src.map(url => `url("${url}")`).join(", "), {weight:String(font.weight), display:"swap"});
+    promise = face.load().then(loaded => { document.fonts.add(loaded); return true; }).catch(() => false);
+  } else {
+    promise = (font.google ? majdLinkGoogleFonts() : Promise.resolve())
+      .then(() => document.fonts.load(majdFontCss(font, 40), "أبجد هوز"))
+      .then(list => list.length > 0).catch(() => false);
+  }
+  promise.then(ok => { if (!ok) majdFontLoads.delete(font.id); });
+  majdFontLoads.set(font.id, promise);
+  return promise;
+}
+
+// خط من جهاز المستخدم (ttf / otf / woff)
+async function majdFontFromFile(file) {
+  const family = "Majd Device " + Date.now();
+  const face = new FontFace(family, await file.arrayBuffer());
+  await face.load();
+  document.fonts.add(face);
+  const label = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim().slice(0, 18) || "خطي";
+  return {id:"device-" + Date.now(), label, family, weight:400, ready:true};
+}
+
+// تحميل صورة بصيغة تسمح برسمها في الـ canvas: نجرب المصادر بالترتيب حتى ينجح واحد
+function majdLoadImageFrom(sources) {
+  const tryLoad = url => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
+    img.decoding = "async";
+    img.onload = () => resolve(img.naturalWidth ? img : null);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  return sources.reduce((chain, url) => chain.then(img => img || tryLoad(url)), Promise.resolve(null));
+}
+const majdImageCache = new Map();
+function majdCachedImage(key, sources) {
+  if (!majdImageCache.has(key)) majdImageCache.set(key, majdLoadImageFrom(sources));
+  return majdImageCache.get(key);
+}
+function majdLoadPoster(src) {
+  src = String(src || "").trim();
+  if (!src) return Promise.resolve(null);
+  return majdCachedImage("poster:" + src, [src, majdWsrv(src, "jpg")]);
+}
+function majdLoadLogo() {
+  const remote = MAJD_FILE_GARDEN + "Almajddrama.png";
+  return majdCachedImage("logo", [new URL("unnamed.png", location.href).href, remote, majdWsrv(remote, "png")]);
+}
+
+function majdRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function majdDrawCover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / scale, sh = h / scale;
+  ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+}
+
+// تمويه ناعم يعمل في كل المتصفحات (سفاري لا يدعم ctx.filter): تصغير + Box blur ثلاث مرات ثم تكبير
+function majdBlurPass(src, dst, w, h, r, horizontal) {
+  const outer = horizontal ? h : w, inner = horizontal ? w : h, win = r * 2 + 1;
+  const at = (a, b) => {
+    b = b < 0 ? 0 : b >= inner ? inner - 1 : b;
+    return (horizontal ? a * w + b : b * w + a) * 4;
+  };
+  for (let a = 0; a < outer; a++) {
+    for (let c = 0; c < 4; c++) {
+      let sum = 0;
+      for (let b = -r; b <= r; b++) sum += src[at(a, b) + c];
+      for (let b = 0; b < inner; b++) {
+        dst[at(a, b) + c] = sum / win;
+        sum += src[at(a, b + r + 1) + c] - src[at(a, b - r) + c];
+      }
+    }
+  }
+}
+function majdBlurredBackdrop(img, W, H) {
+  const w = 120, h = Math.round(w * H / W);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  majdDrawCover(ctx, img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h);
+  const tmp = new Uint8ClampedArray(data.data.length);
+  for (let i = 0; i < 3; i++) {
+    majdBlurPass(data.data, tmp, w, h, 5, true);
+    majdBlurPass(tmp, data.data, w, h, 5, false);
+  }
+  ctx.putImageData(data, 0, 0);
+  return canvas;
+}
+
+function majdWrapText(ctx, text, maxWidth) {
+  const words = text.split(" ");
+  const lines = [];
+  let current = "";
+  words.forEach(word => {
+    const test = current ? current + " " + word : word;
+    if (current && ctx.measureText(test).width > maxWidth) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  });
+  if (current) lines.push(current);
+  return lines;
+}
+
+function majdFitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(cut + "…").width > maxWidth) cut = cut.slice(0, -1);
+  return cut.trim() + "…";
+}
+
+// تُرسم الصورة بضعف الدقة (2160×2700 للمنشور، 2160×3840 للستوري) لتبقى حادة بعد ضغط مواقع التواصل
+async function majdRenderLyricCard(record, selectedLines, format, font, options = {}) {
+  const scale = options.scale || 1;
+  const paragraphs = majdJoinLines(selectedLines, options.join || "stack");
+  const story = format === "story";
+  const W = 1080, H = story ? 1920 : 1350, S = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = W * S; canvas.height = H * S;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(S, S);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  const sample = selectedLines.join(" ") + (record.name || "");
+  await Promise.all([
+    majdEnsureFont(font),
+    document.fonts?.load("500 26px Tajawal", "almajddrama.giize.com").catch(() => {})
+  ]);
+  await document.fonts?.load(majdFontCss(font, 80), sample).catch(() => {});
+  const [poster, logo] = await Promise.all([majdLoadPoster(record.image), majdLoadLogo()]);
+
+  // الخلفية: البوستر بتمويه ناعم + طبقة داكنة وإضاءات خفيفة
+  ctx.fillStyle = "#0b1424";
+  ctx.fillRect(0, 0, W, H);
+  if (poster) {
+    ctx.drawImage(majdBlurredBackdrop(poster, W, H), -30, -30, W + 60, H + 60);
+    ctx.fillStyle = "rgba(6,11,24,.6)";
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0f2744"); bg.addColorStop(1, "#070d1a");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  }
+  const glowA = ctx.createRadialGradient(W * .85, H * .08, 0, W * .85, H * .08, W * .8);
+  glowA.addColorStop(0, "rgba(56,189,248,.22)"); glowA.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = glowA; ctx.fillRect(0, 0, W, H);
+  const glowB = ctx.createRadialGradient(W * .12, H * .9, 0, W * .12, H * .9, W * .7);
+  glowB.addColorStop(0, "rgba(251,191,36,.14)"); glowB.addColorStop(1, "rgba(251,191,36,0)");
+  ctx.fillStyle = glowB; ctx.fillRect(0, 0, W, H);
+  const vignette = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  vignette.addColorStop(0, "rgba(3,6,14,0)"); vignette.addColorStop(1, "rgba(3,6,14,.55)");
+  ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // شعار الموقع في الأعلى
+  const logoTop = story ? 150 : 64;
+  let contentTop;
+  if (logo) {
+    const logoH = story ? 250 : 190;
+    const logoW = Math.min(W * .6, logoH * logo.naturalWidth / logo.naturalHeight);
+    const drawH = logoW * logo.naturalHeight / logo.naturalWidth;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.45)";
+    ctx.shadowBlur = 30;
+    ctx.drawImage(logo, (W - logoW) / 2, logoTop, logoW, drawH);
+    ctx.restore();
+    contentTop = logoTop + drawH;
+  } else {
+    ctx.font = "900 44px Tajawal";
+    ctx.fillStyle = "#e0f2fe";
+    ctx.fillText("شارات دراما المجد", W / 2, logoTop + 40);
+    contentTop = logoTop + 80;
+  }
+
+  // التذييل: اسم المسلسل صغير، وتحته الموقع بين خطين قصيرين
+  const siteY = H - (story ? 150 : 64);
+  const nameY = siteY - 60;
+  ctx.font = majdFontCss(font, 36);
+  ctx.fillStyle = "rgba(255,255,255,.92)";
+  ctx.fillText(majdFitText(ctx, String(record.name || "شارة"), W - 200), W / 2, nameY);
+  ctx.direction = "ltr";
+  ctx.font = "500 26px Tajawal";
+  ctx.fillStyle = "rgba(226,232,240,.68)";
+  ctx.fillText(MAJD_SITE_LABEL, W / 2, siteY);
+  const siteHalf = ctx.measureText(MAJD_SITE_LABEL).width / 2;
+  ctx.strokeStyle = "rgba(226,232,240,.5)";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  [[W / 2 - siteHalf - 16, W / 2 - siteHalf - 56], [W / 2 + siteHalf + 16, W / 2 + siteHalf + 56]].forEach(([a, b]) => {
+    ctx.beginPath(); ctx.moveTo(a, siteY); ctx.lineTo(b, siteY); ctx.stroke();
+  });
+  ctx.direction = "rtl";
+
+  // أسطر الشارة: كل سطر مختار فقرة مستقلة، والخط يصغر تلقائيًا حتى يتسع
+  const areaTop = contentTop + (story ? 90 : 50), areaBottom = nameY - (story ? 120 : 70);
+  const maxWidth = W - 170, quoteH = 110;
+  let size = Math.round(((story ? 104 : 90) - (paragraphs.length - 1) * 9) * scale), blocks, lineH, gap, total;
+  for (; size >= 28; size -= 2) {
+    ctx.font = majdFontCss(font, size);
+    blocks = paragraphs.map(text => majdWrapText(ctx, text, maxWidth));
+    lineH = size * 1.6;
+    gap = size * .5;
+    total = blocks.reduce((sum, block) => sum + block.length, 0) * lineH + gap * (blocks.length - 1);
+    if (total + quoteH <= areaBottom - areaTop) break;
+  }
+  const startY = areaTop + quoteH + (areaBottom - areaTop - quoteH - total) / 2;
+  ctx.font = "900 200px Georgia, serif";
+  ctx.fillStyle = "rgba(251,191,36,.92)";
+  ctx.fillText("”", W / 2, startY - 50);
+  ctx.font = majdFontCss(font, size);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,.5)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 4;
+  let y = startY + lineH / 2;
+  blocks.forEach(block => {
+    block.forEach(text => { ctx.fillText(text, W / 2, y); y += lineH; });
+    y += gap;
+  });
+  ctx.shadowColor = "transparent";
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذّر إنشاء الصورة")), "image/jpeg", .93));
+}
+
+function majdOpenLyricShare(record, lines) {
+  if (!lines.length) return;
+  const overlay = document.createElement("div");
+  overlay.className = "mj-share";
+  overlay.innerHTML = `
+    <div class="mj-share-box" role="dialog" aria-modal="true" aria-label="مشاركة أسطر من الشارة كصورة">
+      <div class="mj-share-head">
+        <h3><i class="fa-solid fa-image"></i> شارك سطرك المفضّل</h3>
+        <button class="mj-share-close" type="button" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="mj-share-preview">
+        <div class="mj-share-frame"><img alt="معاينة الصورة"><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
+        <div class="mj-share-formats">
+          <button type="button" data-format="post" aria-pressed="true"><i class="fa-regular fa-square"></i> منشور</button>
+          <button type="button" data-format="story" aria-pressed="false"><i class="fa-solid fa-mobile-screen"></i> ستوري</button>
+        </div>
+      </div>
+      <div class="mj-share-side">
+        <div class="mj-share-label">الخط</div>
+        <div class="mj-share-fonts" role="radiogroup" aria-label="خط الصورة"></div>
+        <div class="mj-share-label">التنسيق</div>
+        <div class="mj-share-style">
+          <div class="mj-share-joins" role="radiogroup" aria-label="طريقة ترتيب الأسطر">
+            <button type="button" data-join="stack" title="كل سطر تحت الثاني"><i class="fa-solid fa-bars"></i> تحت بعض</button>
+            <button type="button" data-join="dots" title="سطر واحد بينها نقطتان">متصلة ..</button>
+            <button type="button" data-join="space" title="سطر واحد بدون فواصل">متصلة</button>
+          </div>
+          <div class="mj-share-size" role="group" aria-label="حجم الخط">
+            <button type="button" data-step="-1" aria-label="تصغير الخط" dir="ltr">A−</button>
+            <span class="mj-share-size-val">100%</span>
+            <button type="button" data-step="1" aria-label="تكبير الخط" dir="ltr">A+</button>
+          </div>
+        </div>
+        <div class="mj-share-label">اختر من سطر إلى ${MAJD_SHARE_MAX_LINES} أسطر <span class="mj-share-count"></span></div>
+        <div class="mj-share-lines" role="group" aria-label="أسطر الشارة"></div>
+        <div class="mj-share-actions">
+          <button class="mj-share-go" type="button"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
+          <button class="mj-share-save" type="button"><i class="fa-solid fa-download"></i> حفظ الصورة</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const previewImg = overlay.querySelector(".mj-share-frame img");
+  const wait = overlay.querySelector(".mj-share-wait");
+  const list = overlay.querySelector(".mj-share-lines");
+  const fontsBox = overlay.querySelector(".mj-share-fonts");
+  const countLabel = overlay.querySelector(".mj-share-count");
+  const shareBtn = overlay.querySelector(".mj-share-go");
+  const saveBtn = overlay.querySelector(".mj-share-save");
+  const link = majdPlayerLink(record);
+  const fileName = (String(record.name || "شارة").replace(/[\\/:*?"<>|]+/g, "").trim() || "شارة") + " - دراما المجد.jpg";
+  const canShareFiles = (() => {
+    try { return !!navigator.canShare && navigator.canShare({files:[new File([""], "a.jpg", {type:"image/jpeg"})]}); }
+    catch { return false; }
+  })();
+  shareBtn.hidden = !canShareFiles;
+
+  let savedFontId = "";
+  try { savedFontId = localStorage.getItem(MAJD_SHARE_FONT_KEY) || ""; } catch {}
+  let font = MAJD_SHARE_FONTS.find(item => item.id === savedFontId) || MAJD_SHARE_FONTS[0];
+  const chosen = new Set([0]);
+  let style = {join:"stack", scale:1};
+  try { style = Object.assign(style, JSON.parse(localStorage.getItem(MAJD_SHARE_STYLE_KEY) || "{}")); } catch {}
+  if (!(style.join in MAJD_SHARE_JOINS)) style.join = "stack";
+  style.scale = Math.min(1.5, Math.max(.6, Number(style.scale) || 1));
+  let format = "post", file = null, previewUrl = "", job = 0, closed = false;
+  const selectedLines = () => [...chosen].sort((a, b) => a - b).map(index => lines[index]);
+
+  const refresh = async () => {
+    const id = ++job;
+    file = null;
+    wait.hidden = false;
+    wait.textContent = "جاري تجهيز الصورة…";
+    shareBtn.disabled = saveBtn.disabled = true;
+    try {
+      const blob = await majdRenderLyricCard(record, selectedLines(), format, font, style);
+      if (id !== job || closed) return;
+      file = new File([blob], fileName, {type:"image/jpeg"});
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      previewImg.src = previewUrl;
+      wait.hidden = true;
+      shareBtn.disabled = saveBtn.disabled = false;
+    } catch (error) {
+      console.error(error);
+      if (id === job) wait.textContent = "تعذّر تجهيز الصورة، حاول مرة ثانية.";
+    }
+  };
+
+  // التنسيق: طريقة جمع الأسطر + حجم الخط (الحجم يصغر تلقائيًا إن لم يتسع النص)
+  let refreshTimer = 0;
+  const scheduleRefresh = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 160); };
+  const saveStyle = () => { try { localStorage.setItem(MAJD_SHARE_STYLE_KEY, JSON.stringify(style)); } catch {} };
+  const joinsBox = overlay.querySelector(".mj-share-joins");
+  const sizeVal = overlay.querySelector(".mj-share-size-val");
+  const updateStyleUI = () => {
+    joinsBox.querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-checked", String(button.dataset.join === style.join));
+      button.disabled = chosen.size < 2;
+    });
+    sizeVal.textContent = Math.round(style.scale * 100) + "%";
+  };
+  joinsBox.querySelectorAll("button").forEach(button => {
+    button.setAttribute("role", "radio");
+    button.addEventListener("click", () => {
+      if (style.join === button.dataset.join) return;
+      style.join = button.dataset.join;
+      saveStyle(); updateStyleUI(); refresh();
+    });
+  });
+  overlay.querySelectorAll(".mj-share-size button").forEach(button => {
+    button.addEventListener("click", () => {
+      const next = Math.round((style.scale + Number(button.dataset.step) * .1) * 10) / 10;
+      if (next < .6 || next > 1.5) return;
+      style.scale = next;
+      saveStyle(); updateStyleUI(); scheduleRefresh();
+    });
+  });
+
+  // أزرار الخطوط: كل زر مكتوب بخطه، وآخرها لإضافة خط من الجهاز
+  const fontChips = new Map();
+  const selectFont = async (next, chip) => {
+    chip.classList.add("loading");
+    const ok = await majdEnsureFont(next);
+    chip.classList.remove("loading");
+    if (closed) return;
+    if (!ok) { window.MajdUI?.toast("تعذّر تحميل خط «" + next.label + "»"); return; }
+    font = next;
+    if (!next.ready) try { localStorage.setItem(MAJD_SHARE_FONT_KEY, next.id); } catch {}
+    fontChips.forEach((el, id) => el.setAttribute("aria-checked", String(id === next.id)));
+    refresh();
+  };
+  const addFontChip = (item, before) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "mj-font";
+    chip.setAttribute("role", "radio");
+    chip.setAttribute("aria-checked", String(item.id === font.id));
+    chip.textContent = item.label;
+    chip.style.fontFamily = `"${item.family}", Tajawal, sans-serif`;
+    chip.style.fontWeight = item.weight;
+    chip.addEventListener("click", () => selectFont(item, chip));
+    fontsBox.insertBefore(chip, before || null);
+    fontChips.set(item.id, chip);
+    return chip;
+  };
+  MAJD_SHARE_FONTS.forEach(item => addFontChip(item));
+  const uploadChip = document.createElement("label");
+  uploadChip.className = "mj-font mj-font-upload";
+  uploadChip.innerHTML = '<i class="fa-solid fa-plus"></i> خط من جهازك<input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>';
+  fontsBox.appendChild(uploadChip);
+  uploadChip.querySelector("input").addEventListener("change", async event => {
+    const picked = event.target.files?.[0];
+    event.target.value = "";
+    if (!picked) return;
+    try {
+      const custom = await majdFontFromFile(picked);
+      selectFont(custom, addFontChip(custom, uploadChip));
+    } catch {
+      window.MajdUI?.toast("الملف ليس خطًا مدعومًا (ttf أو otf أو woff)");
+    }
+  });
+  // تحميل الخطوط في الخلفية حتى تظهر أسماؤها بأشكالها
+  majdLinkGoogleFonts();
+  MAJD_SHARE_FONTS.filter(item => item.src).forEach(item => majdEnsureFont(item));
+  setTimeout(() => fontChips.get(font.id)?.scrollIntoView({block:"nearest", inline:"center"}), 60);
+
+  // الأسطر: اختيار متعدد حتى ٣ أسطر، وتظهر في الصورة بترتيبها في الشارة
+  const updateCount = () => { countLabel.textContent = "(" + chosen.size + "/" + MAJD_SHARE_MAX_LINES + ")"; };
+  lines.forEach((text, index) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "mj-share-line";
+    item.setAttribute("role", "checkbox");
+    item.setAttribute("aria-checked", String(chosen.has(index)));
+    item.textContent = text;
+    item.addEventListener("click", () => {
+      if (chosen.has(index)) {
+        if (chosen.size === 1) { window.MajdUI?.toast("لازم يبقى سطر واحد على الأقل"); return; }
+        chosen.delete(index);
+      } else {
+        if (chosen.size >= MAJD_SHARE_MAX_LINES) { window.MajdUI?.toast("تقدر تختار " + MAJD_SHARE_MAX_LINES + " أسطر كحد أقصى"); return; }
+        chosen.add(index);
+      }
+      item.setAttribute("aria-checked", String(chosen.has(index)));
+      updateCount();
+      updateStyleUI();
+      refresh();
+    });
+    list.appendChild(item);
+  });
+  updateCount();
+  updateStyleUI();
+
+  overlay.querySelectorAll(".mj-share-formats button").forEach(button => {
+    button.addEventListener("click", () => {
+      overlay.querySelectorAll(".mj-share-formats button").forEach(el => el.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      format = button.dataset.format;
+      refresh();
+    });
+  });
+
+  // الصورة جاهزة مسبقًا، فالمشاركة تُستدعى مباشرة من الضغطة (شرط سفاري في الآيفون)
+  shareBtn.addEventListener("click", async () => {
+    if (!file) return;
+    const quote = majdJoinLines(selectedLines(), style.join).join("\n");
+    try {
+      await navigator.share({files:[file], title:record.name || "دراما المجد", text:"«" + quote + "»\n" + (record.name || "") + " — " + link});
+    } catch (error) {
+      if (error && error.name !== "AbortError") window.MajdUI?.toast("تعذّرت المشاركة، احفظ الصورة بدلًا من ذلك");
+    }
+  });
+  saveBtn.addEventListener("click", () => {
+    if (!file) return;
+    const a = document.createElement("a");
+    a.href = previewUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.MajdUI?.toast("تم حفظ الصورة");
+  });
+
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  const close = () => {
+    closed = true;
+    job++;
+    clearTimeout(refreshTimer);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    document.body.style.overflow = previousOverflow;
+    document.removeEventListener("keydown", onKey);
+    overlay.remove();
+  };
+  const onKey = event => { if (event.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  overlay.querySelector(".mj-share-close").addEventListener("click", close);
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  refresh();
+}
+
+function createPlayer(record) {
+  const card = document.createElement("section");
+  card.className = "page-container";
+
+  const safeTitle = escapeHTML(record.name || "شارة صوتية");
+  const safeChannel = escapeHTML(record.channel || "");
+  const safeImage = escapeHTML(record.image || "");
+
+  card.innerHTML = `
+    <div class="top-meta-bar">
+      <div class="meta-container">
+        <div class="poster-container">
+          <img src="${safeImage}" alt="بوستر المسلسل"
+               onerror="this.style.display='none'">
+        </div>
+
+        <div class="track-info">
+          <h2 class="track-title">${safeTitle}</h2>
+          <div class="track-channel">
+            <i class="fa-solid fa-tv"></i>
+            <span>${safeChannel}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <audio preload="metadata"></audio>
+
+    <div class="audio-player">
+      <div class="progress-container">
+        <div class="timeline">
+          <div class="progress-bar"></div>
+        </div>
+
+        <div class="time-stamps">
+          <span class="currentTime">0:00</span>
+          <span class="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="center-playback-group">
+          <button class="control-btn btn-skip rewindBtn"
+                  title="تأخير 10 ثوانٍ" aria-label="تأخير 10 ثوانٍ">
+            <i class="fa-solid fa-rotate-right"></i><small>10</small>
+          </button>
+
+          <button class="control-btn btn-play-pause" aria-label="تشغيل">
+            <i class="fa-solid fa-play"></i>
+          </button>
+
+          <button class="control-btn btn-skip forwardBtn"
+                  title="تقديم 10 ثوانٍ" aria-label="تقديم 10 ثوانٍ">
+            <i class="fa-solid fa-rotate-left"></i><small>10</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mj-tools">
+      <button class="mj-tool translation-toggle" type="button" aria-pressed="false">
+        <span class="mj-ico"><i class="fa-solid fa-closed-captioning"></i></span>
+        <span class="mj-lbl">الترجمة</span>
+      </button>
+      <div class="speed-wrapper">
+        <button class="mj-tool btn-speed" type="button" aria-label="سرعة التشغيل">
+          <span class="mj-ico mj-spd">1x</span>
+          <span class="mj-lbl">السرعة</span>
+        </button>
+        <div class="speed-menu">
+          <button class="speed-option" data-speed="0.5">0.5x</button>
+          <button class="speed-option" data-speed="0.75">0.75x</button>
+          <button class="speed-option selected" data-speed="1">1.0x</button>
+          <button class="speed-option" data-speed="1.25">1.25x</button>
+          <button class="speed-option" data-speed="1.5">1.5x</button>
+          <button class="speed-option" data-speed="2">2.0x</button>
+        </div>
+      </div>
+      <button class="mj-tool share-image-toggle" type="button" title="مشاركة سطر من الشارة كصورة">
+        <span class="mj-ico"><i class="fa-solid fa-image"></i></span>
+        <span class="mj-lbl">مشاركة</span>
+      </button>
+      <button class="mj-tool btn-loop" type="button" aria-pressed="false" title="تكرار تلقائي">
+        <span class="mj-ico mj-loop-ico" aria-hidden="true"><svg class="mj-loop-all" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><svg class="mj-loop-one" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg></span>
+        <span class="mj-lbl">تكرار</span>
+      </button>
+      <button class="mj-tool downloadBtn" type="button" title="تحميل الشارة">
+        <span class="mj-ico"><i class="fa-solid fa-cloud-arrow-down"></i><span class="mj-ring"></span></span>
+        <span class="mj-lbl">تحميل</span>
+        <span class="mj-bar"></span>
+      </button>
+    </div>
+
+    <div class="player-extra-actions">
+      <button class="transcript-toggle" type="button" aria-pressed="false">
+        <i class="fa-solid fa-list"></i> عرض النص والتوقيت
+      </button>
+      <button class="link-toggle" type="button"><i class="fa-solid fa-link"></i> نسخ رابط المشغل</button>
+    </div>
+
+    <section class="translation-area">
+      <div class="translation-text empty">
+        اضغط تشغيل لعرض الترجمة المتزامنة
+      </div>
+
+      <div class="translation-tools">
+        <button class="smaller">A−</button>
+        <button class="larger">A+</button>
+        <button class="fullscreen">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
+    </section>
+
+    <section class="tap-sync-panel" hidden aria-label="إنشاء ملف ترجمة SRT">
+      <div class="tap-sync-heading">
+        <strong>إنشاء ملف ترجمة SRT</strong>
+      </div>
+      <div class="tap-sync-modes" role="group" aria-label="طريقة الترجمة">
+        <button class="tap-sync-mode active" type="button" data-mode="manual" aria-pressed="true"><i class="fa-solid fa-hand-pointer"></i> مزامنة يدوية</button>
+        <button class="tap-sync-mode" type="button" data-mode="file" aria-pressed="false"><i class="fa-solid fa-file-arrow-up"></i> إرفاق ملف SRT</button>
+        <button class="tap-sync-mode" type="button" data-mode="ai" aria-pressed="false"><i class="fa-solid fa-wand-magic-sparkles"></i> ذكاء اصطناعي</button>
+      </div>
+      <div class="tap-sync-ai">
+        <div class="tap-sync-hint">يستمع الذكاء الاصطناعي للشارة ويكتب كلماتها مع التوقيت، ثم تفتحها للتعديل لتصحيح الإملاء والتوقيت، ومن هناك تحفظ الملف أو ترسله لقوقل شيت. يعمل على خوادم Cloudflare، فيشتغل على أي جهاز حتى الآيفون، وعادةً يخلص خلال ثوانٍ.</div>
+        <div class="tap-sync-actions">
+          <button class="primary tap-sync-ai-run" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> بدء الترجمة بالذكاء الاصطناعي</button>
+          <button class="danger tap-sync-ai-stop" type="button" hidden>إيقاف</button>
+        </div>
+        <div class="tap-sync-ai-progress" hidden role="status" aria-live="polite">
+          <div class="tap-sync-ai-bar"><span></span></div>
+          <div class="tap-sync-ai-text"></div>
+        </div>
+        <textarea class="tap-sync-ai-result" readonly hidden aria-label="نتيجة الذكاء الاصطناعي"></textarea>
+        <div class="tap-sync-actions tap-sync-ai-done" hidden>
+          <button class="primary tap-sync-ai-open" type="button"><i class="fa-solid fa-pen"></i> فتح الترجمة للتعديل</button>
+        </div>
+      </div>
+      <div class="tap-sync-file">
+        <label class="tap-sync-drop">
+          <input class="tap-sync-file-input" type="file" aria-label="اختر ملف SRT">
+          <i class="fa-solid fa-file-arrow-up"></i>
+          <strong>اختر ملف SRT</strong>
+          <span>أو اسحبه وأفلته هنا، وبعدها تقدر تعدّل النص والتوقيت</span>
+        </label>
+        <div class="tap-sync-file-name"></div>
+      </div>
+      <div class="tap-sync-hint tap-sync-manual-only">ألصق النص، بحيث يكون كل سطر في سطر مستقل. شغّل الصوت ثم سجّل توقيت كل سطر عند بدايته.</div>
+      <textarea class="tap-sync-input tap-sync-manual-only" placeholder="اكتب أو ألصق الترجمة هنا، كل جملة في سطر مستقل..."></textarea>
+      <div class="tap-sync-actions tap-sync-manual-only">
+        <button class="primary tap-sync-start" type="button">بدء المزامنة</button>
+        <button class="primary tap-sync-record" type="button" disabled>تسجيل السطر التالي</button>
+        <button class="tap-sync-back" type="button" disabled>تراجع</button>
+        <button class="tap-sync-reset" type="button">إعادة ضبط</button>
+      </div>
+      <div class="tap-sync-actions tap-sync-save-actions" hidden>
+        <button class="primary tap-sync-download" type="button" disabled>حفظ الملف</button>
+        <button class="tap-sync-copy" type="button" disabled>نسخ النص</button>
+      </div>
+      <div class="tap-sync-actions tap-sync-final-actions" hidden>
+          <button class="tap-sync-edit-toggle" type="button" aria-pressed="false">✎ تعديل الترجمة</button>
+          <button class="primary sheet tap-sync-sheet-save" type="button">حفظ في قوقل شيت</button>
+        </div>
+        <div class="tap-sync-sheet-status" role="status" aria-live="polite"></div>
+        <section class="tap-sync-review" hidden aria-label="مراجعة الترجمة">
+          <div class="tap-sync-review-head"><strong>المراجعة النهائية</strong><span class="tap-sync-review-count"></span></div>
+          <div class="tap-sync-review-hint">راجع الكلمات والتوقيتات. تعديل النص لا يغيّر التوقيت، وتعديل التوقيت لا يغيّر النص، والترقيم يتحدّث تلقائيًا.</div>
+          <div class="tap-sync-review-list"></div>
+          <div class="tap-sync-review-warn" role="alert"></div>
+        </section>
+        <div class="tap-sync-current"><small>السطر الحالي</small><strong class="tap-sync-current-text">ألصق النص ثم اضغط «بدء المزامنة»</strong></div>
+      <div class="tap-sync-status" role="status" aria-live="polite"></div>
+      <div class="tap-sync-lines tap-sync-manual-only"></div>
+      <textarea class="tap-sync-output" readonly aria-label="محتوى ملف SRT"></textarea>
+    </section>
+  `;
+
+  playersList.appendChild(card);
+  // إعادة البطاقة إلى المستدعي لتمكين البحث دون إعادة إنشاء المشغل.
+  const audio = card.querySelector("audio");
+  const playButton = card.querySelector(".btn-play-pause");
+  const playIcon = playButton.querySelector("i");
+  const timeline = card.querySelector(".timeline");
+  const progressBar = card.querySelector(".progress-bar");
+  const currentLabel = card.querySelector(".currentTime");
+  const durationLabel = card.querySelector(".duration");
+  const speedButton = card.querySelector(".btn-speed");
+  const speedMenu = card.querySelector(".speed-menu");
+  const loopButton = card.querySelector(".btn-loop");
+  const downloadButton = card.querySelector(".downloadBtn");
+
+  // نسخ رابط المشغل (بدل كود التضمين) — في صفحة الإدارة فقط
+  const linkButton = card.querySelector("button.link-toggle");
+  linkButton.hidden = !MAJD_IS_ADMIN;
+  const playerLink = majdPlayerLink(record);
+  const linkLabel = '<i class="fa-solid fa-link"></i> نسخ رابط المشغل';
+  linkButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(playerLink);
+      linkButton.innerHTML = '<i class="fa-solid fa-check"></i> تم نسخ الرابط';
+      window.MajdUI?.toast("تم نسخ رابط المشغل");
+      setTimeout(() => linkButton.innerHTML = linkLabel, 2000);
+    } catch {
+      window.prompt("انسخ رابط المشغل:", playerLink);
+    }
+  });
+
+  // مشاركة سطر من كلمات الشارة كصورة
+  const shareImageButton = card.querySelector("button.share-image-toggle");
+  const lyricLines = majdLyricLines(record.translation);
+  shareImageButton.hidden = !lyricLines.length;
+  shareImageButton.addEventListener("click", () => majdOpenLyricShare(record, lyricLines));
+
+  // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
+  const tapSyncPanel = card.querySelector(".tap-sync-panel");
+  const isTapSyncAdmin = MAJD_IS_ADMIN;
+  if (tapSyncPanel) {
+    tapSyncPanel.hidden = !isTapSyncAdmin;
+    if (isTapSyncAdmin) tapSyncPanel.querySelector(".tap-sync-heading")?.appendChild(majdAdminLogoutButton());
+  }
+  if (tapSyncPanel && isTapSyncAdmin) {
+    const syncInput = tapSyncPanel.querySelector(".tap-sync-input");
+    const syncStart = tapSyncPanel.querySelector(".tap-sync-start");
+    const syncRecord = tapSyncPanel.querySelector(".tap-sync-record");
+    const syncBack = tapSyncPanel.querySelector(".tap-sync-back");
+    const syncReset = tapSyncPanel.querySelector(".tap-sync-reset");
+    const syncSaveActions = tapSyncPanel.querySelector(".tap-sync-save-actions");
+    const syncDownload = tapSyncPanel.querySelector(".tap-sync-download");
+    const syncCopy = tapSyncPanel.querySelector(".tap-sync-copy");
+    const syncCurrent = tapSyncPanel.querySelector(".tap-sync-current-text");
+    const syncStatus = tapSyncPanel.querySelector(".tap-sync-status");
+    const syncLines = tapSyncPanel.querySelector(".tap-sync-lines");
+    const syncOutput = tapSyncPanel.querySelector(".tap-sync-output");
+        const syncFinalActions = tapSyncPanel.querySelector(".tap-sync-final-actions");
+        const syncEditToggle = tapSyncPanel.querySelector(".tap-sync-edit-toggle");
+        const syncSheetSave = tapSyncPanel.querySelector(".tap-sync-sheet-save");
+        const syncSheetStatus = tapSyncPanel.querySelector(".tap-sync-sheet-status");
+        const syncReview = tapSyncPanel.querySelector(".tap-sync-review");
+        const syncReviewList = tapSyncPanel.querySelector(".tap-sync-review-list");
+        const syncReviewCount = tapSyncPanel.querySelector(".tap-sync-review-count");
+        const syncReviewWarn = tapSyncPanel.querySelector(".tap-sync-review-warn");
+        // نسخة المراجعة: [{start, end, text}] بالمللي ثانية؛ تُنشأ عند اكتمال المزامنة وتُعدَّل مستقلة عن النص الأصلي.
+        let syncCues = null;
+        let syncEditing = false;
+        let syncSaving = false;
+
+    const SYNC_DEFAULT_MS = 3000;
+    let syncTexts = [];
+    let syncTimings = [];
+    let syncActiveIndex = -1;
+    let syncNextIndex = 0;
+    let syncStarted = false;
+    let syncFinished = false;
+
+    const syncTime = seconds => {
+      const ms = Math.max(0, Math.round((Number(seconds) || 0) * 1000));
+      const hh = String(Math.floor(ms / 3600000)).padStart(2, "0");
+      const mm = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+      const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+      const milli = String(ms % 1000).padStart(3, "0");
+      return hh + ":" + mm + ":" + ss + "," + milli;
+    };
+    const syncDurationMs = () => Number.isFinite(audio.duration) && audio.duration > 0
+      ? Math.round(audio.duration * 1000) : 0;
+    const syncNowMs = () => Math.max(0, Math.round((audio.currentTime || 0) * 1000));
+    const syncCloseEnd = (startMs, requestedMs) => {
+      let endMs = requestedMs > startMs ? requestedMs : startMs + SYNC_DEFAULT_MS;
+      const durationMs = syncDurationMs();
+      if (durationMs > startMs) endMs = Math.min(endMs, durationMs);
+      if (endMs <= startMs) endMs = startMs + SYNC_DEFAULT_MS;
+      return endMs;
+    };
+    const syncCurrentCues = () => syncCues || syncTimings.map((item, index) => ({
+          start:item.start, end:item.end, text:syncTexts[index]
+        }));
+        const syncBuildSrt = () => syncCurrentCues().map((item, index) =>
+          (index + 1) + "\n" +
+          syncTime(item.start / 1000) + " --> " + syncTime((item.end ?? item.start) / 1000) + "\n" +
+          String(item.text || "").replace(/\s*\n\s*/g, " ").trim()
+        ).join("\n\n");
+    const syncRefreshTexts = () => {
+      syncTexts = syncInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    };
+    const syncRender = () => {
+          // نسخة المراجعة تُنشأ مرة واحدة عند اكتمال آخر سطر، وتُلغى إذا رجعنا للتسجيل.
+          if (syncFinished && !syncCues) {
+            syncCues = syncTimings.map((item, index) => ({start:item.start, end:item.end, text:syncTexts[index]}));
+            syncEditing = false;
+            syncSetSheetStatus("", "");
+          } else if (!syncFinished && syncCues) {
+            syncCues = null;
+            syncEditing = false;
+          }
+      syncCurrent.textContent = syncFinished
+        ? "اكتملت المزامنة — يمكنك نسخ ملف SRT."
+        : syncActiveIndex >= 0
+          ? syncTexts[syncActiveIndex]
+          : syncStarted && syncNextIndex < syncTexts.length
+            ? "التالي: " + syncTexts[syncNextIndex]
+            : "ألصق النص ثم اضغط «بدء المزامنة»";
+      syncLines.replaceChildren();
+      syncTexts.forEach((line, index) => {
+        const row = document.createElement("div");
+        row.className = "tap-sync-line" +
+          (index === syncActiveIndex ? " active" : "") +
+          (syncTimings[index] ? " done" : "");
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(index + 1);
+        const words = document.createElement("span");
+        words.className = "words";
+        words.textContent = line;
+        const times = document.createElement("span");
+        times.className = "times";
+        const timing = syncTimings[index];
+        times.textContent = timing
+          ? syncTime(timing.start / 1000) + " → " + syncTime(timing.end / 1000)
+          : (index === syncActiveIndex ? "قيد التسجيل" : "—");
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "حذف";
+        edit.title = "حذف هذا السطر";
+        edit.disabled = !!syncTimings[index] || (syncStarted && index <= syncActiveIndex);
+        edit.addEventListener("click", () => {
+          if (edit.disabled) return;
+          const rows = syncInput.value.split(/\r?\n/);
+          let seen = -1, target = -1;
+          for (let n = 0; n < rows.length; n++) {
+            if (rows[n].trim()) seen++;
+            if (seen === index) { target = n; break; }
+          }
+          if (target >= 0) rows.splice(target, 1);
+          syncInput.value = rows.join("\n");
+          syncRefreshTexts();
+          syncRender();
+          syncStatus.textContent = "تم حذف السطر " + (index + 1) + ".";
+        });
+        row.append(num, words, times, edit);
+        syncLines.appendChild(row);
+      });
+      syncOutput.value = syncBuildSrt();
+      syncRecord.disabled = !syncStarted || syncFinished || !syncTexts.length;
+      syncBack.disabled = !syncStarted || (!syncTimings.length && syncActiveIndex <= 0);
+      // لا تظهر طريقتا الحفظ ولا تتاحان إلا بعد إغلاق توقيت آخر سطر.
+      syncSaveActions.hidden = !syncFinished;
+      syncDownload.disabled = !syncFinished;
+      syncCopy.disabled = !syncFinished;
+      syncStart.textContent = syncStarted ? "إعادة تحميل السطور" : "بدء المزامنة";
+          syncLines.hidden = syncFinished;
+          syncFinalActions.hidden = !syncFinished;
+          syncReview.hidden = !syncFinished;
+          if (syncFinished) syncRenderReview();
+    };
+    const syncBegin = () => {
+      syncRefreshTexts();
+      syncTimings = [];
+      syncActiveIndex = -1;
+      syncNextIndex = 0;
+      syncFinished = false;
+      syncStarted = syncTexts.length > 0;
+      syncStatus.textContent = syncStarted
+        ? "تم تجهيز " + syncTexts.length + " سطرًا. اضغط التسجيل عند بداية السطر الأول."
+        : "أدخل سطرًا واحدًا على الأقل للبدء.";
+      syncRender();
+    };
+    const syncStep = () => {
+      if (!syncStarted || syncFinished) return;
+      const now = syncNowMs();
+      if (syncActiveIndex === -1) {
+        syncActiveIndex = 0;
+        syncTimings[0] = {start:now, end:null};
+        syncNextIndex = 1;
+        syncStatus.textContent = "بدأ تسجيل السطر 1 عند " + syncTime(now / 1000);
+      } else if (syncNextIndex < syncTexts.length) {
+        const previous = syncTimings[syncActiveIndex];
+        previous.end = syncCloseEnd(previous.start, now);
+        syncActiveIndex = syncNextIndex;
+        syncTimings[syncActiveIndex] = {start:now, end:null};
+        syncNextIndex++;
+        syncStatus.textContent = "تم إغلاق السطر " + syncActiveIndex + " وبدأ السطر " +
+          (syncActiveIndex + 1) + " عند " + syncTime(now / 1000);
+      } else {
+        const last = syncTimings[syncActiveIndex];
+        last.end = syncCloseEnd(last.start, now);
+        syncFinished = true;
+        syncStatus.textContent = "اكتملت جميع السطور. آخر توقيت: " + syncTime(last.end / 1000);
+      }
+      syncRender();
+    };
+    const syncUndo = () => {
+      if (!syncStarted) return;
+      if (syncActiveIndex > 0) {
+        syncTimings.length = syncActiveIndex;
+        syncActiveIndex--;
+        syncTimings[syncActiveIndex] = {start:syncNowMs(), end:null};
+        syncNextIndex = syncActiveIndex + 1;
+        syncFinished = false;
+        syncStatus.textContent = "أعد تسجيل السطر " + (syncActiveIndex + 1) + " من الموضع الحالي.";
+      } else if (syncActiveIndex === 0) {
+        syncTimings = [];
+        syncTimings[0] = {start:syncNowMs(), end:null};
+        syncNextIndex = 1;
+        syncStatus.textContent = "أعيد بدء توقيت السطر الأول.";
+      } else if (syncFinished && syncTimings.length) {
+        const lastIndex = syncTimings.length - 1;
+        syncTimings[lastIndex] = {start:syncNowMs(), end:null};
+        syncActiveIndex = lastIndex;
+        syncNextIndex = syncTexts.length;
+        syncFinished = false;
+        syncStatus.textContent = "أعد تسجيل توقيت السطر الأخير.";
+      }
+      syncRender();
+    };
+            // ===== المراجعة النهائية وتعديل الترجمة =====
+        const SYNC_NUDGE_MS = 100;
+        const syncParseMs = value => {
+          const seconds = srtTimeToSeconds(String(value || "").trim());
+          return Number.isFinite(seconds) ? Math.round(seconds * 1000) : NaN;
+        };
+        const syncSetSheetStatus = (message, kind) => {
+          syncSheetStatus.textContent = message;
+          syncSheetStatus.className = "tap-sync-sheet-status" + (kind ? " " + kind : "");
+        };
+        const syncValidate = () => {
+          const problems = [];
+          const cues = syncCues || [];
+          if (!cues.length) problems.push("لا توجد أي سطور للحفظ.");
+          cues.forEach((cue, index) => {
+            const n = index + 1;
+            if (!String(cue.text || "").trim()) problems.push("السطر " + n + ": النص فارغ.");
+            if (!Number.isFinite(cue.start) || !Number.isFinite(cue.end)) problems.push("السطر " + n + ": توقيت غير صالح.");
+            else if (cue.end <= cue.start) problems.push("السطر " + n + ": النهاية يجب أن تكون بعد البداية.");
+            const next = cues[index + 1];
+            if (next && Number.isFinite(cue.end) && Number.isFinite(next.start) && cue.end > next.start) {
+              problems.push("تنبيه: السطر " + n + " يتداخل مع السطر " + (n + 1) + ".");
+            }
+          });
+          return {
+            errors: problems.filter(text => !text.startsWith("تنبيه")),
+            warnings: problems.filter(text => text.startsWith("تنبيه"))
+          };
+        };
+        const syncAfterEdit = ({sort = false, rerender = true} = {}) => {
+          if (sort) syncCues.sort((a, b) => (a.start - b.start) || (a.end - b.end));
+          syncOutput.value = syncBuildSrt();
+          const result = syncValidate();
+          syncReviewWarn.textContent = result.errors.concat(result.warnings).join("\n");
+          if (rerender) syncRenderReview();
+        };
+        const syncPlayCue = cue => {
+          if (!Number.isFinite(cue.start)) return;
+          audio.currentTime = cue.start / 1000;
+          audio.play().catch(() => {});
+        };
+        const syncMakeButton = (label, title, onClick, extraClass) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.title = title;
+          button.setAttribute("aria-label", title);
+          if (extraClass) button.className = extraClass;
+          button.addEventListener("click", onClick);
+          return button;
+        };
+        const syncTimeRow = (cue, key, labelText) => {
+          const row = document.createElement("div");
+          row.className = "tap-sync-time-row";
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.value = syncTime(cue[key] / 1000);
+          input.setAttribute("aria-label", labelText + " بصيغة HH:MM:SS,mmm");
+          const commit = () => {
+            const ms = syncParseMs(input.value);
+            if (!Number.isFinite(ms)) {
+              input.classList.add("invalid");
+              syncReviewWarn.textContent = "صيغة التوقيت غير صحيحة. استخدم مثل 00:01:23,450";
+              return;
+            }
+            input.classList.remove("invalid");
+            cue[key] = ms;
+            syncAfterEdit({sort:key === "start"});
+          };
+          input.addEventListener("change", commit);
+          input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
+          const nudge = delta => {
+            cue[key] = Math.max(0, (Number.isFinite(cue[key]) ? cue[key] : 0) + delta);
+            syncAfterEdit({sort:key === "start"});
+          };
+          row.append(
+            label,
+            input,
+            syncMakeButton("−0.1", labelText + " ناقص 0.1 ثانية", () => nudge(-SYNC_NUDGE_MS)),
+            syncMakeButton("+0.1", labelText + " زائد 0.1 ثانية", () => nudge(SYNC_NUDGE_MS)),
+            syncMakeButton("⏱", "ضبط " + labelText + " على موضع الصوت الحالي", () => {
+              cue[key] = syncNowMs();
+              syncAfterEdit({sort:key === "start"});
+            })
+          );
+          return row;
+        };
+        function syncRenderReview() {
+          if (!syncCues) return;
+          const keepScroll = syncReviewList.scrollTop;
+          syncReviewList.replaceChildren();
+          syncReviewCount.textContent = syncCues.length + " سطر";
+          syncEditToggle.textContent = syncEditing ? "☑ إنهاء التعديل" : "✎ تعديل الترجمة";
+          syncEditToggle.setAttribute("aria-pressed", String(syncEditing));
+          syncCues.forEach((cue, index) => {
+            const card = document.createElement("div");
+            const badTime = !Number.isFinite(cue.start) || !Number.isFinite(cue.end) || cue.end <= cue.start;
+            card.className = "tap-sync-cue" + (badTime || !String(cue.text || "").trim() ? " invalid" : "");
+            const top = document.createElement("div");
+            top.className = "tap-sync-cue-top";
+            const num = document.createElement("span");
+            num.className = "tap-sync-cue-num";
+            num.textContent = String(index + 1);
+            const range = document.createElement("span");
+            range.className = "tap-sync-cue-range";
+            range.textContent = syncTime(cue.start / 1000) + " → " + syncTime(cue.end / 1000);
+            top.append(num, range, syncMakeButton("▶", "تشغيل من بداية السطر " + (index + 1), () => syncPlayCue(cue)));
+            card.appendChild(top);
+            if (!syncEditing) {
+              const text = document.createElement("div");
+              text.className = "tap-sync-cue-text";
+              text.textContent = cue.text;
+              card.appendChild(text);
+            } else {
+              const text = document.createElement("textarea");
+              text.value = cue.text;
+              text.rows = 2;
+              text.setAttribute("aria-label", "نص السطر " + (index + 1));
+              // تعديل النص يغيّر النص فقط؛ التوقيت يبقى كما هو.
+              text.addEventListener("input", () => {
+                cue.text = text.value.replace(/\s*\n\s*/g, " ");
+                card.classList.toggle("invalid", badTime || !cue.text.trim());
+                syncAfterEdit({rerender:false});
+              });
+              const tools = document.createElement("div");
+              tools.className = "tap-sync-cue-tools";
+              tools.append(
+                syncMakeButton("✚ سطر بعده", "إضافة سطر جديد بعد السطر " + (index + 1), () => {
+                  const start = Number.isFinite(cue.end) ? cue.end : 0;
+                  const next = syncCues[index + 1];
+                  let end = start + SYNC_DEFAULT_MS;
+                  if (next && Number.isFinite(next.start) && next.start > start) end = Math.min(end, next.start);
+                  syncCues.splice(index + 1, 0, {start, end, text:""});
+                  syncAfterEdit();
+                }),
+                syncMakeButton("⌦ حذف", "حذف السطر " + (index + 1), () => {
+                  if (!window.confirm("حذف السطر " + (index + 1) + "؟\n" + (cue.text || ""))) return;
+                  syncCues.splice(index, 1);
+                  syncAfterEdit();
+                }, "danger")
+              );
+              card.append(text, syncTimeRow(cue, "start", "البداية"), syncTimeRow(cue, "end", "النهاية"), tools);
+            }
+            syncReviewList.appendChild(card);
+          });
+          syncReviewList.scrollTop = keepScroll;
+          const result = syncValidate();
+          syncReviewWarn.textContent = result.errors.concat(result.warnings).join("\n");
+          syncOutput.value = syncBuildSrt();
+        }
+        syncEditToggle.addEventListener("click", () => {
+          syncEditing = !syncEditing;
+          syncRenderReview();
+        });
+
+        // ===== طريقتان للترجمة: مزامنة يدوية أو إرفاق ملف SRT =====
+        const syncModeButtons = tapSyncPanel.querySelectorAll(".tap-sync-mode");
+        const syncFileInput = tapSyncPanel.querySelector(".tap-sync-file-input");
+        const syncDrop = tapSyncPanel.querySelector(".tap-sync-drop");
+        const syncFileName = tapSyncPanel.querySelector(".tap-sync-file-name");
+        const syncSetMode = mode => {
+          tapSyncPanel.classList.toggle("mode-file", mode === "file");
+          tapSyncPanel.classList.toggle("mode-ai", mode === "ai");
+          syncModeButtons.forEach(button => {
+            const on = button.dataset.mode === mode;
+            button.classList.toggle("active", on);
+            button.setAttribute("aria-pressed", String(on));
+          });
+          if (!syncFinished && mode !== "ai") {
+            syncCurrent.textContent = mode === "file"
+              ? "اختر ملف SRT لتحميل الترجمة"
+              : "ألصق النص ثم اضغط «بدء المزامنة»";
+          }
+        };
+        syncModeButtons.forEach(button => button.addEventListener("click", () => syncSetMode(button.dataset.mode)));
+
+        // قراءة الملف بترميز UTF-8، وإن ظهرت رموز تالفة نجرب ترميز ويندوز العربي
+        const syncReadFile = async file => {
+          const buffer = await (file.arrayBuffer ? file.arrayBuffer() : new Response(file).arrayBuffer());
+          const head = new Uint8Array(buffer.slice(0, 2));
+          if (head[0] === 0xFF && head[1] === 0xFE) return new TextDecoder("utf-16le").decode(buffer);
+          if (head[0] === 0xFE && head[1] === 0xFF) return new TextDecoder("utf-16be").decode(buffer);
+          let text = new TextDecoder("utf-8").decode(buffer);
+          if (text.includes("\uFFFD")) {
+            try { text = new TextDecoder("windows-1256").decode(buffer); } catch {}
+          }
+          return text;
+        };
+        const syncLoadFile = async file => {
+          if (!file) return;
+          if (file.size > 2 * 1024 * 1024) {
+            syncStatus.textContent = "الملف كبير جدًا. اختر ملف SRT أصغر من 2 ميجابايت.";
+            return;
+          }
+          let lines = [];
+          try { lines = parseSrt(await syncReadFile(file)); } catch { lines = []; }
+          if (!lines.length) {
+            syncStatus.textContent = /\.(srt|txt)$/i.test(file.name || "")
+              ? "ما قدرت أقرأ أي سطر من الملف. تأكد أنه ملف SRT صحيح."
+              : "الملف المختار «" + (file.name || "") + "» ليس ملف SRT. اختر ملفًا ينتهي بـ .srt";
+            window.MajdUI?.toast("تعذّر قراءة ملف SRT");
+            return;
+          }
+          syncLoadLines(lines, file.name);
+          syncFileInput.value = "";
+        };
+        // تحميل أسطر جاهزة [{start,end,text}] بالثواني إلى المراجعة مع فتح التعديل
+        const syncLoadLines = (lines, sourceName) => {
+          syncTexts = lines.map(line => line.text);
+          syncInput.value = syncTexts.join("\n");
+          syncTimings = lines.map(line => ({start:Math.round(line.start * 1000), end:Math.round(line.end * 1000)}));
+          syncActiveIndex = -1;
+          syncNextIndex = syncTexts.length;
+          syncStarted = true;
+          syncFinished = true;
+          syncCues = null;
+          syncRender();
+          // افتح التعديل مباشرة: نفس أدوات تعديل النص والتوقيت في المزامنة اليدوية
+          syncEditing = true;
+          syncRenderReview();
+          syncFileName.textContent = "✓ " + sourceName;
+          syncCurrent.textContent = "تم تحميل الملف — عدّل النص أو التوقيت ثم احفظ.";
+          syncStatus.textContent = "تم تحميل " + syncTexts.length + " سطرًا من الملف.";
+          window.MajdUI?.toast("تم تحميل ملف الترجمة");
+        };
+        syncFileInput.addEventListener("change", () => syncLoadFile(syncFileInput.files[0]));
+        ["dragenter", "dragover"].forEach(type => syncDrop.addEventListener(type, event => {
+          event.preventDefault();
+          syncDrop.classList.add("over");
+        }));
+        ["dragleave", "drop"].forEach(type => syncDrop.addEventListener(type, () => syncDrop.classList.remove("over")));
+        syncDrop.addEventListener("drop", event => {
+          event.preventDefault();
+          syncLoadFile(event.dataTransfer?.files?.[0]);
+        });
+
+        // ===== الترجمة بالذكاء الاصطناعي (Whisper داخل المتصفح) =====
+        const aiRun = tapSyncPanel.querySelector(".tap-sync-ai-run");
+        const aiStop = tapSyncPanel.querySelector(".tap-sync-ai-stop");
+        const aiProgress = tapSyncPanel.querySelector(".tap-sync-ai-progress");
+        const aiBar = tapSyncPanel.querySelector(".tap-sync-ai-bar");
+        const aiBarFill = aiBar.querySelector("span");
+        const aiText = tapSyncPanel.querySelector(".tap-sync-ai-text");
+        const aiResult = tapSyncPanel.querySelector(".tap-sync-ai-result");
+        const aiDone = tapSyncPanel.querySelector(".tap-sync-ai-done");
+        const aiOpen = tapSyncPanel.querySelector(".tap-sync-ai-open");
+        // خادم الترجمة على Cloudflare Workers AI (نموذج Whisper large-v3-turbo)
+        const AI_ENDPOINT = "https://majd-drama-ai.sultan2021alamoudi.workers.dev/transcribe";
+        let aiLines = [];
+        let aiTimer = 0;
+        let aiAbort = null;
+        const aiSetProgress = (text, percent) => {
+          aiProgress.hidden = false;
+          aiText.textContent = text;
+          aiBar.classList.toggle("busy", percent == null);
+          aiBarFill.style.width = percent == null ? "" : Math.max(2, Math.min(100, percent)) + "%";
+        };
+        const aiBuildSrt = lines => lines.map((line, index) =>
+          (index + 1) + "\n" + syncTime(line.start) + " --> " + syncTime(line.end) + "\n" + line.text
+        ).join("\n\n");
+        const aiFinish = () => {
+          clearInterval(aiTimer);
+          aiAbort = null;
+          aiRun.disabled = false;
+          aiStop.hidden = true;
+        };
+        aiStop.addEventListener("click", () => {
+          aiAbort?.abort();
+          aiFinish();
+          aiSetProgress("تم الإيقاف.", 0);
+          window.MajdUI?.toast("تم إيقاف الذكاء الاصطناعي");
+        });
+
+        aiRun.addEventListener("click", async () => {
+          const auth = await majdAdminAuth(false);
+          if (!auth) { aiSetProgress("أُلغي: لم يتم تسجيل الدخول.", 0); return; }
+          aiRun.disabled = true;
+          aiStop.hidden = false;
+          aiResult.hidden = true;
+          aiDone.hidden = true;
+          aiLines = [];
+          aiAbort = new AbortController();
+          const signal = aiAbort.signal;
+          try {
+            aiSetProgress("جاري تجهيز صوت الشارة…", null);
+            const audioResponse = await fetch(record.audio, { signal });
+            if (!audioResponse.ok) throw new Error("ما قدرت أجيب ملف صوت الشارة. تأكد من الاتصال وحاول مرة ثانية.");
+            const audioBlob = await audioResponse.blob();
+            const started = Date.now();
+            const tick = () => aiSetProgress("الذكاء الاصطناعي يستمع للشارة ويكتب الكلمات… " + Math.round((Date.now() - started) / 1000) + " ث", null);
+            tick();
+            aiTimer = setInterval(tick, 1000);
+            const response = await fetch(AI_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": audioBlob.type || "application/octet-stream", "Authorization": "Bearer " + auth.session },
+              body: audioBlob,
+              signal
+            });
+            let data = {};
+            try { data = await response.json(); } catch {}
+            if (response.status === 401) {
+              majdAdminLogout();
+              throw new Error("انتهت الجلسة. اضغط «بدء الترجمة» وسجّل الدخول مرة ثانية.");
+            }
+            if (response.status === 429) throw new Error("انتهى حد الاستخدام المجاني لليوم في Cloudflare. يتجدد الساعة 3 الفجر بتوقيت السعودية.");
+            if (!response.ok) throw new Error(data.error || "تعذّر الاتصال بخادم الذكاء الاصطناعي.");
+            aiFinish();
+            const duration = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+            aiLines = (data.segments || []).map(segment => {
+              const start = Math.max(0, Number(segment.start) || 0);
+              let end = Number(segment.end);
+              if (!Number.isFinite(end) || end <= start) end = Math.min(duration, start + 3);
+              const text = String(segment.text || "").replace(/\s+/g, " ").trim();
+              return { start, end, text };
+            }).filter(line => line.text && !/^[\[(（].*[\])）]$/.test(line.text));
+            if (!aiLines.length) {
+              aiSetProgress("ما قدر الذكاء الاصطناعي يميّز كلمات في هذه الشارة. استخدم المزامنة اليدوية.", 0);
+              return;
+            }
+            aiSetProgress("تم! " + aiLines.length + " سطرًا. اضغط «فتح الترجمة للتعديل» لتصحيح الإملاء والتوقيت ثم الحفظ.", 100);
+            aiResult.value = aiBuildSrt(aiLines);
+            aiResult.hidden = false;
+            aiDone.hidden = false;
+            window.MajdUI?.toast("انتهت الترجمة بالذكاء الاصطناعي");
+          } catch (error) {
+            if (error && error.name === "AbortError") return;
+            aiFinish();
+            aiSetProgress(error && error.message && !/fetch|network/i.test(error.message)
+              ? error.message
+              : "تعذّر الاتصال بخادم الذكاء الاصطناعي. تأكد من الاتصال وحاول مرة ثانية.", 0);
+          }
+        });
+
+        aiOpen.addEventListener("click", () => {
+          if (!aiLines.length) return;
+          syncSetMode("file");
+          syncLoadLines(aiLines.map(line => ({ ...line })), "ترجمة الذكاء الاصطناعي");
+          tapSyncPanel.querySelector(".tap-sync-review")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        // ===== الحفظ في قوقل شيت عبر الوسيط =====
+        const SYNC_TOKEN_KEY = "almajd-srt-admin-token";
+        // رمز الحفظ يأتي من تسجيل الدخول باسم الحساب وكلمة المرور
+        const syncGetToken = async forceAsk => {
+          const auth = await majdAdminAuth(forceAsk);
+          return auth ? auth.sheetToken : "";
+        };
+        const syncForgetToken = () => majdAdminLogout();
+        const syncCallSheet = async payload => {
+          let response;
+          try {
+            response = await fetch(SRT_SAVE_URL, {
+              method:"POST",
+              headers:{"Content-Type":"text/plain;charset=utf-8"},
+              body:JSON.stringify(payload),
+              redirect:"follow",
+              cache:"no-store"
+            });
+          } catch {
+            throw new Error("تعذر الاتصال بخدمة الحفظ. تحقق من الإنترنت ثم أعد المحاولة.");
+          }
+          if (!response.ok) throw new Error("خدمة الحفظ أعادت خطأ (" + response.status + ").");
+          let data;
+          try { data = await response.json(); } catch { throw new Error("رد غير متوقع من خدمة الحفظ."); }
+          if (!data || data.ok !== true) {
+            const message = (data && data.error) || "فشل الحفظ لسبب غير معروف.";
+            if (/رمز الإدارة/.test(message)) syncForgetToken();
+            throw new Error(message);
+          }
+          return data;
+        };
+        const syncApplyToPlayer = srt => {
+          // تحديث الترجمة المعروضة في هذا المشغل فورًا دون إعادة تحميل الصفحة.
+          record.translation = srt;
+          const fresh = parseSrt(srt);
+          translation.lines.splice(0, translation.lines.length, ...fresh);
+          translation.plain = "";
+          translationText.dataset.renderedLine = "";
+          const oldList = translationArea.querySelector(".transcript-list");
+          if (oldList) { oldList.remove(); if (transcriptEnabled) buildTranscriptList(); updateTranslationPanel(); }
+          audio.dispatchEvent(new Event("timeupdate"));
+        };
+        syncSheetSave.addEventListener("click", async () => {
+          if (syncSaving || !syncFinished || !syncCues) return;
+          if (!SRT_SAVE_URL) { syncSetSheetStatus("لم يُضبط رابط خدمة الحفظ (SRT_SAVE_URL) في الصفحة بعد.", "error"); return; }
+          const result = syncValidate();
+          if (result.errors.length) {
+            syncSetSheetStatus("صحّح الأخطاء قبل الحفظ:\n" + result.errors.join("\n"), "error");
+            return;
+          }
+          if (result.warnings.length && !window.confirm(result.warnings.join("\n") + "\n\nهل تريد الحفظ رغم ذلك؟")) return;
+          const srt = syncBuildSrt();
+          const id = String(record.id ?? "").trim();
+          const name = String(record.name || "").trim();
+          if (!window.confirm("سيتم حفظ " + syncCues.length + " سطرًا في العمود F لصف:\n«" + name + "» (ID: " + id + ")\n\nمتابعة؟")) return;
+          const token = await syncGetToken(false);
+          if (!token) { syncSetSheetStatus("أُلغي الحفظ: لم يتم تسجيل الدخول.", "error"); return; }
+          syncSaving = true;
+          syncSheetSave.disabled = true;
+          try {
+            syncSetSheetStatus("جارٍ التحقق من صف الشارة في قوقل شيت...", "busy");
+            const check = await syncCallSheet({action:"check", id, name, token});
+            const existing = String(check.existing || "").trim();
+            let replace = false;
+            if (existing) {
+              if (existing === srt.trim()) {
+                syncSetSheetStatus("الترجمة المحفوظة في الصف " + check.row + " مطابقة تمامًا؛ لا حاجة للحفظ.", "ok");
+                return;
+              }
+              const oldCount = parseSrt(existing).length;
+              const ok = window.confirm(
+                "⚠ توجد ترجمة سابقة في صف «" + (check.name || name) + "» (الصف " + check.row + ")" +
+                (oldCount ? " فيها " + oldCount + " سطرًا" : "") + ".\n" +
+                "سيتم استبدالها نهائيًا بالترجمة الجديدة (" + syncCues.length + " سطرًا).\n\nهل تريد الاستبدال؟"
+              );
+              if (!ok) { syncSetSheetStatus("لم يتم الحفظ؛ بقيت الترجمة السابقة كما هي.", ""); return; }
+              replace = true;
+            }
+            syncSetSheetStatus("جارٍ الحفظ...", "busy");
+            const saved = await syncCallSheet({action:"save", id, name, token, srt, replace});
+            syncApplyToPlayer(srt);
+            syncSetSheetStatus("☑ تم حفظ الترجمة في قوقل شيت — صف «" + (saved.name || name) + "» (الصف " + saved.row + "، العمود F).", "ok");
+          } catch (error) {
+            syncSetSheetStatus("☒ " + (error && error.message ? error.message : "فشل الحفظ."), "error");
+          } finally {
+            syncSaving = false;
+            syncSheetSave.disabled = false;
+          }
+        });
+        syncStart.addEventListener("click", syncBegin);
+    syncRecord.addEventListener("click", syncStep);
+    syncBack.addEventListener("click", syncUndo);
+    syncReset.addEventListener("click", () => {
+      syncTimings = [];
+      syncActiveIndex = -1;
+      syncNextIndex = 0;
+      syncStarted = false;
+      syncFinished = false;
+      syncStatus.textContent = "تمت إعادة الضبط. اضغط «بدء المزامنة» للبدء من جديد.";
+      syncRender();
+    });
+    syncDownload.addEventListener("click", () => {
+      if (!syncFinished) return;
+      const output = "\uFEFF" + syncBuildSrt();
+      const blob = new Blob([output], {type:"text/plain;charset=utf-8"});
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = String(record.name || "subtitles")
+        .replace(/[\\\\/:*?"<>|]/g, "_").trim() || "subtitles";
+      link.href = blobUrl;
+      link.download = safeName + ".srt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      syncStatus.textContent = "تم تجهيز ملف SRT للحفظ.";
+    });
+    syncCopy.addEventListener("click", async () => {
+      if (!syncFinished) return;
+      const output = syncBuildSrt();
+      try {
+        await navigator.clipboard.writeText(output);
+        syncStatus.textContent = "تم نسخ نص SRT كاملًا. يمكنك لصقه في قوقل شيت أو أي محرر نصوص.";
+      } catch {
+        syncOutput.focus();
+        syncOutput.select();
+        syncStatus.textContent = "تعذر النسخ التلقائي؛ تم تحديد نص SRT كاملًا لنسخه يدويًا.";
+      }
+    });
+    // Space يسجل التوقيت بدل تشغيل/إيقاف الصوت، ما دام التركيز ليس داخل حقل كتابة.
+    window.addEventListener("keydown", event => {
+      if (event.code !== "Space" || event.repeat || tapSyncPanel.hidden || !syncStarted) return;
+      const target = event.target;
+      if (target && (target.isContentEditable ||
+          ["TEXTAREA","INPUT","SELECT"].includes(target.tagName))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      syncStep();
+    }, true);
+    syncRender();
+  }
+
+  const translationButton = card.querySelector(".translation-toggle");
+  const transcriptButton = card.querySelector(".transcript-toggle");
+  const translationArea = card.querySelector(".translation-area");
+  const translationText = card.querySelector(".translation-text");
+
+  const translation = parseTranslation(record.translation);
+  let captionsEnabled = false;
+  let transcriptEnabled = false;
+  let fontSize = 24;
+  let lastRenderedLine = -1;
+  let lastActiveTranscriptLine = -2;
+
+  function updateTranslationPanel() {
+    translationArea.classList.toggle("visible", captionsEnabled || transcriptEnabled);
+    translationText.style.display = captionsEnabled ? "block" : "none";
+    const list = translationArea.querySelector(".transcript-list");
+    if (list) list.classList.toggle("visible", transcriptEnabled);
+    translationButton.classList.toggle("active", captionsEnabled);
+    transcriptButton.classList.toggle("active", transcriptEnabled);
+    translationButton.setAttribute("aria-pressed", String(captionsEnabled));
+    transcriptButton.setAttribute("aria-pressed", String(transcriptEnabled));
+    transcriptButton.innerHTML = transcriptEnabled
+      ? '<i class="fa-solid fa-list"></i> إخفاء النص والتوقيت'
+      : '<i class="fa-solid fa-list"></i> عرض النص والتوقيت';
+  }
+
+  // نسبة من مدة السطر يكتمل خلالها التمييز البرتقالي (أصغر = أسرع)
+  const KARAOKE_SPEED = 0.65;
+
+  function renderKaraokeLine(line, current) {
+    const duration = Math.max(0.001, line.end - line.start);
+    const progress = Math.max(0, Math.min(0.999999, (current - line.start) / (duration * KARAOKE_SPEED)));
+    const words = String(line.text || "").trim().split(/\s+/).filter(Boolean);
+    const position = progress * Math.max(1, words.length);
+    const activeWord = Math.min(words.length - 1, Math.floor(position));
+    const activeProgress = (position - activeWord) * 100;
+
+    if (translationText.dataset.renderedLine !== line.text) {
+      translationText.replaceChildren();
+      const sweep = document.createElement("span");
+      sweep.className = "karaoke-sweep";
+      words.forEach((word, index) => {
+        if (index) sweep.appendChild(document.createTextNode(" "));
+        const wordNode = document.createElement("span");
+        wordNode.className = "karaoke-word";
+        wordNode.textContent = word;
+        sweep.appendChild(wordNode);
+      });
+      translationText.appendChild(sweep);
+      translationText.dataset.renderedLine = line.text;
+    }
+
+    translationText.querySelectorAll(".karaoke-word").forEach((wordNode, index) => {
+      wordNode.classList.toggle("done", index < activeWord);
+      wordNode.style.setProperty("--word-progress",
+        index < activeWord ? "100%" : index === activeWord ? activeProgress.toFixed(2) + "%" : "0%");
+    });
+    translationText.classList.remove("empty");
+  }
+
+  audio.src = record.audio;
+
+  // التشغيل والإيقاف
+  playButton.onclick = (event) => {
+    // موجة خفيفة عند الضغط
+    const rect = playButton.getBoundingClientRect(), size = rect.width;
+    const ripple = document.createElement("span");
+    ripple.className = "mj-rip";
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${(event.clientX - rect.left - size / 2) || 0}px;top:${(event.clientY - rect.top - size / 2) || 0}px`;
+    playButton.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  };
+
+  let syncFrame = 0;
+  function syncLoop() {
+    audio.dispatchEvent(new Event("timeupdate"));
+    syncFrame = (!audio.paused && captionsEnabled) ? requestAnimationFrame(syncLoop) : 0;
+  }
+  function startSyncLoop() {
+    if (!syncFrame && !audio.paused && captionsEnabled) syncFrame = requestAnimationFrame(syncLoop);
+  }
+
+  audio.addEventListener("play", () => {
+    startSyncLoop();
+    playIcon.className = "fa-solid fa-pause mj-swap";
+    playButton.setAttribute("aria-label", "إيقاف مؤقت");
+    card.classList.add("mj-playing");
+  });
+
+  audio.addEventListener("pause", () => {
+    playIcon.className = "fa-solid fa-play mj-swap";
+    playButton.setAttribute("aria-label", "تشغيل");
+    card.classList.remove("mj-playing");
+  });
+
+  audio.addEventListener("loadedmetadata", () => {
+    durationLabel.textContent = formatTime(audio.duration);
+  });
+
+  // مزامنة الترجمة مع الصوت
+  audio.addEventListener("timeupdate", () => {
+    const current = audio.currentTime;
+    const duration = audio.duration || 0;
+
+    if (!timeline.classList.contains("mj-scrubbing")) {
+      progressBar.style.width =
+        duration ? (current / duration * 100) + "%" : "0%";
+      currentLabel.textContent = formatTime(current);
+    }
+
+    if (!captionsEnabled && !transcriptEnabled) return;
+
+    if (!translation.lines.length) {
+      if (captionsEnabled && translation.plain.trim()) {
+        translationText.textContent = translation.plain;
+        translationText.classList.remove("empty");
+      }
+      return;
+    }
+
+    if (translation.lines.length) {
+      const lineIndex = translation.lines.findIndex(item =>
+        current >= item.start && current < item.end
+      );
+      const line = lineIndex >= 0 ? translation.lines[lineIndex] : null;
+
+      if (captionsEnabled) {
+        if (line) {
+          renderKaraokeLine(line, current);
+          lastRenderedLine = lineIndex;
+        } else {
+          translationText.textContent = "";
+          translationText.classList.add("empty");
+          lastRenderedLine = -1;
+        }
+      }
+
+      if (transcriptEnabled) {
+        const transcriptRows = translationArea.querySelectorAll(".transcript-line");
+        transcriptRows.forEach((row, index) => {
+          row.classList.toggle("active", index === lineIndex);
+        });
+        const activeRow = lineIndex >= 0 ? transcriptRows[lineIndex] : null;
+        if (activeRow && lineIndex !== lastActiveTranscriptLine) {
+          activeRow.scrollIntoView({block:"nearest",behavior:"smooth"});
+        }
+        lastActiveTranscriptLine = lineIndex;
+      }
+    }
+  });
+
+  // التقديم والتأخير
+  card.querySelector(".forwardBtn").onclick = () => {
+    audio.currentTime = Math.min(
+      audio.duration || 0,
+      audio.currentTime + 10
+    );
+  };
+
+  card.querySelector(".rewindBtn").onclick = () => {
+    audio.currentTime = Math.max(0, audio.currentTime - 10);
+  };
+
+  // تحريك شريط الصوت
+  function seek(event) {
+    if (!audio.duration) return;
+
+    const rect = timeline.getBoundingClientRect();
+    const ratio = (rect.right - event.clientX) / rect.width;
+
+    audio.currentTime =
+      Math.max(0, Math.min(1, ratio)) * audio.duration;
+  }
+
+  // سحب شريط التقدم: يتحرك مع الإصبع أو الماوس، والصوت ينتقل عند الإفلات
+  const timeTip = document.createElement("span");
+  timeTip.className = "mj-tip";
+  timeline.appendChild(timeTip);
+  let scrubTime = null;
+  const ratioAt = x => {
+    const rect = timeline.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (rect.right - x) / rect.width));
+  };
+  const previewAt = x => {
+    const ratio = ratioAt(x);
+    scrubTime = ratio * audio.duration;
+    progressBar.style.width = ratio * 100 + "%";
+    currentLabel.textContent = formatTime(scrubTime);
+    timeTip.textContent = formatTime(scrubTime);
+    timeTip.style.right = ratio * 100 + "%";
+  };
+  timeline.addEventListener("pointerdown", event => {
+    if (!audio.duration || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    try { timeline.setPointerCapture(event.pointerId); } catch (_) {}
+    timeline.classList.add("mj-scrubbing");
+    previewAt(event.clientX);
+  });
+  timeline.addEventListener("pointermove", event => {
+    if (timeline.classList.contains("mj-scrubbing")) previewAt(event.clientX);
+  });
+  const endScrub = event => {
+    if (!timeline.classList.contains("mj-scrubbing")) return;
+    timeline.classList.remove("mj-scrubbing");
+    if (event.type === "pointerup" && scrubTime != null) audio.currentTime = scrubTime;
+    else audio.dispatchEvent(new Event("timeupdate"));
+    scrubTime = null;
+  };
+  timeline.addEventListener("pointerup", endScrub);
+  timeline.addEventListener("pointercancel", endScrub);
+
+  // التكرار
+  loopButton.onclick = () => {
+    audio.loop = !audio.loop;
+    loopButton.classList.toggle("active-loop",audio.loop);
+    loopButton.setAttribute("aria-pressed", String(audio.loop));
+    window.MajdUI?.toast(audio.loop ? "التكرار مفعّل" : "التكرار متوقف");
+  };
+
+  // السرعة
+  speedButton.onclick = event => {
+    event.stopPropagation();
+    speedMenu.style.display =
+      speedMenu.style.display === "flex" ? "none" : "flex";
+  };
+
+  speedMenu.querySelectorAll(".speed-option").forEach(option => {
+    option.onclick = () => {
+      const speed = Number(option.dataset.speed);
+
+      audio.playbackRate = speed;
+      const speedLabel = speedButton.querySelector(".mj-spd");
+      if (speedLabel) speedLabel.textContent = speed + "x"; else speedButton.textContent = speed + "x";
+      speedButton.classList.toggle("active-speed",speed !== 1);
+      if (window.MajdUI) { window.MajdUI.restart(speedButton, "mj-flip"); window.MajdUI.toast("السرعة " + speed + "x"); }
+
+      speedMenu.querySelectorAll(".speed-option")
+        .forEach(item => item.classList.remove("selected"));
+
+      option.classList.add("selected");
+      speedMenu.style.display = "none";
+    };
+  });
+
+  // إنشاء قائمة النص والتوقيت مرة واحدة، بشكل مستقل عن الترجمة المتزامنة
+  function buildTranscriptList() {
+    let list = translationArea.querySelector(".transcript-list");
+    if (list) return list;
+    list = document.createElement("div");
+    list.className = "transcript-list";
+
+    const rowsContainer = document.createElement("div");
+    rowsContainer.className = "transcript-rows";
+    rowsContainer.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    list.appendChild(rowsContainer);
+
+    if (translation.lines.length) {
+      translation.lines.forEach(line => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "transcript-line";
+        const stamp = document.createElement("span");
+        stamp.className = "transcript-time";
+        stamp.textContent = formatTime(line.start);
+        const words = document.createElement("span");
+        words.className = "transcript-words";
+        words.textContent = line.text;
+        item.append(stamp, words);
+        item.addEventListener("click", () => {
+          audio.currentTime = line.start;
+          audio.play().catch(() => {});
+        });
+        rowsContainer.appendChild(item);
+      });
+
+    } else {
+      const message = document.createElement("div");
+      message.className = "transcript-empty";
+      message.textContent = translation.plain.trim()
+        ? "هذه الترجمة نص متصل ولا تحتوي على توقيتات للمزامنة."
+        : "لا توجد ترجمة محفوظة لهذه الشارة بعد.";
+      rowsContainer.appendChild(message);
+    }
+    translationText.insertAdjacentElement("afterend", list);
+    return list;
+  }
+
+  translationButton.onclick = () => {
+    captionsEnabled = !captionsEnabled;
+    updateTranslationPanel();
+    window.MajdUI?.toast(captionsEnabled ? "الترجمة مفعّلة" : "الترجمة متوقفة");
+    if (captionsEnabled) { audio.dispatchEvent(new Event("timeupdate")); startSyncLoop(); }
+  };
+
+  transcriptButton.onclick = () => {
+    transcriptEnabled = !transcriptEnabled;
+    if (transcriptEnabled) buildTranscriptList();
+    updateTranslationPanel();
+    if (transcriptEnabled) audio.dispatchEvent(new Event("timeupdate"));
+  };
+
+  // تكبير وتصغير
+  card.querySelector(".larger").onclick = () => {
+    fontSize = Math.min(48,fontSize + 2);
+    translationText.style.fontSize = fontSize + "px";
+  };
+
+  card.querySelector(".smaller").onclick = () => {
+    fontSize = Math.max(14,fontSize - 2);
+    translationText.style.fontSize = fontSize + "px";
+  };
+
+  // ملء شاشة الترجمة فقط؛ ننقل شريط الصوت داخلها مؤقتًا ونخفي بيانات الشارة
+  const fullscreenButton = card.querySelector(".fullscreen");
+  const audioPlayer = card.querySelector(".audio-player");
+  const audioPlayerPlaceholder = document.createComment("audio-player-position");
+  let translationFocus = false;
+
+  function setTranslationFocus(enabled) {
+    translationFocus = enabled;
+    card.classList.toggle("translation-focus-card", enabled);
+    translationArea.classList.toggle("translation-focus", enabled);
+    document.body.classList.toggle("translation-focus-lock", enabled);
+
+    if (enabled) {
+      if (audioPlayer.parentElement !== translationArea) {
+        audioPlayer.parentNode.insertBefore(audioPlayerPlaceholder, audioPlayer);
+        translationArea.insertBefore(audioPlayer, translationArea.querySelector(".translation-tools"));
+      }
+    } else {
+      if (audioPlayerPlaceholder.parentNode) {
+        audioPlayerPlaceholder.parentNode.insertBefore(audioPlayer, audioPlayerPlaceholder);
+        audioPlayerPlaceholder.remove();
+      }
+    }
+
+    const icon = fullscreenButton.querySelector("i");
+    if (icon) icon.className = enabled ? "fa-solid fa-compress" : "fa-solid fa-expand";
+    fullscreenButton.setAttribute("aria-label", enabled ? "إنهاء ملء الشاشة" : "ملء شاشة الترجمة");
+    fullscreenButton.title = enabled ? "إنهاء ملء الشاشة" : "ملء شاشة الترجمة";
+  }
+
+  fullscreenButton.onclick = async () => {
+    try {
+      if (document.fullscreenElement === translationArea) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (translationFocus) {
+        setTranslationFocus(false);
+        return;
+      }
+      setTranslationFocus(true);
+      if (translationArea.requestFullscreen) {
+        await translationArea.requestFullscreen();
+      }
+    } catch(error) {
+      // وضع ملء شاشة بديل داخل التضمين إذا منع المتصفح Fullscreen API
+      console.warn("Fullscreen API unavailable; using translation focus mode.", error);
+      setTranslationFocus(true);
+    }
+  };
+
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement !== translationArea && translationFocus) {
+      setTranslationFocus(false);
+    } else if (document.fullscreenElement === translationArea) {
+      setTranslationFocus(true);
+    }
+  });
+
+  // النقر مرتين على مساحة الترجمة يفتح وضع ملء الشاشة، ومرتان مرة أخرى تغلقه.
+  // نترك الأزرار وقائمة النص والتوقيت دون اعتراض حتى تعمل بصورة طبيعية.
+  let lastTranslationTap = 0;
+  let translationTapTimer = 0;
+  const DOUBLE_TAP_DELAY = 320;
+
+  translationText.addEventListener("click", event => {
+    if (!captionsEnabled || event.detail > 1) return;
+    const now = Date.now();
+    if (now - lastTranslationTap <= DOUBLE_TAP_DELAY) {
+      clearTimeout(translationTapTimer);
+      lastTranslationTap = 0;
+      if (translationFocus || document.fullscreenElement === translationArea) {
+        if (document.fullscreenElement === translationArea && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => setTranslationFocus(false));
+        } else {
+          setTranslationFocus(false);
+        }
+      } else {
+        fullscreenButton.click();
+      }
+      return;
+    }
+
+    lastTranslationTap = now;
+    clearTimeout(translationTapTimer);
+    translationTapTimer = setTimeout(() => {
+      lastTranslationTap = 0;
+    }, DOUBLE_TAP_DELAY);
+  });
+
+  translationText.addEventListener("dblclick", event => {
+    // منع سلوك التحديد/التكبير الافتراضي بعد تنفيذ النقر المزدوج المخصص.
+    event.preventDefault();
+  });
+
+  // التحميل
+  downloadButton.onclick = async () => {
+    if (downloadButton.classList.contains("loading-dl")) return;
+    const label = downloadButton.querySelector(".mj-lbl");
+    const setLabel = text => { if (label) label.textContent = text; };
+    const ui = window.MajdUI;
+    let saved = false;
+
+    try {
+      downloadButton.classList.remove("mj-done");
+      downloadButton.classList.add("loading-dl");
+      downloadButton.style.setProperty("--v", 0);
+      setLabel("0%");
+      ui?.toast("بدأ تحميل الشارة");
+
+      const response = await fetch(record.audio);
+      if (!response.ok) throw new Error("Download failed");
+
+      // قراءة الملف على دفعات لعرض نسبة التحميل
+      const total = Number(response.headers.get("content-length")) || 0;
+      let blob;
+      if (response.body && response.body.getReader) {
+        const reader = response.body.getReader();
+        const parts = [];
+        let received = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          received += value.length;
+          if (total) {
+            const v = Math.min(100, received / total * 100);
+            downloadButton.style.setProperty("--v", v);
+            setLabel(Math.floor(v) + "%");
+          } else {
+            setLabel((received / 1048576).toFixed(1) + " MB");
+          }
+        }
+        blob = new Blob(parts, { type: response.headers.get("content-type") || "" });
+      } else {
+        blob = await response.blob();
+      }
+      const blobUrl = URL.createObjectURL(blob);
+
+      // استخدم امتداد الملف الصوتي الحقيقي من الرابط، ثم MIME كخطة بديلة.
+      // لا نضيف mp3 تلقائيًا إلى ملفات m4a حتى لا يظهر الاسم بصيغة m4a.mp3.
+      const audioPath = new URL(record.audio, location.href).pathname;
+      const urlExtension = audioPath.match(/\.(m4a|mp3)$/i)?.[1]?.toLowerCase();
+      const mimeType = (blob.type || response.headers.get("content-type") || "").toLowerCase();
+      const mimeExtension = /audio\/(mp4|x-m4a)/i.test(mimeType) ? "m4a"
+        : /audio\/(mpeg|mp3)/i.test(mimeType) ? "mp3" : "";
+      const extension = urlExtension || mimeExtension;
+      const fileName = String(record.name || "audio").replace(/\.(m4a|mp3)$/i, "");
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = extension ? `${fileName}.${extension}` : fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(blobUrl),1000);
+      saved = true;
+
+    } catch(error) {
+      ui?.toast("تعذّر التحميل المباشر، فُتح الملف في نافذة جديدة");
+      window.open(record.audio,"_blank");
+    } finally {
+      downloadButton.classList.remove("loading-dl");
+      downloadButton.style.setProperty("--v", 0);
+      if (saved) {
+        downloadButton.classList.add("mj-done");
+        setLabel("تم");
+        ui?.toast("حُفظت «" + (record.name || "الشارة") + "» في جهازك");
+        setTimeout(() => { downloadButton.classList.remove("mj-done"); setLabel("تحميل"); }, 4000);
+      } else {
+        setLabel("تحميل");
+      }
+    }
+  };
+
+  // ===== التقديم والتأخير بأسلوب يوتيوب =====
+  // الجانب الأيمن = تأخير، والأيسر = تقديم (نفس اتجاه شريط التقدم وأزرار المشغل)
+  const seekFx = document.createElement("div");
+  seekFx.className = "mj-seekfx";
+  seekFx.setAttribute("aria-hidden", "true");
+  card.appendChild(seekFx);
+  let fxTotal = 0, fxSide = "", fxTimer = 0;
+  const secondsLabel = n => n + (n <= 10 ? " ثوانٍ" : " ثانية");
+
+  function seekBy(seconds, side, y, x) {
+    const end = Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + Math.max(0, seconds);
+    audio.currentTime = Math.min(end, Math.max(0, audio.currentTime + seconds));
+    if (fxSide !== side) fxTotal = 0;
+    fxSide = side;
+    fxTotal += Math.abs(seconds);
+    const poster = card.querySelector(".poster-container");
+    const fy = y != null ? y : (poster ? poster.getBoundingClientRect().top - card.getBoundingClientRect().top + poster.offsetHeight / 2 : 100);
+    seekFx.className = "mj-seekfx mj-" + side + " show";
+    seekFx.style.setProperty("--y", fy + "px");
+    const arrow = side === "right" ? "fa-caret-right" : "fa-caret-left";
+    seekFx.innerHTML = `<span class="mj-arr"><i class="fa-solid ${arrow}"></i><i class="fa-solid ${arrow}"></i><i class="fa-solid ${arrow}"></i></span><b>${secondsLabel(fxTotal)}</b>`;
+    if (x != null) {
+      const dot = document.createElement("span");
+      dot.className = "mj-dot";
+      const fxRect = seekFx.getBoundingClientRect(), cardRect = card.getBoundingClientRect();
+      dot.style.left = (x - (fxRect.left - cardRect.left)) + "px";
+      dot.style.top = fy + "px";
+      seekFx.appendChild(dot);
+    }
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => { seekFx.classList.remove("show"); fxTotal = 0; fxSide = ""; }, 750);
+  }
+
+  // اللمس والفأرة: ضغطتان سريعتان على أحد الجانبين، وبعدها كل ضغطة تضيف 10 ثوانٍ
+  let lastTap = 0, lastTapSide = "", seekModeUntil = 0;
+  card.addEventListener("pointerup", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button,a,input,textarea,select,[contenteditable],.timeline,.translation-area,.speed-menu,.mj-tools,.player-extra-actions,[class*='tap-sync']")) return;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const side = x > rect.width / 2 ? "right" : "left";
+    const seconds = side === "right" ? -10 : 10;
+    const now = Date.now();
+    if (now < seekModeUntil && side === fxSide) {
+      seekBy(seconds, side, y, x);
+      seekModeUntil = now + 750;
+    } else if (now - lastTap < 300 && side === lastTapSide) {
+      seekBy(seconds, side, y, x);
+      seekModeUntil = now + 750;
+      lastTap = 0;
+    } else {
+      lastTap = now;
+      lastTapSide = side;
+    }
+  });
+  card.addEventListener("dblclick", event => {
+    if (!event.target.closest("input,textarea,[contenteditable]")) window.getSelection()?.removeAllRanges();
+  });
+
+  // لوحة المفاتيح (اللابتوب): ← تقديم، → تأخير، J و L بعشر ثوانٍ، المسافة أو K للتشغيل
+  const playerApi = { seekBy, toggle: () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()) };
+  card.addEventListener("pointerdown", () => { window.__mjActivePlayer = playerApi; });
+  audio.addEventListener("play", () => { window.__mjActivePlayer = playerApi; });
+  if (!window.__mjActivePlayer) window.__mjActivePlayer = playerApi;
+  if (!window.__mjPlayerKeys) {
+    window.__mjPlayerKeys = true;
+    window.addEventListener("keydown", event => {
+      const player = window.__mjActivePlayer;
+      if (!player || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target && (target.isContentEditable || ["INPUT","TEXTAREA","SELECT"].includes(target.tagName))) return;
+      if (event.key === "ArrowLeft" || event.code === "KeyL") {
+        event.preventDefault(); player.seekBy(10, "left");
+      } else if (event.key === "ArrowRight" || event.code === "KeyJ") {
+        event.preventDefault(); player.seekBy(-10, "right");
+      } else if (event.code === "KeyK" || (event.code === "Space" && target.tagName !== "BUTTON")) {
+        event.preventDefault(); player.toggle();
+      }
+    });
+  }
+  return card;
+}
+
+async function loadAllPlayers() {
+  try {
+    const url =
+      "https://docs.google.com/spreadsheets/d/" +
+      SHEET_ID +
+      "/gviz/tq?tqx=out:json&headers=0&sheet=" +
+      encodeURIComponent(SHEET_NAME);
+
+    // لا نترك الصفحة معلّقة إلى ما لا نهاية إذا تأخر Google Sheets
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    let response;
+    try {
+      response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    } catch (networkError) {
+      if (networkError.name === "AbortError") {
+        throw new Error("استغرق تحميل البيانات وقتًا طويلًا. تحقق من الاتصال ثم أعد المحاولة.");
+      }
+      throw new Error("تعذر الاتصال بمصدر الشارات. تحقق من الإنترنت ثم أعد المحاولة.");
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (!response.ok) {
+      throw new Error("مصدر الشارات أعاد خطأ (" + response.status + "). أعد المحاولة لاحقًا.");
+    }
+
+    const raw = await response.text();
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+
+    if (start < 0 || end < 0) {
+      throw new Error("استجابة غير صحيحة");
+    }
+
+    const data = JSON.parse(raw.slice(start,end + 1));
+    const rows = data.table.rows || [];
+
+    const records = rows.map((row,index) => ({
+      id:getCell(row,0),
+      image:getCell(row,1),
+      name:getCell(row,2),
+      channel:getCell(row,3),
+      audio:getCell(row,4),
+      // العمود F: SRT في خلية واحدة أو موزع على صفوف التكملة أسفل الشارة
+      translation: collectSrtFromRows(rows,index)
+    })).filter(item =>
+      String(item.id).trim() !== "" &&
+      String(item.name).trim() !== "" &&
+      String(item.audio).trim() !== ""
+    );
+
+    const visibleRecords = requestedId
+      ? records.filter(item => String(item.id).trim() === requestedId.trim())
+      : records;
+
+    playersList.innerHTML = "";
+
+    if (!visibleRecords.length) {
+      playersList.innerHTML =
+        '<div class="page-status">لا توجد شارات مكتملة في ورقة Player.</div>';
+      return;
+    }
+
+    if (!requestedId) {
+      const searchWrap = document.createElement("div");
+      searchWrap.className = "players-search-wrap";
+      searchWrap.innerHTML = '<i class="fa-solid fa-magnifying-glass players-search-icon"></i><input class="players-search" type="search" placeholder="ابحث عن مسلسل أو شارة..." aria-label="البحث عن مسلسل أو شارة"><span class="players-search-count" aria-live="polite"></span>';
+      playersList.appendChild(searchWrap);
+      const searchInput = searchWrap.querySelector(".players-search");
+      const searchCount = searchWrap.querySelector(".players-search-count");
+      const normalizeTitle = value => String(value || "")
+        .toLocaleLowerCase("ar")
+        .normalize("NFD")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").trim();
+      const cards = visibleRecords.map(record => {
+        const card = createPlayer(record);
+        card.dataset.searchText = normalizeTitle(record.name + " " + record.channel);
+        return card;
+      });
+      const filterPlayers = () => {
+        const query = normalizeTitle(searchInput.value);
+        let shown = 0;
+        cards.forEach(card => {
+          const match = !query || card.dataset.searchText.includes(query);
+          card.hidden = !match;
+          if (match) shown++;
+        });
+        searchCount.textContent = query ? shown + " نتيجة من " + cards.length : cards.length + " مسلسل / شارة";
+        let empty = playersList.querySelector(".players-search-empty");
+        if (!empty) {
+          empty = document.createElement("div");
+          empty.className = "page-status players-search-empty";
+          empty.textContent = "ما لقينا نتائج مطابقة لبحثك.";
+          playersList.appendChild(empty);
+        }
+        empty.hidden = shown !== 0;
+      };
+      searchInput.addEventListener("input", filterPlayers);
+      filterPlayers();
+    } else {
+      visibleRecords.forEach(record => createPlayer(record));
+    }
+
+  } catch(error) {
+    console.error("Player loading error:",error);
+
+    const message = error && error.message
+      ? error.message
+      : "تعذر تحميل الشارات حاليًا.";
+    playersList.innerHTML = "";
+    const status = document.createElement("div");
+    status.className = "page-status";
+    status.textContent = message;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "translation-toggle";
+    retry.style.maxWidth = "260px";
+    retry.style.margin = "0 auto";
+    retry.textContent = "إعادة تحميل الشارات";
+    retry.addEventListener("click", () => {
+      playersList.innerHTML = '<div class="page-status">جاري إعادة تحميل الشارات...</div>';
+      loadAllPlayers();
+    });
+    playersList.append(status, retry);
+  }
+}
+
+if (MAJD_WANTS_ADMIN && !MAJD_IS_ADMIN) {
+  playersList.innerHTML = '<div class="page-status"><i class="fa-solid fa-lock"></i> سجّل الدخول لفتح صفحة الإدارة</div>';
+  majdAdminAuth(true, true).then(auth => {
+    if (!auth) { majdLeaveAdmin(); return; }
+    MAJD_IS_ADMIN = true;
+    loadAllPlayers();
+  });
+} else {
+  loadAllPlayers();
+}
+</script>
+
+<style id="majd-preview-polish">
+@font-face{font-family:"Majd2";src:url("https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Majd2-Bold.ttf") format("truetype");font-style:normal;font-weight:400 900;font-display:swap}
+:root{--majd-font:"Majd2","Tajawal",sans-serif}
+html,body,button,input,textarea,select,.page-container,.page-container *,.mj-share,.mj-share *,.mj-toast,.mj-login,.mj-login *,.tap-sync-panel,.tap-sync-panel *{font-family:var(--majd-font)!important}
+.page-container{gap:clamp(20px,2.8vw,28px)}
+.page-container .track-info{gap:7px}
+.page-container .track-title{line-height:1.45;letter-spacing:0;margin:0 0 2px;text-wrap:balance}
+.page-container .track-channel{line-height:1.65;gap:9px}
+.page-container .audio-player{display:flex;flex-direction:column;gap:10px}
+.page-container .progress-container{margin:0 0 8px}
+.page-container .time-stamps{margin-top:10px;line-height:1.5}
+.page-container .player-controls{margin-top:4px}
+.page-container .mj-tools{gap:clamp(5px,1vw,10px);padding-top:16px}
+.page-container .mj-tools .mj-tool{gap:8px;line-height:1.45;letter-spacing:0;min-height:68px}
+.page-container .mj-tools .mj-lbl{display:block;line-height:1.5;white-space:nowrap}
+.page-container .translation-text{line-height:2.05;word-spacing:.06em}
+.page-container .transcript-line{line-height:1.9;gap:14px;padding:13px 15px}
+.page-container .transcript-words{line-height:1.95}
+.mj-share-box{gap:20px;padding:clamp(14px,2.2vw,22px)}
+.mj-share-head{padding-bottom:4px}
+.mj-share-head h3{line-height:1.6;letter-spacing:0}
+.mj-share-side{gap:14px}
+.mj-share-label{line-height:1.7}
+.mj-share-lines{gap:9px}
+.mj-share-line{line-height:1.9;padding:13px 15px;gap:12px}
+.mj-share-line[aria-checked=true]{background:rgba(56,189,248,.12);border-color:#38bdf8;color:#e0f2fe}
+.mj-share-line[aria-checked=true]::before{border-color:#38bdf8;background-color:#38bdf8}
+.mj-share-fonts{gap:9px;padding:3px 2px 8px}
+.mj-font{line-height:1.5;min-height:48px;padding:8px 15px}
+.mj-font[aria-checked=true]{border-color:#38bdf8;background:rgba(56,189,248,.13);color:#e0f2fe}
+.mj-share-count,.mj-share-size-val{color:#7dd3fc}
+.mj-share-joins button,.mj-share-size button{line-height:1.5}
+.mj-share-actions{gap:10px}
+.mj-share-actions .mj-share-go{background:linear-gradient(145deg,#0ea5e9,#0284c7);border-color:rgba(125,211,252,.35);color:#fff}
+.mj-share-actions button{line-height:1.5;min-height:50px}
+.mj-tools .mj-tool.share-image-toggle{color:#7dd3fc}
+.mj-tools .mj-tool.share-image-toggle:hover{background:rgba(56,189,248,.10)}
+@media(max-width:720px){.mj-share-box{gap:14px}.mj-share-preview{gap:10px}.mj-share-side{gap:11px}.mj-share-lines{max-height:26dvh}.mj-share-line{padding:12px;line-height:1.85}.mj-share-actions button{min-height:48px}}
+@media(max-width:380px){.page-container .mj-tools .mj-tool{min-height:62px;font-size:.78rem}.page-container .mj-tools .mj-ico{font-size:1.15rem}}
+</style>
+</body>
+</html>
