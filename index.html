@@ -2021,16 +2021,16 @@ async function runSmartSearch() {
                         signal: controller.signal
                     });
 
-                    if (!response.ok) throw new Error(`Google Sheets أعاد HTTP ${response.status}`);
+                    if (!response.ok) throw new Error(`الخادم أعاد خطأ (${response.status})`);
 
                     const csvText = await response.text();
                     const trimmed = csvText.trim();
-                    if (!trimmed) throw new Error('استجابة Google Sheets فارغة.');
+                    if (!trimmed) throw new Error('وصلت بيانات فارغة.');
                     if (/<(!doctype\s+html|html[\s>])/i.test(trimmed.slice(0, 600))) {
                         throw new Error('وصلت صفحة HTML بدلاً من CSV. تحقق من صلاحية عرض الجدول.');
                     }
                     if (/google\.visualization\.Query\.setResponse/i.test(trimmed)) {
-                        throw new Error('أعاد Google Sheets استجابة خطأ بدلاً من بيانات CSV.');
+                        throw new Error('وصلت بيانات غير صالحة.');
                     }
 
                     const parsedRows = parseCSV(csvText);
@@ -2038,7 +2038,7 @@ async function runSmartSearch() {
                     return parsedRows;
                 } catch (error) {
                     lastError = error?.name === 'AbortError'
-                        ? new Error('انتهت مهلة الاتصال بـ Google Sheets بعد 18 ثانية.')
+                        ? new Error('استغرق جلب البيانات وقتًا طويلًا.')
                         : error;
                     if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 700));
                 } finally {
@@ -2091,7 +2091,7 @@ async function runSmartSearch() {
             if (loadedCount === 0 && Object.keys(sheetLoadErrors).length) {
                 seriesGrid.innerHTML = `
                     <div class="no-results">
-                        تعذر الاتصال بجدول Google Sheets. لم تُحذف بياناتك؛ تحقق من الاتصال ثم أعد المحاولة.
+                        تعذر جلب البيانات. تحقق من الاتصال ثم أعد المحاولة.
                         <br><button type="button" class="sheet-retry-btn" data-retry-sheets>إعادة تحميل البيانات</button>
                     </div>`;
             }
@@ -2255,11 +2255,11 @@ async function runSmartSearch() {
 
                 if (channelData.length === 0) {
                     if (sheetLoadState[activeTab] === 'loading' || sheetLoadState[activeTab] === 'idle') {
-                        seriesGrid.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ تحميل مسلسلات هذا القسم من Google Sheets...</div>';
+                        seriesGrid.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات وتجهيز الموقع...</div>';
                     } else if (sheetLoadState[activeTab] === 'error') {
                         seriesGrid.innerHTML = `<div class="no-results">
-                            تعذر تحميل بيانات هذا القسم من Google Sheets.<br>
-                            <span>${escapeCardHtml(sheetLoadErrors[activeTab] || 'تحقق من الاتصال وصلاحية قراءة التبويب.')}</span><br>
+                            تعذر جلب بيانات هذا القسم.<br>
+                            <span>${escapeCardHtml(sheetLoadErrors[activeTab] || 'تحقق من الاتصال ثم أعد المحاولة.')}</span><br>
                             <button type="button" class="sheet-retry-btn" data-retry-sheets>إعادة تحميل البيانات</button>
                         </div>`;
                     } else {
