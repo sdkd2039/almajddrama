@@ -160,24 +160,8 @@
             direction: ltr; font-family: ui-monospace, Menlo, monospace; font-size: .74rem;
         }
         .app-domain i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-        .app-desc { margin-top: 14px; color: #cfd8e7; font-size: .92rem; line-height: 1.95; }
+        .app-desc { margin-top: 14px; margin-bottom: 4px; color: #cfd8e7; font-size: .92rem; line-height: 1.95; }
 
-        .features {
-            list-style: none;
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-            margin-top: 18px;
-        }
-        .features li {
-            display: flex; align-items: center; gap: 10px;
-            padding: 11px 12px; border-radius: 16px;
-            background: rgba(255,255,255,.035); border: 1px solid var(--line);
-            font-size: .82rem; color: #e4eaf4;
-        }
-        .features li span {
-            flex: none; width: 34px; height: 34px; border-radius: 11px;
-            display: grid; place-items: center;
-            background: rgba(var(--a-rgb),.14); color: var(--a); font-size: .9rem;
-        }
 
         .app-cta {
             position: relative; overflow: hidden;
@@ -257,12 +241,10 @@
             .app { display: flex; flex-direction: column; }
             .app-body { flex: 1; display: flex; flex-direction: column; }
             .app-cta { margin-top: auto; }
-            .features { margin-bottom: 20px; }
             .hero { padding: 46px 22px 40px; }
             .hero h1 { font-size: 2.4rem; }
         }
         @media (max-width: 360px) {
-            .features { grid-template-columns: 1fr; }
             .app-logo { width: 90px; height: 90px; top: 104px; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -298,12 +280,6 @@
                     <h2 class="app-name">معدودات</h2>
                     <span class="app-domain"><i aria-hidden="true"></i>numbered.casacam.net</span>
                     <p class="app-desc">موقع يجمع بين التلاوات والأذكار، مع عدادات للمناسبات كرمضان وغيره، بالإضافة إلى مشاهدة منشورات نبض العدة والبث المباشر للحرمين.</p>
-                    <ul class="features">
-                        <li><span><i class="fa-solid fa-book-quran" aria-hidden="true"></i></span>تلاوات</li>
-                        <li><span><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span>أذكار</li>
-                        <li><span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span>عدادات المناسبات</li>
-                        <li><span><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></span>بث الحرمين</li>
-                    </ul>
                     <a class="app-cta" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer">
                         <b>زيارة الموقع</b>
                         <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
@@ -320,12 +296,6 @@
                     <h2 class="app-name">آهات صوتية</h2>
                     <span class="app-domain"><i aria-hidden="true"></i>vocalagroans.ddnsgeek.com</span>
                     <p class="app-desc">مكتبة للآهات والمؤثرات الصوتية الخالية من الموسيقى، تقدر تتصفحها وتستمع لها مباشرة وتحفظ المفضلة عندك.</p>
-                    <ul class="features">
-                        <li><span><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>بدون موسيقى</li>
-                        <li><span><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span>استماع مباشر</li>
-                        <li><span><i class="fa-solid fa-heart" aria-hidden="true"></i></span>حفظ المفضلة</li>
-                        <li><span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>تصفح المكتبة</li>
-                    </ul>
                     <a class="app-cta" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer">
                         <b>زيارة الموقع</b>
                         <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
