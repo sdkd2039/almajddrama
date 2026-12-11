@@ -1038,7 +1038,14 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .mj-share-preview{display:flex;flex-direction:column;gap:12px;min-height:0}
 .mj-share-frame{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:#0b1424;border-radius:14px;border:1px solid rgba(255,255,255,.06);padding:10px}
 .mj-share-frame img{max-width:100%;max-height:min(58dvh,520px);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:block}
-.mj-share-frame .mj-share-wait{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:.9rem;background:rgba(11,20,36,.6);border-radius:14px}
+.mj-share-frame{min-height:min(40dvh,340px)}
+.mj-share-frame img:not([src]){display:none}
+.mj-share-frame .mj-share-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#94a3b8;font-size:.9rem;background:#0b1424;border-radius:14px;z-index:2}
+.mj-share-frame .mj-share-wait::before{content:"";width:28px;height:28px;border-radius:50%;border:3px solid rgba(56,189,248,.2);border-top-color:#38bdf8;animation:mjSpin .8s linear infinite}
+.mj-share-frame.has-img .mj-share-wait{inset:auto auto 16px 50%;transform:translateX(-50%);flex-direction:row;gap:8px;padding:7px 14px;background:rgba(11,20,36,.88);border:1px solid rgba(255,255,255,.1);border-radius:999px;font-size:.8rem;white-space:nowrap}
+.mj-share-frame.has-img .mj-share-wait::before{width:14px;height:14px;border-width:2px}
+.mj-share-wait.mj-err::before{display:none}
+@keyframes mjSpin{to{transform:rotate(360deg)}}
 .mj-share-frame .mj-share-wait[hidden]{display:none}
 .mj-share-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mj-share-formats button{min-height:42px;border-radius:11px;border:1px solid #334155;background:#111c30;color:#cbd5e1;font:inherit;font-weight:700;cursor:pointer}
@@ -1674,7 +1681,7 @@ function majdOpenLyricShare(record, lines) {
         <button class="mj-share-close" type="button" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="mj-share-preview">
-        <div class="mj-share-frame"><img alt="معاينة الصورة"><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
+        <div class="mj-share-frame"><img alt=""><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
         <div class="mj-share-formats">
           <button type="button" data-format="post" aria-pressed="true"><i class="fa-regular fa-square"></i> منشور</button>
           <button type="button" data-format="story" aria-pressed="false"><i class="fa-solid fa-mobile-screen"></i> ستوري</button>
@@ -1732,6 +1739,7 @@ function majdOpenLyricShare(record, lines) {
     const id = ++job;
     file = null;
     wait.hidden = false;
+    wait.classList.remove("mj-err");
     wait.textContent = "جاري تجهيز الصورة…";
     shareBtn.disabled = saveBtn.disabled = true;
     try {
@@ -1741,11 +1749,12 @@ function majdOpenLyricShare(record, lines) {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = URL.createObjectURL(blob);
       previewImg.src = previewUrl;
+      previewImg.closest(".mj-share-frame").classList.add("has-img");
       wait.hidden = true;
       shareBtn.disabled = saveBtn.disabled = false;
     } catch (error) {
       console.error(error);
-      if (id === job) wait.textContent = "تعذّر تجهيز الصورة، حاول مرة ثانية.";
+      if (id === job) { wait.classList.add("mj-err"); wait.textContent = "تعذّر تجهيز الصورة، حاول مرة ثانية."; }
     }
   };
 
