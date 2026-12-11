@@ -1405,6 +1405,10 @@ const MAJD_SHARE_FONTS = [
 ];
 const majdFontCss = (font, size) => `${font.weight} ${size}px "${font.family}", Tajawal, sans-serif`;
 
+// مهلة لأي تحميل خارجي حتى لا تبقى المعاينة معلّقة إذا تأخر خادم الخط أو الصورة
+const majdTimeout = (promise, ms, fallback) =>
+  Promise.race([Promise.resolve(promise).catch(() => fallback), new Promise(resolve => setTimeout(() => resolve(fallback), ms))]);
+
 let majdGoogleFontsPromise = null;
 function majdLinkGoogleFonts() {
   if (majdGoogleFontsPromise) return majdGoogleFontsPromise;
@@ -1433,6 +1437,7 @@ function majdEnsureFont(font) {
       .then(() => document.fonts.load(majdFontCss(font, 40), "أبجد هوز"))
       .then(list => list.length > 0).catch(() => false);
   }
+  promise = majdTimeout(promise, 7000, false);
   promise.then(ok => { if (!ok) majdFontLoads.delete(font.id); });
   majdFontLoads.set(font.id, promise);
   return promise;
@@ -1450,7 +1455,7 @@ async function majdFontFromFile(file) {
 
 // تحميل صورة بصيغة تسمح برسمها في الـ canvas: نجرب المصادر بالترتيب حتى ينجح واحد
 function majdLoadImageFrom(sources) {
-  const tryLoad = url => new Promise(resolve => {
+  const tryLoad = url => majdTimeout(new Promise(resolve => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.referrerPolicy = "no-referrer";
@@ -1458,7 +1463,7 @@ function majdLoadImageFrom(sources) {
     img.onload = () => resolve(img.naturalWidth ? img : null);
     img.onerror = () => resolve(null);
     img.src = url;
-  });
+  }), 6000, null);
   return sources.reduce((chain, url) => chain.then(img => img || tryLoad(url)), Promise.resolve(null));
 }
 const majdImageCache = new Map();
@@ -1568,9 +1573,9 @@ async function majdRenderLyricCard(record, selectedLines, format, font, options 
   const sample = selectedLines.join(" ") + (record.name || "");
   await Promise.all([
     majdEnsureFont(font),
-    document.fonts?.load("500 26px Tajawal", "almajddrama.giize.com").catch(() => {})
+    majdTimeout(document.fonts?.load("500 26px Tajawal", "almajddrama.giize.com"), 4000)
   ]);
-  await document.fonts?.load(majdFontCss(font, 80), sample).catch(() => {});
+  await majdTimeout(document.fonts?.load(majdFontCss(font, 80), sample), 4000);
   const [poster, logo] = await Promise.all([majdLoadPoster(record.image), majdLoadLogo()]);
 
   // الخلفية: البوستر بتمويه ناعم + طبقة داكنة وإضاءات خفيفة
