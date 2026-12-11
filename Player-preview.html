@@ -1065,13 +1065,6 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .mj-compose-join{align-self:center;min-height:34px;padding:3px 16px;border-radius:999px;border:1px dashed #475569;background:#111c30;color:#94a3b8;font:700 .82rem 'Tajawal',sans-serif;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .mj-compose-join[data-mode=dots],.mj-compose-join[data-mode=space]{border-style:solid;border-color:#38bdf8;color:#38bdf8;background:rgba(2,132,199,.15)}
 .mj-compose-hint{color:#64748b;font-size:.82rem;line-height:1.7;text-align:center;padding:2px 4px}
-.mj-textbox{position:absolute;border:1.5px dashed rgba(125,211,252,.75);border-radius:6px;pointer-events:none;box-sizing:border-box;transition:border-color .15s}
-.mj-textbox.dragging{border-style:solid;border-color:#38bdf8;background:rgba(56,189,248,.06)}
-.mj-handle{position:absolute;top:50%;width:14px;height:34px;margin-top:-17px;border-radius:7px;background:#38bdf8;border:2px solid #0b1424;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:auto;cursor:ew-resize;touch-action:none}
-.mj-handle::after{content:"";position:absolute;inset:-14px -16px}
-.mj-handle[data-side=right]{right:-8px}
-.mj-handle[data-side=left]{left:-8px}
-.mj-share-tip{margin:0;text-align:center;color:#64748b;font-size:.8rem}
 .mj-share-size button{min-height:42px;padding:4px 6px;border-radius:11px;border:1px solid #334155;background:#111c30;color:#cbd5e1;font:700 .86rem 'Tajawal',sans-serif;cursor:pointer;white-space:nowrap}
 .mj-share-size{flex:none;display:flex;align-items:center;gap:4px}
 .mj-share-size button{width:42px;font-size:1rem}
@@ -1385,7 +1378,6 @@ function majdComposeLines(entries, joins) {
   });
   return out;
 }
-const MAJD_SHARE_TEXT_W = 1080 - 170; // أقصى عرض لمربع النص في الصورة
 const MAJD_SHARE_FONT_KEY = "almajd-share-font";
 const majdWsrv = (src, output) => "https://wsrv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//, "")) + "&w=1200&output=" + output;
 
@@ -1554,7 +1546,7 @@ function majdFitText(ctx, text, maxWidth) {
 }
 
 // تُرسم الصورة بضعف الدقة (2160×2700 للمنشور، 2160×3840 للستوري) لتبقى حادة بعد ضغط مواقع التواصل
-async function majdRenderLyricCard(record, selectedLines, format, font, options = {}, meta = {}) {
+async function majdRenderLyricCard(record, selectedLines, format, font, options = {}) {
   const scale = options.scale || 1;
   const paragraphs = selectedLines;
   const story = format === "story";
@@ -1641,7 +1633,7 @@ async function majdRenderLyricCard(record, selectedLines, format, font, options 
 
   // أسطر الشارة: كل سطر مختار فقرة مستقلة، والخط يصغر تلقائيًا حتى يتسع
   const areaTop = contentTop + (story ? 90 : 50), areaBottom = nameY - (story ? 120 : 70);
-  const maxWidth = MAJD_SHARE_TEXT_W * Math.min(1, Math.max(.3, options.width || 1)), quoteH = 110;
+  const maxWidth = W - 170, quoteH = 110;
   let size = Math.round(((story ? 104 : 90) - (paragraphs.length - 1) * 9) * scale), blocks, lineH, gap, total;
   for (; size >= 28; size -= 2) {
     ctx.font = majdFontCss(font, size);
@@ -1666,8 +1658,6 @@ async function majdRenderLyricCard(record, selectedLines, format, font, options 
     y += gap;
   });
   ctx.shadowColor = "transparent";
-  // حدود مربع النص (نِسب من الصورة) لرسم مقابض السحب فوق المعاينة
-  meta.bounds = {x:(W - maxWidth - 40) / 2 / W, w:(maxWidth + 40) / W, y:(startY - 10) / H, h:(total + 20) / H};
 
   return new Promise((resolve, reject) =>
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذّر إنشاء الصورة")), "image/jpeg", .93));
@@ -1684,8 +1674,7 @@ function majdOpenLyricShare(record, lines) {
         <button class="mj-share-close" type="button" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="mj-share-preview">
-        <div class="mj-share-frame"><img alt="معاينة الصورة"><div class="mj-textbox" hidden><span class="mj-handle" data-side="right" aria-hidden="true"></span><span class="mj-handle" data-side="left" aria-hidden="true"></span></div><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
-        <p class="mj-share-tip"><i class="fa-solid fa-left-right"></i> اسحب حواف مربع النص لتوسيعه أو تضييقه</p>
+        <div class="mj-share-frame"><img alt="معاينة الصورة"><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
         <div class="mj-share-formats">
           <button type="button" data-format="post" aria-pressed="true"><i class="fa-regular fa-square"></i> منشور</button>
           <button type="button" data-format="story" aria-pressed="false"><i class="fa-solid fa-mobile-screen"></i> ستوري</button>
@@ -1731,41 +1720,23 @@ function majdOpenLyricShare(record, lines) {
   try { savedFontId = localStorage.getItem(MAJD_SHARE_FONT_KEY) || ""; } catch {}
   let font = MAJD_SHARE_FONTS.find(item => item.id === savedFontId) || MAJD_SHARE_FONTS[0];
   const chosen = new Set([0]);
-  let style = {scale:1, width:1};
-  try { Object.assign(style, JSON.parse(localStorage.getItem(MAJD_SHARE_STYLE_KEY) || "{}")); } catch {}
-  style.scale = Math.min(1.5, Math.max(.6, Number(style.scale) || 1));
-  style.width = Math.min(1, Math.max(.3, Number(style.width) || 1));
-  delete style.join;
+  let style = {scale:1};
+  try { style.scale = JSON.parse(localStorage.getItem(MAJD_SHARE_STYLE_KEY) || "{}").scale; } catch {}
   const joins = new Map(); // رقم السطر ← طريقة وصله بالسطر المختار الذي بعده
+  style.scale = Math.min(1.5, Math.max(.6, Number(style.scale) || 1));
   let format = "post", file = null, previewUrl = "", job = 0, closed = false;
   const selectedEntries = () => [...chosen].sort((a, b) => a - b).map(index => ({index, text:lines[index]}));
   const selectedLines = () => majdComposeLines(selectedEntries(), joins);
 
-  const textBox = overlay.querySelector(".mj-textbox");
-  let bounds = null, dragging = false;
-  const placeBox = () => {
-    if (!bounds || !previewImg.naturalWidth) { textBox.hidden = true; return; }
-    const iw = previewImg.clientWidth, ih = previewImg.clientHeight;
-    textBox.hidden = false;
-    textBox.style.left = previewImg.offsetLeft + bounds.x * iw + "px";
-    textBox.style.width = bounds.w * iw + "px";
-    textBox.style.top = previewImg.offsetTop + bounds.y * ih + "px";
-    textBox.style.height = bounds.h * ih + "px";
-  };
-  previewImg.addEventListener("load", placeBox);
-  window.addEventListener("resize", placeBox);
-
-  const refresh = async (quiet = false) => {
+  const refresh = async () => {
     const id = ++job;
     file = null;
-    wait.hidden = quiet === true;
+    wait.hidden = false;
     wait.textContent = "جاري تجهيز الصورة…";
     shareBtn.disabled = saveBtn.disabled = true;
     try {
-      const meta = {};
-      const blob = await majdRenderLyricCard(record, selectedLines(), format, font, style, meta);
+      const blob = await majdRenderLyricCard(record, selectedLines(), format, font, style);
       if (id !== job || closed) return;
-      if (!dragging) bounds = meta.bounds;
       file = new File([blob], fileName, {type:"image/jpeg"});
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = URL.createObjectURL(blob);
@@ -1801,7 +1772,7 @@ function majdOpenLyricShare(record, lines) {
         toggle.className = "mj-compose-join";
         toggle.dataset.mode = mode;
         toggle.textContent = MAJD_SHARE_JOIN_LABELS[mode];
-        toggle.title = "اضغط للتبديل: منفصلة ← نقاط متصلة ← متصلة فقط";
+        toggle.title = "اضغط للتبديل بين منفصلة ومتصلة";
         toggle.addEventListener("click", () => {
           joins.set(prev, MAJD_SHARE_JOIN_ORDER[(MAJD_SHARE_JOIN_ORDER.indexOf(mode) + 1) % MAJD_SHARE_JOIN_ORDER.length]);
           renderComposer();
@@ -1819,37 +1790,6 @@ function majdOpenLyricShare(record, lines) {
     sizeVal.textContent = Math.round(style.scale * 100) + "%";
     renderComposer();
   };
-
-  // سحب حواف مربع النص (مثل تطبيقات التصميم): النص متمركز، فالسحب يوسّع أو يضيّق من الجهتين
-  textBox.querySelectorAll(".mj-handle").forEach(handle => {
-    handle.addEventListener("pointerdown", event => {
-      event.preventDefault();
-      handle.setPointerCapture(event.pointerId);
-      dragging = true;
-      textBox.classList.add("dragging");
-    });
-    handle.addEventListener("pointermove", event => {
-      if (!dragging || !bounds) return;
-      const rect = previewImg.getBoundingClientRect();
-      const half = Math.abs(event.clientX - (rect.left + rect.width / 2));
-      style.width = Math.min(1, Math.max(.3, ((2 * half / rect.width) * 1080 - 40) / MAJD_SHARE_TEXT_W));
-      bounds.w = (style.width * MAJD_SHARE_TEXT_W + 40) / 1080;
-      bounds.x = (1 - bounds.w) / 2;
-      placeBox();
-      clearTimeout(refreshTimer);
-      refreshTimer = setTimeout(() => refresh(true), 140);
-    });
-    const end = () => {
-      if (!dragging) return;
-      dragging = false;
-      textBox.classList.remove("dragging");
-      saveStyle();
-      clearTimeout(refreshTimer);
-      refresh(true);
-    };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-  });
   overlay.querySelectorAll(".mj-share-size button").forEach(button => {
     button.addEventListener("click", () => {
       const next = Math.round((style.scale + Number(button.dataset.step) * .1) * 10) / 10;
@@ -1970,7 +1910,6 @@ function majdOpenLyricShare(record, lines) {
     closed = true;
     job++;
     clearTimeout(refreshTimer);
-    window.removeEventListener("resize", placeBox);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     document.body.style.overflow = previousOverflow;
     document.removeEventListener("keydown", onKey);
