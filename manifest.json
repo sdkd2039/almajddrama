@@ -3,13 +3,13 @@
   "name": "شارات دراما المجد",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/sdkd2039/almajddrama/refs/heads/main/unnamed.png",
+      "src": "/favicon-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "https://raw.githubusercontent.com/sdkd2039/almajddrama/refs/heads/main/unnamed.png",
+      "src": "/favicon-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"
