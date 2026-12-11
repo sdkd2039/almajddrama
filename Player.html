@@ -360,16 +360,15 @@ body.is-standalone-player .top-meta-bar {
 
 .player-extra-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:4px}
 .player-extra-actions button{min-width:0;min-height:48px;line-height:1.45;white-space:normal}
-.player-extra-actions .embed-toggle[hidden]{display:none}
-/* زر النص والتوقيت يأخذ عرض زر الترجمة بالكامل في الصفحة العامة */
+.player-extra-actions [hidden]{display:none!important}
+/* النص والتوقيت بعرض كامل، وتحته زرّا المشاركة كصورة ونسخ الرابط */
 .player-extra-actions .transcript-toggle{grid-column:1/-1;width:100%}
-.player-extra-actions:has(.embed-toggle:not([hidden])) .transcript-toggle{grid-column:auto}
-.player-extra-actions:has(.embed-toggle:not([hidden])) .translation-toggle{grid-column:1/-1}
-.player-extra-actions:has(.embed-toggle[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
-.player-extra-actions:has(.translation-toggle:only-child){grid-template-columns:1fr}
 .player-extra-actions .translation-toggle{grid-column:1/-1}
-.embed-toggle{flex:1;min-width:140px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#111c30;color:#cbd5e1;font:inherit;cursor:pointer}
-.embed-toggle:hover{border-color:var(--primary-color);color:#38bdf8}
+.player-extra-actions:has(.share-image-toggle[hidden]) .link-toggle{grid-column:1/-1}
+.link-toggle,.share-image-toggle{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#111c30;color:#cbd5e1;font:inherit;cursor:pointer}
+.link-toggle:hover,.share-image-toggle:hover{border-color:var(--primary-color);color:#38bdf8}
+.share-image-toggle{border-color:rgba(251,191,36,.35);color:#fde68a}
+.share-image-toggle:hover{border-color:#fbbf24;color:#fbbf24}
 .transcript-toggle{flex:1;min-width:140px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#111c30;color:#cbd5e1;font:inherit;cursor:pointer}
 .transcript-toggle:hover{border-color:var(--primary-color);color:#38bdf8}
 .transcript-toggle.active{border-color:rgba(56,189,248,.55);color:#38bdf8;background:rgba(2,132,199,.14)}
@@ -1029,6 +1028,40 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
   MJ.restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 })();
 </script>
+<style id="majd-lyric-share">
+/* نافذة مشاركة سطر من الشارة كصورة */
+.mj-share{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mjFadeIn .2s ease}
+.mj-share-box{width:min(920px,100%);max-height:calc(100dvh - 28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;background:#101b2e;border:1px solid rgba(56,189,248,.28);border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+.mj-share-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mj-share-head h3{margin:0;color:#e0f2fe;font-size:1.12rem;display:flex;align-items:center;gap:8px}
+.mj-share-close{width:40px;height:40px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer;font-size:1.05rem}
+.mj-share-preview{display:flex;flex-direction:column;gap:12px;min-height:0}
+.mj-share-frame{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:#0b1424;border-radius:14px;border:1px solid rgba(255,255,255,.06);padding:10px}
+.mj-share-frame img{max-width:100%;max-height:min(58dvh,520px);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:block}
+.mj-share-frame .mj-share-wait{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:.9rem;background:rgba(11,20,36,.6);border-radius:14px}
+.mj-share-frame .mj-share-wait[hidden]{display:none}
+.mj-share-formats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mj-share-formats button{min-height:42px;border-radius:11px;border:1px solid #334155;background:#111c30;color:#cbd5e1;font:inherit;font-weight:700;cursor:pointer}
+.mj-share-formats button[aria-pressed=true]{border-color:#38bdf8;color:#38bdf8;background:rgba(2,132,199,.15)}
+.mj-share-side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.mj-share-hint{margin:0;color:#94a3b8;font-size:.88rem}
+.mj-share-lines{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px;overscroll-behavior:contain}
+.mj-share-line{width:100%;text-align:right;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:#e2e8f0;font:inherit;line-height:1.7;cursor:pointer;transition:background .15s,border-color .15s}
+.mj-share-line:hover{border-color:rgba(56,189,248,.45)}
+.mj-share-line[aria-checked=true]{background:rgba(251,191,36,.12);border-color:#fbbf24;color:#fef3c7}
+.mj-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mj-share-actions button{min-height:48px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.mj-share-actions .mj-share-go{background:linear-gradient(145deg,#fbbf24,#d97706);border-color:transparent;color:#1c1203}
+.mj-share-actions button[hidden]{display:none}
+.mj-share-actions:has(button[hidden]) button{grid-column:1/-1}
+.mj-share-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:720px){
+  .mj-share{padding:0;align-items:flex-end}
+  .mj-share-box{grid-template-columns:1fr;border-radius:20px 20px 0 0;max-height:96dvh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .mj-share-frame img{max-height:42dvh}
+  .mj-share-lines{max-height:30dvh;flex:none}
+}
+</style>
 </head>
 
 <body>
@@ -1282,6 +1315,343 @@ function majdAdminLogoutButton() {
   return button;
 }
 
+// ===== رابط المشغل + مشاركة سطر من الشارة كصورة =====
+const MAJD_SITE_LABEL = "almajddrama.giize.com";
+
+function majdPlayerLink(record) {
+  const url = new URL("Player.html", location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("id", String(record.id).trim());
+  return url.href;
+}
+
+// أسطر الكلمات بدون توقيت، بلا تكرار (اللازمة تتكرر في الشارة)
+function majdLyricLines(source) {
+  const parsed = parseTranslation(source);
+  const raw = parsed.lines.length
+    ? parsed.lines.map(line => line.text)
+    : String(parsed.plain || "").split(/\n+/);
+  const seen = new Set();
+  return raw.map(text => String(text).replace(/\s+/g, " ").trim()).filter(text => {
+    if (!text || text.length < 2 || seen.has(text)) return false;
+    seen.add(text);
+    return true;
+  });
+}
+
+// تحميل البوستر بصيغة تسمح برسمه داخل الصورة. إن رفض الموقع، نجرب وسيط صور يدعم CORS، وإلا نكمل بدون بوستر.
+const majdPosterCache = new Map();
+function majdLoadPoster(src) {
+  src = String(src || "").trim();
+  if (!src) return Promise.resolve(null);
+  if (majdPosterCache.has(src)) return majdPosterCache.get(src);
+  const tryLoad = url => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => resolve(img.naturalWidth ? img : null);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  const promise = tryLoad(src).then(img => img ||
+    tryLoad("https://wsrv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//, "")) + "&w=900&output=jpg"));
+  majdPosterCache.set(src, promise);
+  return promise;
+}
+
+function majdRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function majdDrawCover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / scale, sh = h / scale;
+  ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+}
+
+function majdWrapText(ctx, text, maxWidth) {
+  const words = text.split(" ");
+  const lines = [];
+  let current = "";
+  words.forEach(word => {
+    const test = current ? current + " " + word : word;
+    if (current && ctx.measureText(test).width > maxWidth) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  });
+  if (current) lines.push(current);
+  return lines;
+}
+
+function majdFitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(cut + "…").width > maxWidth) cut = cut.slice(0, -1);
+  return cut.trim() + "…";
+}
+
+async function majdRenderLyricCard(record, line, format) {
+  const W = 1080, H = format === "story" ? 1920 : 1350;
+  const story = format === "story";
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const sample = line + (record.name || "") + (record.channel || "") + "دراما المجد";
+  await Promise.all(["900 80px Tajawal", "700 40px Tajawal", "500 30px Tajawal"]
+    .map(font => document.fonts?.load(font, sample).catch(() => {})));
+  const poster = await majdLoadPoster(record.image);
+
+  // الخلفية: البوستر مموّه + طبقة داكنة، أو تدرّج إن لم يتوفر البوستر
+  ctx.fillStyle = "#0b1424";
+  ctx.fillRect(0, 0, W, H);
+  if (poster) {
+    const small = document.createElement("canvas");
+    small.width = 40; small.height = Math.round(40 * H / W);
+    majdDrawCover(small.getContext("2d"), poster, 0, 0, small.width, small.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(small, -40, -40, W + 80, H + 80);
+    ctx.fillStyle = "rgba(6,11,24,.66)";
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0f2744"); bg.addColorStop(1, "#070d1a");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  }
+  const glowA = ctx.createRadialGradient(W * .85, H * .1, 0, W * .85, H * .1, W * .75);
+  glowA.addColorStop(0, "rgba(56,189,248,.28)"); glowA.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = glowA; ctx.fillRect(0, 0, W, H);
+  const glowB = ctx.createRadialGradient(W * .1, H * .85, 0, W * .1, H * .85, W * .7);
+  glowB.addColorStop(0, "rgba(251,191,36,.2)"); glowB.addColorStop(1, "rgba(251,191,36,0)");
+  ctx.fillStyle = glowB; ctx.fillRect(0, 0, W, H);
+  const fade = ctx.createLinearGradient(0, H * .55, 0, H);
+  fade.addColorStop(0, "rgba(5,9,20,0)"); fade.addColorStop(1, "rgba(5,9,20,.75)");
+  ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H);
+
+  ctx.direction = "rtl";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // الشعار العلوي
+  const brandY = story ? 190 : 110;
+  ctx.font = "900 40px Tajawal";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText("دراما المجد", W / 2, brandY);
+  const brandW = ctx.measureText("دراما المجد").width;
+  ctx.strokeStyle = "rgba(251,191,36,.55)";
+  ctx.lineWidth = 3;
+  [[W / 2 - brandW / 2 - 30, W / 2 - brandW / 2 - 130], [W / 2 + brandW / 2 + 30, W / 2 + brandW / 2 + 130]]
+    .forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a, brandY); ctx.lineTo(b, brandY); ctx.stroke(); });
+
+  // بطاقة المسلسل في الأسفل
+  const panelH = 230, panelX = 70, panelW = W - 140;
+  const panelY = H - (story ? 420 : 340);
+  ctx.save();
+  majdRoundRect(ctx, panelX, panelY, panelW, panelH, 34);
+  ctx.fillStyle = "rgba(15,23,42,.72)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.12)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  const thumbW = 140, thumbH = 186;
+  const thumbX = panelX + panelW - 22 - thumbW, thumbY = panelY + (panelH - thumbH) / 2;
+  let textRight = panelX + panelW - 40;
+  if (poster) {
+    ctx.save();
+    majdRoundRect(ctx, thumbX, thumbY, thumbW, thumbH, 20);
+    ctx.clip();
+    majdDrawCover(ctx, poster, thumbX, thumbY, thumbW, thumbH);
+    ctx.restore();
+    textRight = thumbX - 30;
+  }
+  // زر تشغيل زخرفي يوحي بالاستماع للشارة
+  const playR = 52, playX = panelX + 40 + playR, playY = panelY + panelH / 2;
+  const playGrad = ctx.createLinearGradient(playX - playR, playY - playR, playX + playR, playY + playR);
+  playGrad.addColorStop(0, "#fcd34d"); playGrad.addColorStop(1, "#d97706");
+  ctx.fillStyle = playGrad;
+  ctx.beginPath(); ctx.arc(playX, playY, playR, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1c1203";
+  ctx.beginPath();
+  ctx.moveTo(playX - 15, playY - 24); ctx.lineTo(playX + 25, playY); ctx.lineTo(playX - 15, playY + 24);
+  ctx.closePath(); ctx.fill();
+  const textLeft = playX + playR + 28;
+  ctx.textAlign = "right";
+  ctx.font = "800 46px Tajawal";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(majdFitText(ctx, String(record.name || "شارة"), textRight - textLeft), textRight, panelY + 88);
+  ctx.font = "500 32px Tajawal";
+  ctx.fillStyle = "#94a3b8";
+  const channel = String(record.channel || "").trim();
+  ctx.fillText(majdFitText(ctx, channel ? "شارة · " + channel : "شارة المسلسل", textRight - textLeft), textRight, panelY + 150);
+
+  // سطر الشارة: يصغر الخط تلقائيًا حتى يتسع
+  const areaTop = brandY + 80, areaBottom = panelY - 50;
+  const maxWidth = W - 180;
+  let size = story ? 96 : 84, lines, lineH;
+  for (; size >= 40; size -= 4) {
+    ctx.font = "900 " + size + "px Tajawal";
+    lines = majdWrapText(ctx, line, maxWidth);
+    lineH = size * 1.6;
+    if (lines.length * lineH + 170 <= areaBottom - areaTop) break;
+  }
+  const blockH = lines.length * lineH;
+  const centerY = (areaTop + areaBottom) / 2 + 40;
+  const firstY = centerY - blockH / 2 + lineH / 2;
+  ctx.textAlign = "center";
+  ctx.font = "900 220px Georgia, serif";
+  ctx.fillStyle = "rgba(251,191,36,.9)";
+  ctx.fillText("”", W / 2, firstY - lineH / 2 - 60);
+  ctx.font = "900 " + size + "px Tajawal";
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,.45)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 4;
+  lines.forEach((text, i) => ctx.fillText(text, W / 2, firstY + i * lineH));
+  ctx.shadowColor = "transparent";
+
+  // الرابط في التذييل
+  ctx.direction = "ltr";
+  ctx.font = "500 30px Tajawal";
+  ctx.fillStyle = "rgba(226,232,240,.7)";
+  ctx.fillText(MAJD_SITE_LABEL, W / 2, H - (story ? 120 : 62));
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذّر إنشاء الصورة")), "image/png"));
+}
+
+function majdOpenLyricShare(record, lines) {
+  if (!lines.length) return;
+  const overlay = document.createElement("div");
+  overlay.className = "mj-share";
+  overlay.innerHTML = `
+    <div class="mj-share-box" role="dialog" aria-modal="true" aria-label="مشاركة سطر من الشارة كصورة">
+      <div class="mj-share-head">
+        <h3><i class="fa-solid fa-image"></i> شارك سطرك المفضّل</h3>
+        <button class="mj-share-close" type="button" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="mj-share-preview">
+        <div class="mj-share-frame"><img alt="معاينة الصورة"><div class="mj-share-wait">جاري تجهيز الصورة…</div></div>
+        <div class="mj-share-formats">
+          <button type="button" data-format="post" aria-pressed="true"><i class="fa-regular fa-square"></i> منشور</button>
+          <button type="button" data-format="story" aria-pressed="false"><i class="fa-solid fa-mobile-screen"></i> ستوري</button>
+        </div>
+      </div>
+      <div class="mj-share-side">
+        <p class="mj-share-hint">اختر السطر اللي عجبك من كلمات الشارة:</p>
+        <div class="mj-share-lines" role="radiogroup"></div>
+        <div class="mj-share-actions">
+          <button class="mj-share-go" type="button"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
+          <button class="mj-share-save" type="button"><i class="fa-solid fa-download"></i> حفظ الصورة</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const previewImg = overlay.querySelector(".mj-share-frame img");
+  const wait = overlay.querySelector(".mj-share-wait");
+  const list = overlay.querySelector(".mj-share-lines");
+  const shareBtn = overlay.querySelector(".mj-share-go");
+  const saveBtn = overlay.querySelector(".mj-share-save");
+  const link = majdPlayerLink(record);
+  const fileName = (String(record.name || "شارة").replace(/[\\/:*?"<>|]+/g, "").trim() || "شارة") + " - دراما المجد.png";
+  const canShareFiles = (() => {
+    try { return !!navigator.canShare && navigator.canShare({files:[new File([""], "a.png", {type:"image/png"})]}); }
+    catch { return false; }
+  })();
+  shareBtn.hidden = !canShareFiles;
+
+  let selected = lines[0], format = "post", file = null, previewUrl = "", job = 0;
+  const refresh = async () => {
+    const id = ++job;
+    file = null;
+    wait.hidden = false;
+    shareBtn.disabled = saveBtn.disabled = true;
+    try {
+      const blob = await majdRenderLyricCard(record, selected, format);
+      if (id !== job) return;
+      file = new File([blob], fileName, {type:"image/png"});
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      previewImg.src = previewUrl;
+      wait.hidden = true;
+      shareBtn.disabled = saveBtn.disabled = false;
+    } catch (error) {
+      console.error(error);
+      if (id === job) wait.textContent = "تعذّر تجهيز الصورة، حاول مرة ثانية.";
+    }
+  };
+
+  lines.forEach((text, index) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "mj-share-line";
+    item.setAttribute("role", "radio");
+    item.setAttribute("aria-checked", String(index === 0));
+    item.textContent = text;
+    item.addEventListener("click", () => {
+      list.querySelectorAll(".mj-share-line").forEach(el => el.setAttribute("aria-checked", "false"));
+      item.setAttribute("aria-checked", "true");
+      selected = text;
+      refresh();
+    });
+    list.appendChild(item);
+  });
+  overlay.querySelectorAll(".mj-share-formats button").forEach(button => {
+    button.addEventListener("click", () => {
+      overlay.querySelectorAll(".mj-share-formats button").forEach(el => el.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      format = button.dataset.format;
+      refresh();
+    });
+  });
+
+  // الصورة جاهزة مسبقًا، فالمشاركة تُستدعى مباشرة من الضغطة (شرط سفاري في الآيفون)
+  shareBtn.addEventListener("click", async () => {
+    if (!file) return;
+    try {
+      await navigator.share({files:[file], title:record.name || "دراما المجد", text:"«" + selected + "»\n" + (record.name || "") + " — " + link});
+    } catch (error) {
+      if (error && error.name !== "AbortError") window.MajdUI?.toast("تعذّرت المشاركة، احفظ الصورة بدلًا من ذلك");
+    }
+  });
+  saveBtn.addEventListener("click", () => {
+    if (!file) return;
+    const a = document.createElement("a");
+    a.href = previewUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.MajdUI?.toast("تم حفظ الصورة");
+  });
+
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  const close = () => {
+    job++;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    document.body.style.overflow = previousOverflow;
+    document.removeEventListener("keydown", onKey);
+    overlay.remove();
+  };
+  const onKey = event => { if (event.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  overlay.querySelector(".mj-share-close").addEventListener("click", close);
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  setTimeout(() => list.querySelector(".mj-share-line")?.focus(), 50);
+  refresh();
+}
+
 function createPlayer(record) {
   const card = document.createElement("section");
   card.className = "page-container";
@@ -1375,7 +1745,8 @@ function createPlayer(record) {
       <button class="transcript-toggle" type="button" aria-pressed="false">
         <i class="fa-solid fa-list"></i> عرض النص والتوقيت
       </button>
-      <button class="embed-toggle" type="button"><i class="fa-solid fa-code"></i> نسخ كود التضمين</button>
+      <button class="share-image-toggle" type="button"><i class="fa-solid fa-image"></i> مشاركة كصورة</button>
+      <button class="link-toggle" type="button"><i class="fa-solid fa-link"></i> نسخ رابط المشغل</button>
     </div>
 
     <section class="translation-area">
@@ -1469,31 +1840,26 @@ function createPlayer(record) {
   const loopButton = card.querySelector(".btn-loop");
   const downloadButton = card.querySelector(".downloadBtn");
 
-  const embedButton = card.querySelector("button.embed-toggle");
-  // واجهة التضمين لا تظهر للزوار العاديين؛ افتح لوحة النسخ بإضافة ?admin=1.
-  const isEmbedAdmin = MAJD_IS_ADMIN;
-  if (embedButton) {
-    embedButton.hidden = !isEmbedAdmin;
-    embedButton.addEventListener("click", async () => {
-    const embedUrl = new URL("Player.html", location.href);
-    embedUrl.searchParams.set("id", String(record.id));
-    embedUrl.searchParams.set("view", "standalone");
-    const title = String(record.name || "مشغل الشارة").replace(/["<>]/g, "");
-    const snippet = '<iframe src="' + embedUrl.href + '" title="' + title +
-      '" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen ' +
-      'webkitallowfullscreen mozallowfullscreen ' +
-      'style="display:block;width:100%;height:680px;min-height:520px;border:0;border-radius:18px;overflow:hidden" ' +
-      'scrolling="no"></iframe>';
+  // نسخ رابط المشغل (بدل كود التضمين) — متاح للجميع
+  const linkButton = card.querySelector("button.link-toggle");
+  const playerLink = majdPlayerLink(record);
+  const linkLabel = '<i class="fa-solid fa-link"></i> نسخ رابط المشغل';
+  linkButton.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(snippet);
-      embedButton.innerHTML = '<i class="fa-solid fa-check"></i> تم نسخ التضمين';
-      setTimeout(() => embedButton.innerHTML = '<i class="fa-solid fa-code"></i> نسخ كود التضمين', 2000);
+      await navigator.clipboard.writeText(playerLink);
+      linkButton.innerHTML = '<i class="fa-solid fa-check"></i> تم نسخ الرابط';
+      window.MajdUI?.toast("تم نسخ رابط المشغل");
+      setTimeout(() => linkButton.innerHTML = linkLabel, 2000);
     } catch {
-      window.prompt("انسخ كود التضمين:", snippet);
+      window.prompt("انسخ رابط المشغل:", playerLink);
     }
-    });
-  }
+  });
 
+  // مشاركة سطر من كلمات الشارة كصورة
+  const shareImageButton = card.querySelector("button.share-image-toggle");
+  const lyricLines = majdLyricLines(record.translation);
+  shareImageButton.hidden = !lyricLines.length;
+  shareImageButton.addEventListener("click", () => majdOpenLyricShare(record, lyricLines));
 
   // Tap-to-Sync: أداة مستقلة لا تتدخل في مزامنة الترجمة الحالية.
   const tapSyncPanel = card.querySelector(".tap-sync-panel");
