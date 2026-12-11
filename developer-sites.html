@@ -28,325 +28,242 @@
             font-display: swap;
         }
         :root {
-            --bg: #0c1530;
-            --bg-2: #101B35;
-            --text: #f8fafc;
-            --muted: #a9b7cc;
-            --line: rgba(255,255,255,.09);
-            --cyan: #79d7f3;
-            --gold: #e9d8a6;
+            --bg: #0a1229;
+            --surface: #121d3b;
+            --text: #f5f7fb;
+            --muted: #97a6bf;
+            --line: rgba(255,255,255,.08);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'MajdCustomFont', sans-serif; }
         html, body { background: var(--bg); color: var(--text); color-scheme: dark; }
         body {
             min-height: 100vh;
-            padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+            padding: 0 18px calc(28px + env(safe-area-inset-bottom));
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
-        /* خلفية بإضاءات ناعمة ونقاط خفيفة */
-        body::before, body::after {
-            content: "";
-            position: fixed;
-            pointer-events: none;
-            z-index: -1;
-        }
-        body::before {
-            inset: 0;
-            background:
-                radial-gradient(520px 340px at 85% -5%, rgba(121,215,243,.20), transparent 70%),
-                radial-gradient(480px 360px at 0% 35%, rgba(233,216,166,.10), transparent 70%),
-                linear-gradient(180deg, var(--bg-2), var(--bg));
-        }
-        body::after {
-            inset: 0;
-            background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
-            background-size: 22px 22px;
-            mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
-            -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
-        }
-        .wrap { max-width: 760px; margin: 0 auto; }
+        .wrap { max-width: 1000px; margin: 0 auto; }
 
-        /* الشريط العلوي */
+        /* شريط علوي */
         .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 0 -16px;
-            padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-            background: rgba(12,21,48,.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid transparent;
-            transition: border-color .25s ease, background .25s ease;
+            position: sticky; top: 0; z-index: 20;
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 0 -18px; padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+            background: rgba(10,18,41,.8);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         }
-        .topbar.scrolled { border-bottom-color: var(--line); background: rgba(12,21,48,.88); }
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 14px;
-            border-radius: 99px;
-            border: 1px solid var(--line);
-            background: rgba(255,255,255,.05);
-            color: var(--text);
-            text-decoration: none;
-            font-size: .86rem;
-            transition: background .2s ease, transform .2s ease;
+        .icon-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 42px; padding: 0 16px; border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--line);
+            color: var(--text); text-decoration: none; font-size: .88rem;
         }
-        .back-btn:hover { background: rgba(255,255,255,.1); }
-        .back-btn:active { transform: scale(.96); }
-        .topbar-title { font-size: .9rem; color: var(--muted); opacity: 0; transition: opacity .25s ease; }
-        .topbar.scrolled .topbar-title { opacity: 1; }
-        .topbar-logo { width: 40px; height: 40px; object-fit: contain; }
+        .icon-btn:active { transform: scale(.96); }
+        .topbar img { width: 42px; height: 42px; object-fit: contain; }
 
         /* الترويسة */
-        .hero { text-align: center; padding: 30px 4px 26px; }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 14px;
-            border-radius: 99px;
-            border: 1px solid rgba(121,215,243,.28);
-            background: rgba(121,215,243,.08);
-            color: var(--cyan);
-            font-size: .76rem;
-        }
-        .hero h1 {
-            margin-top: 14px;
-            font-size: 2.1rem;
-            line-height: 1.35;
-            background: linear-gradient(90deg, var(--gold), #fff 50%, var(--cyan));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .hero p {
-            max-width: 440px;
-            margin: 10px auto 0;
-            color: var(--muted);
-            font-size: .92rem;
-            line-height: 1.9;
-        }
-        .hero-stats {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 18px;
-        }
-        .stat {
-            min-width: 92px;
-            padding: 10px 12px;
-            border-radius: 14px;
+        .hero {
+            position: relative;
+            margin-top: 8px;
+            padding: 34px 22px 30px;
+            border-radius: 28px;
+            text-align: center;
+            overflow: hidden;
+            background:
+                radial-gradient(120% 90% at 100% 0%, rgba(233,216,166,.22), transparent 55%),
+                radial-gradient(120% 90% at 0% 100%, rgba(121,215,243,.22), transparent 55%),
+                linear-gradient(160deg, #16244a, #0f1a36);
             border: 1px solid var(--line);
-            background: rgba(255,255,255,.04);
         }
-        .stat b { display: block; font-size: 1.25rem; line-height: 1.2; }
-        .stat span { font-size: .72rem; color: var(--muted); }
+        .hero::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%);
+        }
+        .hero > * { position: relative; z-index: 1; }
+        .hero-icon {
+            width: 64px; height: 64px; margin: 0 auto 14px;
+            display: grid; place-items: center;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #e9d8a6, #79d7f3);
+            color: #0a1229; font-size: 1.6rem;
+            box-shadow: 0 12px 30px rgba(121,215,243,.25);
+            transform: rotate(-6deg);
+        }
+        .hero h1 { font-size: 2rem; line-height: 1.35; }
+        .hero p { margin: 8px auto 0; max-width: 420px; color: #c3cee0; font-size: .92rem; line-height: 1.9; }
+
+        .section-label {
+            display: flex; align-items: center; gap: 10px;
+            margin: 30px 2px 14px; color: var(--muted); font-size: .82rem;
+        }
+        .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
         /* بطاقات المواقع */
-        .sites { display: grid; gap: 18px; }
-        .site-card {
-            --accent: var(--cyan);
-            --accent-rgb: 121,215,243;
+        .sites { display: grid; gap: 22px; }
+        .app {
+            --a: #79d7f3; --a-rgb: 121,215,243; --a2: #2b6ea8;
             position: relative;
-            border-radius: 24px;
+            border-radius: 28px;
+            background: var(--surface);
             border: 1px solid var(--line);
-            background: linear-gradient(165deg, rgba(31,52,92,.92), rgba(17,29,58,.96));
-            box-shadow: 0 14px 34px rgba(0,0,0,.28);
             overflow: hidden;
-            isolation: isolate;
-            transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s ease, box-shadow .3s ease;
+            box-shadow: 0 18px 40px rgba(0,0,0,.3);
+            transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
         }
-        .site-card::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            width: 260px;
-            height: 260px;
-            top: -130px;
-            left: -60px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(var(--accent-rgb),.28), transparent 70%);
-            transition: transform .5s ease;
-        }
-        .site-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(var(--accent-rgb),.38);
-            box-shadow: 0 20px 44px rgba(0,0,0,.35), 0 0 0 1px rgba(var(--accent-rgb),.08);
-        }
-        .site-card:hover::before { transform: scale(1.25); }
-        .card-numbered { --accent: var(--gold); --accent-rgb: 233,216,166; }
-        .card-vocal { --accent: var(--cyan); --accent-rgb: 121,215,243; }
+        .app:hover { transform: translateY(-5px); box-shadow: 0 26px 50px rgba(0,0,0,.4), 0 0 0 1px rgba(var(--a-rgb),.25); }
+        .app.numbered { --a: #e9d8a6; --a-rgb: 233,216,166; --a2: #8a6a2a; }
+        .app.vocal { --a: #79d7f3; --a-rgb: 121,215,243; --a2: #1f5f99; }
 
-        .site-head {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 18px 18px 0;
-        }
-        .site-logo {
-            flex: none;
-            width: 76px;
-            height: 76px;
-            border-radius: 20px;
+        .app-banner {
+            position: relative;
+            height: 150px;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,.25), transparent 35%),
+                linear-gradient(135deg, var(--a), var(--a2));
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.03));
-            border: 1px solid rgba(var(--accent-rgb),.35);
-            box-shadow: 0 8px 22px rgba(var(--accent-rgb),.16);
         }
-        .site-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .site-title { min-width: 0; }
-        .site-name { font-size: 1.3rem; line-height: 1.35; }
-        .site-domain {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 4px;
-            direction: ltr;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: .74rem;
-            color: var(--accent);
-            opacity: .85;
+        .app-banner::before, .app-banner::after {
+            content: ""; position: absolute; border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,.28);
         }
-        .site-domain .dot {
-            width: 7px; height: 7px; border-radius: 50%;
-            background: #4ade80;
-            box-shadow: 0 0 0 3px rgba(74,222,128,.18);
+        .app-banner::before { width: 220px; height: 220px; left: -60px; top: -90px; }
+        .app-banner::after { width: 140px; height: 140px; right: 8%; bottom: -80px; border-color: rgba(255,255,255,.2); }
+        .banner-icon {
+            position: absolute; left: 22px; top: 22px;
+            font-size: 3.4rem; color: rgba(10,18,41,.16);
+            transform: rotate(-12deg);
         }
-        .site-desc {
-            padding: 14px 18px 0;
-            color: #d3dcea;
-            font-size: .9rem;
-            line-height: 1.95;
+        .app-logo {
+            position: absolute; z-index: 2;
+            top: 98px; right: 22px;
+            width: 104px; height: 104px;
+            border-radius: 28px;
+            background: #0f1a36;
+            border: 4px solid var(--surface);
+            box-shadow: 0 12px 26px rgba(0,0,0,.35);
+            overflow: hidden;
+            display: grid; place-items: center;
         }
-        .site-features {
+        .app-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .app-body { padding: 62px 22px 22px; }
+        .app-name { font-size: 1.5rem; line-height: 1.3; }
+        .app-domain {
+            display: inline-flex; align-items: center; gap: 7px;
+            margin-top: 8px; padding: 5px 11px; border-radius: 99px;
+            background: rgba(var(--a-rgb),.1); color: var(--a);
+            direction: ltr; font-family: ui-monospace, Menlo, monospace; font-size: .74rem;
+        }
+        .app-domain i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+        .app-desc { margin-top: 14px; color: #cfd8e7; font-size: .92rem; line-height: 1.95; }
+
+        .features {
             list-style: none;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 14px 18px 0;
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+            margin-top: 18px;
         }
-        .site-features li {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
-            border-radius: 99px;
-            background: rgba(var(--accent-rgb),.08);
-            border: 1px solid rgba(var(--accent-rgb),.18);
-            color: #dbe4f1;
-            font-size: .75rem;
+        .features li {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 12px; border-radius: 16px;
+            background: rgba(255,255,255,.035); border: 1px solid var(--line);
+            font-size: .82rem; color: #e4eaf4;
         }
-        .site-features i { color: var(--accent); font-size: .78rem; }
-        .site-visit {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin: 18px;
-            height: 50px;
-            border-radius: 15px;
-            background: var(--accent);
-            color: #0b1a33;
-            font-size: .95rem;
-            text-decoration: none;
-            box-shadow: 0 10px 22px rgba(var(--accent-rgb),.22);
-            transition: transform .2s ease, filter .2s ease;
+        .features li span {
+            flex: none; width: 34px; height: 34px; border-radius: 11px;
+            display: grid; place-items: center;
+            background: rgba(var(--a-rgb),.14); color: var(--a); font-size: .9rem;
         }
-        .site-visit i { transition: transform .25s ease; }
-        .site-visit:hover { filter: brightness(1.07); }
-        .site-visit:hover i { transform: translate(-3px, -3px); }
-        .site-visit:active { transform: scale(.98); }
-        .site-visit:focus-visible, .back-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-        /* بطاقة قريباً */
-        .site-card.coming {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 18px;
-            border-style: dashed;
-            border-color: rgba(219,229,245,.22);
-            background: rgba(255,255,255,.025);
-            box-shadow: none;
+        .app-cta {
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 20px; height: 56px; padding: 0 8px 0 20px;
+            border-radius: 18px;
+            background: var(--a); color: #0a1229;
+            text-decoration: none; font-size: 1rem;
+            box-shadow: 0 12px 26px rgba(var(--a-rgb),.25);
         }
-        .site-card.coming:hover { transform: none; }
-        .site-card.coming::before { display: none; }
-        .site-card.coming .site-logo {
-            background: rgba(255,255,255,.03);
-            border: 1.5px dashed rgba(219,229,245,.28);
-            box-shadow: none;
-            color: #b8c6da;
-            font-size: 1.6rem;
+        .app-cta b { padding-inline-start: 0; }
+        .app-cta .go {
+            width: 42px; height: 42px; border-radius: 13px;
+            display: grid; place-items: center;
+            background: rgba(10,18,41,.12);
+            transition: transform .3s ease;
         }
-        .site-card.coming .site-logo i { animation: flip 2.4s ease-in-out infinite; }
-        .site-card.coming .site-desc { padding: 4px 0 0; color: var(--muted); font-size: .86rem; }
-        .soon-tag {
-            display: inline-block;
-            margin-inline-start: 6px;
-            padding: 2px 9px;
-            border-radius: 99px;
-            font-size: .66rem;
-            vertical-align: middle;
-            color: #0b1a33;
-            background: linear-gradient(90deg, var(--gold), var(--cyan), var(--gold));
-            background-size: 200% 100%;
-            animation: shine 3s linear infinite;
+        .app-cta:hover .go { transform: translateX(-4px); }
+        .app-cta::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+            transform: translateX(120%);
+            animation: sheen 4.5s ease-in-out infinite;
         }
-        .loader-dots { display: inline-flex; gap: 4px; margin-top: 10px; }
-        .loader-dots span {
-            width: 6px; height: 6px; border-radius: 50%;
-            background: #8ea0bb;
-            animation: dot 1.2s ease-in-out infinite;
-        }
-        .loader-dots span:nth-child(2) { animation-delay: .15s; }
-        .loader-dots span:nth-child(3) { animation-delay: .3s; }
+        .app.vocal .app-cta::after { animation-delay: 2.2s; }
+        .app-cta:active { transform: scale(.98); }
+        .app-cta:focus-visible, .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-        @keyframes flip { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
-        @keyframes shine { to { background-position: -200% 0; } }
-        @keyframes dot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
-        @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-        .reveal { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
-        .reveal:nth-child(1) { animation-delay: .05s; }
-        .reveal:nth-child(2) { animation-delay: .15s; }
-        .reveal:nth-child(3) { animation-delay: .25s; }
-        .hero.reveal { animation-delay: 0s; }
+        /* قريباً: إطار متدرج يدور */
+        .soon {
+            position: relative;
+            margin-top: 22px;
+            padding: 2px;
+            border-radius: 28px;
+            overflow: hidden;
+        }
+        .soon::before {
+            content: ""; position: absolute; inset: -60%;
+            background: conic-gradient(from 0deg, transparent 0 60%, #e9d8a6, #79d7f3, transparent 90%);
+            animation: spin 4s linear infinite;
+        }
+        .soon-inner {
+            position: relative;
+            display: flex; align-items: center; gap: 16px;
+            padding: 22px; border-radius: 26px;
+            background: linear-gradient(160deg, #13204a, #0e1833);
+        }
+        .soon-icon {
+            flex: none; width: 70px; height: 70px; border-radius: 22px;
+            display: grid; place-items: center;
+            background: rgba(255,255,255,.05); border: 1px dashed rgba(255,255,255,.25);
+            font-size: 1.7rem; color: #c8d4e6;
+        }
+        .soon-icon i { animation: flip 2.4s ease-in-out infinite; }
+        .soon h2 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .soon h2 small {
+            font-size: .66rem; padding: 3px 10px; border-radius: 99px;
+            background: linear-gradient(90deg, #e9d8a6, #79d7f3); color: #0a1229;
+        }
+        .soon p { margin-top: 6px; color: var(--muted); font-size: .86rem; line-height: 1.8; }
 
         .page-footer {
-            margin-top: 34px;
-            padding-top: 18px;
-            border-top: 1px solid var(--line);
-            text-align: center;
-            color: var(--muted);
-            font-size: .78rem;
-            line-height: 1.8;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+            margin-top: 36px; text-align: center; color: var(--muted);
+            font-size: .78rem; line-height: 1.9;
         }
-        .page-footer strong { color: #e6eef9; font-size: .92rem; }
+        .page-footer strong { display: block; color: #e6eef9; font-size: .95rem; }
 
-        @media (min-width: 700px) {
+        @keyframes sheen { 0%, 70% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes flip { 0%, 40% { transform: rotate(0); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+        @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
+        .reveal { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+        .d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .28s; }
+
+        @media (min-width: 760px) {
             .sites { grid-template-columns: 1fr 1fr; }
-            .site-card.coming { grid-column: 1 / -1; }
-            .site-card:not(.coming) { display: flex; flex-direction: column; }
-            .site-card:not(.coming) .site-visit { margin-top: auto; margin-bottom: 18px; }
-            .site-card:not(.coming) .site-features { padding-bottom: 18px; }
+            .app { display: flex; flex-direction: column; }
+            .app-body { flex: 1; display: flex; flex-direction: column; }
+            .app-cta { margin-top: auto; }
+            .features { margin-bottom: 20px; }
+            .hero { padding: 46px 22px 40px; }
+            .hero h1 { font-size: 2.4rem; }
         }
-        @media (max-width: 380px) {
-            .hero h1 { font-size: 1.75rem; }
-            .site-logo { width: 66px; height: 66px; border-radius: 17px; }
-            .site-name { font-size: 1.15rem; }
+        @media (max-width: 360px) {
+            .features { grid-template-columns: 1fr; }
+            .app-logo { width: 90px; height: 90px; top: 104px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -355,91 +272,82 @@
 </head>
 <body>
     <div class="wrap">
-        <header class="topbar" id="topbar">
-            <a class="back-btn" href="./">
+        <header class="topbar">
+            <a class="icon-btn" href="./">
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 <span>الرئيسية</span>
             </a>
-            <span class="topbar-title" aria-hidden="true">مواقع أخرى</span>
-            <img class="topbar-logo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.png" alt="شعار شارات دراما المجد">
+            <img src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.png" alt="شعار شارات دراما المجد">
         </header>
 
         <section class="hero reveal">
-            <span class="hero-badge"><i class="fa-solid fa-code" aria-hidden="true"></i> من نفس المطوّر</span>
+            <div class="hero-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></div>
             <h1>مواقع أخرى</h1>
             <p>مشاريع سبق وأن طوّرها مالك الموقع، بإمكانكم الاطلاع عليها.</p>
-            <div class="hero-stats">
-                <div class="stat"><b>2</b><span>موقع منشور</span></div>
-                <div class="stat"><b>1</b><span>قيد التطوير</span></div>
-            </div>
         </section>
 
+        <div class="section-label">المواقع المنشورة</div>
+
         <main class="sites">
-            <article class="site-card card-numbered reveal">
-                <div class="site-head">
-                    <div class="site-logo">
-                        <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/numbered256.png" alt="شعار معدودات" loading="lazy" decoding="async">
-                    </div>
-                    <div class="site-title">
-                        <h2 class="site-name">معدودات</h2>
-                        <span class="site-domain"><span class="dot" aria-hidden="true"></span>numbered.casacam.net</span>
-                    </div>
+            <article class="app numbered reveal d1">
+                <div class="app-banner" aria-hidden="true"><i class="banner-icon fa-solid fa-book-quran"></i></div>
+                <div class="app-logo">
+                    <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/numbered256.png" alt="شعار معدودات" loading="lazy" decoding="async">
                 </div>
-                <p class="site-desc">موقع يجمع بين التلاوات والأذكار، مع عدادات للمناسبات كرمضان وغيره، بالإضافة إلى مشاهدة منشورات نبض العدة والبث المباشر للحرمين.</p>
-                <ul class="site-features">
-                    <li><i class="fa-solid fa-book-quran" aria-hidden="true"></i> تلاوات</li>
-                    <li><i class="fa-solid fa-hands-praying" aria-hidden="true"></i> أذكار</li>
-                    <li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> عدادات المناسبات</li>
-                    <li><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> بث الحرمين</li>
-                </ul>
-                <a class="site-visit" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer">
-                    زيارة معدودات <i class="fa-solid fa-arrow-up-left-from-square" aria-hidden="true"></i>
-                </a>
+                <div class="app-body">
+                    <h2 class="app-name">معدودات</h2>
+                    <span class="app-domain"><i aria-hidden="true"></i>numbered.casacam.net</span>
+                    <p class="app-desc">موقع يجمع بين التلاوات والأذكار، مع عدادات للمناسبات كرمضان وغيره، بالإضافة إلى مشاهدة منشورات نبض العدة والبث المباشر للحرمين.</p>
+                    <ul class="features">
+                        <li><span><i class="fa-solid fa-book-quran" aria-hidden="true"></i></span>تلاوات</li>
+                        <li><span><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span>أذكار</li>
+                        <li><span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span>عدادات المناسبات</li>
+                        <li><span><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i></span>بث الحرمين</li>
+                    </ul>
+                    <a class="app-cta" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer">
+                        <b>زيارة الموقع</b>
+                        <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+                    </a>
+                </div>
             </article>
 
-            <article class="site-card card-vocal reveal">
-                <div class="site-head">
-                    <div class="site-logo">
-                        <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%201.png" alt="شعار آهات صوتية" loading="lazy" decoding="async">
-                    </div>
-                    <div class="site-title">
-                        <h2 class="site-name">آهات صوتية</h2>
-                        <span class="site-domain"><span class="dot" aria-hidden="true"></span>vocalagroans.ddnsgeek.com</span>
-                    </div>
+            <article class="app vocal reveal d2">
+                <div class="app-banner" aria-hidden="true"><i class="banner-icon fa-solid fa-wave-square"></i></div>
+                <div class="app-logo">
+                    <img src="https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%201.png" alt="شعار آهات صوتية" loading="lazy" decoding="async">
                 </div>
-                <p class="site-desc">مكتبة للآهات والمؤثرات الصوتية الخالية من الموسيقى، تقدر تتصفحها وتستمع لها مباشرة وتحفظ المفضلة عندك.</p>
-                <ul class="site-features">
-                    <li><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> بدون موسيقى</li>
-                    <li><i class="fa-solid fa-circle-play" aria-hidden="true"></i> استماع مباشر</li>
-                    <li><i class="fa-solid fa-heart" aria-hidden="true"></i> المفضلة</li>
-                </ul>
-                <a class="site-visit" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer">
-                    زيارة آهات صوتية <i class="fa-solid fa-arrow-up-left-from-square" aria-hidden="true"></i>
-                </a>
-            </article>
-
-            <article class="site-card coming reveal" aria-label="موقع جديد قريباً">
-                <div class="site-logo" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
-                <div>
-                    <h2 class="site-name">موقع جديد <span class="soon-tag">قريباً</span></h2>
-                    <p class="site-desc">مشروع جديد قيد التطوير، ترقّبوه قريباً.</p>
-                    <div class="loader-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="app-body">
+                    <h2 class="app-name">آهات صوتية</h2>
+                    <span class="app-domain"><i aria-hidden="true"></i>vocalagroans.ddnsgeek.com</span>
+                    <p class="app-desc">مكتبة للآهات والمؤثرات الصوتية الخالية من الموسيقى، تقدر تتصفحها وتستمع لها مباشرة وتحفظ المفضلة عندك.</p>
+                    <ul class="features">
+                        <li><span><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>بدون موسيقى</li>
+                        <li><span><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span>استماع مباشر</li>
+                        <li><span><i class="fa-solid fa-heart" aria-hidden="true"></i></span>حفظ المفضلة</li>
+                        <li><span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>تصفح المكتبة</li>
+                    </ul>
+                    <a class="app-cta" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer">
+                        <b>زيارة الموقع</b>
+                        <span class="go"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
+                    </a>
                 </div>
             </article>
         </main>
 
+        <div class="soon reveal d3" aria-label="موقع جديد قريباً">
+            <div class="soon-inner">
+                <div class="soon-icon" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div>
+                    <h2>موقع جديد <small>قريباً</small></h2>
+                    <p>مشروع جديد قيد التطوير، ترقّبوه قريباً.</p>
+                </div>
+            </div>
+        </div>
+
         <footer class="page-footer">
             <strong>شارات دراما المجد</strong>
-            <span>جميع الحقوق محفوظة 2026 م - 1448 هـ ©</span>
+            جميع الحقوق محفوظة 2026 م - 1448 هـ ©
         </footer>
     </div>
-    <script>
-        (function () {
-            var bar = document.getElementById('topbar');
-            var onScroll = function () { bar.classList.toggle('scrolled', window.scrollY > 40); };
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        })();
-    </script>
 </body>
 </html>
