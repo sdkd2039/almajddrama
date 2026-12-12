@@ -1405,16 +1405,13 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .update-notice .notice-content { flex: 1; min-width: 0; }
 .update-notice .notice-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .update-notice .notice-text { font-size: 12px; line-height: 1.7; color: #666; }
-.update-notice .notice-close {
-    border: 0;
-    background: transparent;
-    color: #999;
-    font-size: 21px;
-    cursor: pointer;
-    padding: 4px;
-    line-height: 1;
+.update-notice {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
 }
-.update-notice .notice-close:hover { color: #222; }
+.update-notice.dragging { transition: none; cursor: grabbing; }
 @media (prefers-color-scheme: dark) {
     .update-notice { background: #242424; color: #fff; border-color: #383838; }
     .update-notice .notice-icon { background: #303e56; color: #8db5ff; }
@@ -2541,9 +2538,6 @@ async function runSmartSearch() {
             في الصفحة الرئيسية.
         </div>
     </div>
-    <button class="notice-close"
-        onclick="closeUpdateNotice()"
-        aria-label="إلغاء">×</button>
 </div>
 <script>
 (function () {
@@ -2561,6 +2555,48 @@ async function runSmartSearch() {
 
     setTimeout(function () { notice.classList.add('show'); }, 700);
 
+    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط
+    var startX = 0, startY = 0, dx = 0, dy = 0, axis = null, dragging = false, startT = 0;
+    function setPos(x, y) {
+        notice.style.transform = 'translateX(calc(50% + ' + x + 'px)) translateY(' + y + 'px)';
+    }
+    notice.addEventListener('pointerdown', function (e) {
+        if (!notice.classList.contains('show')) return;
+        dragging = true; axis = null; dx = dy = 0;
+        startX = e.clientX; startY = e.clientY; startT = Date.now();
+        notice.classList.add('dragging');
+        try { notice.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    notice.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var mx = e.clientX - startX, my = e.clientY - startY;
+        if (!axis && (Math.abs(mx) > 6 || Math.abs(my) > 6)) {
+            axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+        }
+        if (axis === 'x') { dx = mx; dy = 0; }
+        else if (axis === 'y') { dx = 0; dy = Math.min(my, 0); } // للأعلى فقط
+        setPos(dx, dy);
+        notice.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 120)));
+    });
+    function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        notice.classList.remove('dragging');
+        var dt = Math.max(Date.now() - startT, 1);
+        var fast = Math.abs(dx) / dt > 0.5 || Math.abs(dy) / dt > 0.5;
+        if (Math.abs(dx) > 90 || dy < -45 || (fast && (Math.abs(dx) > 25 || dy < -20))) {
+            if (axis === 'x') setPos(dx > 0 ? window.innerWidth : -window.innerWidth, 0);
+            else setPos(0, -200);
+            notice.style.opacity = '0';
+            setTimeout(closeUpdateNotice, 350);
+        } else {
+            notice.style.transform = '';
+            notice.style.opacity = '';
+        }
+    }
+    notice.addEventListener('pointerup', endDrag);
+    notice.addEventListener('pointercancel', endDrag);
+
     // إخفاء الإشعار تلقائياً عند الوصول لوقت الانتهاء حتى لو كانت الصفحة مفتوحة
     setTimeout(function () {
         notice.classList.remove('show');
@@ -2573,6 +2609,7 @@ function closeUpdateNotice() {
     if (!notice) return;
     notice.classList.remove('show');
     try { sessionStorage.setItem('updateNoticeClosed', '1'); } catch (e) {}
+    setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
 }
 </script>
 </body>
