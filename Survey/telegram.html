@@ -6,7 +6,7 @@
     <title>استبيان قناة التيليجرام — دراما المجد</title>
     <meta name="theme-color" content="#101B35">
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="stylesheet" href="survey.css?v=9">
+    <link rel="stylesheet" href="survey.css?v=10">
 </head>
 <body>
     <main class="wrap">
@@ -19,23 +19,34 @@
         <form id="survey" data-survey="قناة التيليجرام" novalidate>
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <div class="q" data-required data-label="إضافة قناة خاصة بالمقتطفات أو الحلقات">
-                <span class="q-title"><span class="sym">●</span> هل ودك بإضافة قناة خاصة بتنزيل المقتطفات أو الحلقات؟<span class="req">*</span></span>
-                <div class="opts">
-                    <label class="opt"><input type="radio" name="extra_channel" value="نعم"><span>نعم</span></label>
-                    <label class="opt"><input type="radio" name="extra_channel" value="لا"><span>لا</span></label>
-                    <label class="opt"><input type="radio" name="extra_channel" value="نزّل المقتطفات فقط"><span>نزّل المقتطفات فقط</span></label>
-                </div>
-                <div class="q-error">اختر إجابة من فضلك</div>
+            <div class="q" data-required data-label="الاسم">
+                <span class="q-title"><span class="sym">●</span> الاسم<span class="req">*</span></span>
+                <input type="text" name="name" maxlength="80" autocomplete="name">
+                <div class="q-error">اكتب اسمك من فضلك</div>
             </div>
 
-            <div class="q" data-label="المسلسلات الناقصة">
-                <span class="q-title"><span class="sym">✎</span> وش المسلسلات الناقصة اللي ودك ننزلها بتليجرام؟<small>الأهم أن المعلومات مكتملة كمصدر المشاهدة وتاريخ العرض فقط</small></span>
+            <div class="q" data-required data-label="اقتراحاتكم وطلباتكم">
+                <span class="q-title"><span class="sym">✎</span> اقتراحاتكم وطلباتكم<span class="req">*</span></span>
+                <textarea name="suggestions"></textarea>
+                <div class="q-error">اكتب اقتراحك أو طلبك من فضلك</div>
+            </div>
+
+            <div class="q" data-label="المسلسل الناقص">
+                <span class="q-title"><span class="sym">♪</span> المسلسل الناقص اللي ودك ننزله بتليجرام<small>الأهم أن المعلومات مكتملة كمصدر المشاهدة وتاريخ العرض فقط</small></span>
                 <textarea name="missing" placeholder="اسم المسلسل — مصدر المشاهدة — تاريخ العرض"></textarea>
             </div>
 
-            <div class="q" data-required data-label="تقييم القناة بالكامل">
-                <span class="q-title"><span class="sym">★</span> تقييم القناة بالكامل<span class="req">*</span></span>
+            <div class="q" data-label="إضافة قناة خاصة للمقتطفات والحلقات الكاملة">
+                <span class="q-title"><span class="sym">▣</span> هل ودّك بإضافة قناة خاصة بتليجرام لمقتطفات وحلقات كاملة؟</span>
+                <div class="opts">
+                    <label class="opt"><input type="radio" name="extra_channel" value="نعم"><span>نعم</span></label>
+                    <label class="opt"><input type="radio" name="extra_channel" value="لا"><span>لا</span></label>
+                    <label class="opt"><input type="radio" name="extra_channel" value="نزّل مقتطفات فقط"><span>نزّل مقتطفات فقط</span></label>
+                </div>
+            </div>
+
+            <div class="q" data-label="تقييم القناة بالكامل">
+                <span class="q-title"><span class="sym">★</span> تقييم القناة بالكامل<small>من جميع النواحي: توفّر المسلسلات، والقصص اليومية، وغيرها</small></span>
                 <div class="stars">
                     <input type="radio" id="t1-5" name="rating" value="5 ★★★★★"><label for="t1-5">★</label>
                     <input type="radio" id="t1-4" name="rating" value="4 ★★★★"><label for="t1-4">★</label>
@@ -43,7 +54,6 @@
                     <input type="radio" id="t1-2" name="rating" value="2 ★★"><label for="t1-2">★</label>
                     <input type="radio" id="t1-1" name="rating" value="1 ★"><label for="t1-1">★</label>
                 </div>
-                <div class="q-error">اختر تقييماً من فضلك</div>
             </div>
 
             <button class="submit-btn" type="submit">إرسال</button>
@@ -60,7 +70,7 @@
         <p class="foot">دراما المجد على تيليجرام</p>
     </main>
 
-    <script src="config.js?v=9"></script>
-    <script src="survey.js?v=9"></script>
+    <script src="config.js?v=10"></script>
+    <script src="survey.js?v=10"></script>
 </body>
 </html>
