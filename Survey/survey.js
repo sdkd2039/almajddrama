@@ -97,13 +97,25 @@
                 return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
             })
             .then(function (res) {
-                if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'failed');
+                var msg = String(res.j.message || '');
+                if (/activat/i.test(msg)) {
+                    // أول رد: FormSubmit يرسل رسالة تفعيل لصاحب الاستبيان
+                    showError('الاستبيان يحتاج تفعيل من صاحبه: وصلته رسالة تفعيل على الإيميل (شيّك على السبام)، وبعد ما يضغط Activate جرّب الإرسال مرة ثانية.');
+                    return;
+                }
+                if (!res.ok || String(res.j.success) === 'false') {
+                    var e = new Error(msg || 'failed'); e.server = msg; throw e;
+                }
                 form.style.display = 'none';
                 thanks.style.display = 'block';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             })
-            .catch(function () {
-                showError('تعذّر الإرسال، تأكد من اتصالك بالإنترنت وحاول مرة ثانية.');
+            .catch(function (err) {
+                if (err && err.server) {
+                    showError('تعذّر الإرسال: ' + err.server);
+                    return;
+                }
+                showError('تعذّر الوصول لخدمة الإرسال، تأكد من اتصالك بالإنترنت وحاول مرة ثانية.');
             });
     });
 })();

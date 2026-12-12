@@ -94,6 +94,28 @@ body {
     mix-blend-mode: screen;
 }
 
+/* شريط علوي ثابت فيه الشعار */
+.top-strip {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: flex-end; /* يسار الصفحة في الاتجاه العربي */
+    align-items: center;
+    height: 64px;
+    padding: 0 16px;
+    padding-top: env(safe-area-inset-top);
+    background: rgba(13, 22, 44, .97);
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+.top-strip .bar-logo {
+    height: 52px;
+    width: auto;
+    mix-blend-mode: screen; /* يخفي الخلفية السوداء للشعار */
+}
+.hero-text { margin-top: 6px; }
+
 /* بطاقات الاختيار في الصفحة الرئيسية */
 .choices { display: grid; gap: 14px; }
 
@@ -294,7 +316,7 @@ input.hp, .hp {
     opacity: 0 !important;
 }
 form { position: relative; }
-html, body { overflow-x: hidden; max-width: 100%; }
+html, body { overflow-x: clip; max-width: 100%; }
 
 .submit-btn {
     width: 100%;
