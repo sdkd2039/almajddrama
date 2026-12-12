@@ -253,7 +253,7 @@ html, body { overflow-x: hidden; }
     border-radius: 18px;
     padding: 34px 20px;
 }
-.thanks .big { font-size: 3rem; }
+.thanks .big { font-size: 3rem; color: var(--accent-gold); line-height: 1; }
 .thanks h2 { margin: 8px 0 6px; }
 .thanks p { color: var(--text-muted); margin: 0 0 18px; }
 .thanks a {
