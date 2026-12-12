@@ -37,7 +37,6 @@ body {
         radial-gradient(circle at 15% 0%, rgba(7, 152, 206, .18), transparent 45%),
         radial-gradient(circle at 85% 100%, rgba(121, 215, 243, .10), transparent 45%),
         var(--bg-color);
-    background-attachment: fixed;
 }
 
 .wrap {
@@ -269,8 +268,22 @@ textarea { min-height: 96px; }
 textarea:focus, input[type="text"]:focus, input[type="email"]:focus { outline: none; border-color: var(--primary-color); }
 ::placeholder { color: #6b7fa3; }
 
-.hp { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); border: 0; white-space: nowrap; }
-html, body { overflow-x: hidden; }
+input.hp, .hp {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    opacity: 0 !important;
+}
+form { position: relative; }
+html, body { overflow-x: hidden; max-width: 100%; }
 
 .submit-btn {
     width: 100%;
