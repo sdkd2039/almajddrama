@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان: رأيك في موقع دراما المجد</title>
+    <meta name="theme-color" content="#101B35">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="survey.css">
+</head>
+<body>
+    <main class="wrap">
+        <div class="top-bar">
+            <a class="back-link" href="./">→ الاستبيانات</a>
+        </div>
+
+        <header class="hero">
+            <img src="/favicon-192.png" alt="دراما المجد">
+            <h1>رأيك في الموقع</h1>
+            <p>موقع شارات دراما المجد</p>
+        </header>
+
+        <form id="survey" data-survey="رأيك في الموقع" novalidate>
+            <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="q" data-required data-label="التقييم العام للموقع">
+                <span class="q-title">كم تقيّم الموقع بشكل عام؟<span class="req">*</span></span>
+                <div class="stars">
+                    <input type="radio" id="s1-5" name="overall" value="5 ⭐⭐⭐⭐⭐"><label for="s1-5" title="ممتاز">★</label>
+                    <input type="radio" id="s1-4" name="overall" value="4 ⭐⭐⭐⭐"><label for="s1-4" title="جيد جداً">★</label>
+                    <input type="radio" id="s1-3" name="overall" value="3 ⭐⭐⭐"><label for="s1-3" title="جيد">★</label>
+                    <input type="radio" id="s1-2" name="overall" value="2 ⭐⭐"><label for="s1-2" title="مقبول">★</label>
+                    <input type="radio" id="s1-1" name="overall" value="1 ⭐"><label for="s1-1" title="ضعيف">★</label>
+                </div>
+                <div class="q-error">اختر تقييماً من فضلك</div>
+            </div>
+
+            <div class="q" data-required data-label="تقييم التصميم">
+                <span class="q-title">وش رأيك في تصميم الموقع وشكله؟<span class="req">*</span></span>
+                <div class="stars">
+                    <input type="radio" id="s2-5" name="design" value="5 ⭐⭐⭐⭐⭐"><label for="s2-5">★</label>
+                    <input type="radio" id="s2-4" name="design" value="4 ⭐⭐⭐⭐"><label for="s2-4">★</label>
+                    <input type="radio" id="s2-3" name="design" value="3 ⭐⭐⭐"><label for="s2-3">★</label>
+                    <input type="radio" id="s2-2" name="design" value="2 ⭐⭐"><label for="s2-2">★</label>
+                    <input type="radio" id="s2-1" name="design" value="1 ⭐"><label for="s2-1">★</label>
+                </div>
+                <div class="q-error">اختر تقييماً من فضلك</div>
+            </div>
+
+            <div class="q" data-required data-label="سهولة الاستخدام">
+                <span class="q-title">هل تلقى الشارة اللي تبيها بسهولة؟<span class="req">*</span></span>
+                <div class="opts">
+                    <label class="opt"><input type="radio" name="ease" value="سهل جداً"><span>سهل جداً 👌</span></label>
+                    <label class="opt"><input type="radio" name="ease" value="سهل"><span>سهل</span></label>
+                    <label class="opt"><input type="radio" name="ease" value="متوسط"><span>متوسط</span></label>
+                    <label class="opt"><input type="radio" name="ease" value="صعب"><span>صعب</span></label>
+                </div>
+                <div class="q-error">اختر إجابة من فضلك</div>
+            </div>
+
+            <div class="q" data-label="الأقسام المفضلة">
+                <span class="q-title">وش أكثر شي يعجبك في الموقع؟<small>تقدر تختار أكثر من خيار</small></span>
+                <div class="opts cols-2">
+                    <label class="opt"><input type="checkbox" name="fav" value="شارات المجد العامة"><span>شارات المجد العامة</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="شارات مجد الأطفال"><span>شارات مجد الأطفال</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="شارات المسح"><span>شارات المسح</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="المشغّل"><span>المشغّل</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="المفضلة"><span>المفضلة ❤️</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="البحث"><span>البحث</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="الثيمات والألوان"><span>الثيمات والألوان</span></label>
+                    <label class="opt"><input type="checkbox" name="fav" value="جدول الشارات"><span>جدول الشارات</span></label>
+                </div>
+            </div>
+
+            <div class="q" data-required data-label="الجهاز المستخدم">
+                <span class="q-title">من وين تتصفح الموقع غالباً؟<span class="req">*</span></span>
+                <div class="opts cols-2">
+                    <label class="opt"><input type="radio" name="device" value="جوال آيفون"><span>جوال آيفون</span></label>
+                    <label class="opt"><input type="radio" name="device" value="جوال أندرويد"><span>جوال أندرويد</span></label>
+                    <label class="opt"><input type="radio" name="device" value="كمبيوتر"><span>كمبيوتر</span></label>
+                    <label class="opt"><input type="radio" name="device" value="آيباد / تابلت"><span>آيباد / تابلت</span></label>
+                </div>
+                <div class="q-error">اختر إجابة من فضلك</div>
+            </div>
+
+            <div class="q" data-label="مشاكل واجهها الزائر">
+                <span class="q-title">واجهتك أي مشكلة أو خطأ في الموقع؟<small>مثل شارة ما تشتغل، بطء، شي ما يظهر صح...</small></span>
+                <textarea name="problems" placeholder="اكتب المشكلة هنا (اختياري)"></textarea>
+            </div>
+
+            <div class="q" data-label="اقتراحات للموقع">
+                <span class="q-title">وش تقترح نضيف أو نطوّر في الموقع؟<small>شارات ناقصة، مميزات جديدة، أي فكرة</small></span>
+                <textarea name="suggestions" placeholder="اكتب اقتراحك هنا (اختياري)"></textarea>
+            </div>
+
+            <div class="q" data-label="الاسم">
+                <span class="q-title">اسمك أو معرّفك<small>اختياري</small></span>
+                <input type="text" name="name" maxlength="80" placeholder="اختياري">
+            </div>
+
+            <button class="submit-btn" type="submit">إرسال</button>
+            <div id="status" class="status" role="alert"></div>
+        </form>
+
+        <section id="thanks" class="thanks">
+            <div class="big">💙</div>
+            <h2>شكراً لك!</h2>
+            <p>وصلنا رأيك، وبنستفيد منه في تطوير الموقع</p>
+            <a href="/">الرجوع للموقع</a>
+        </section>
+
+        <p class="foot">شارات دراما المجد</p>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="survey.js"></script>
+</body>
+</html>
