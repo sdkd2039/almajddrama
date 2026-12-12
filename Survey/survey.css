@@ -85,6 +85,15 @@ body {
     font-size: .98rem;
 }
 
+/* شعار بخلفية سوداء: إخفاء الأسود ودمجه مع خلفية الصفحة */
+.hero img.logo-clear {
+    width: 150px;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    mix-blend-mode: screen;
+}
+
 /* بطاقات الاختيار في الصفحة الرئيسية */
 .choices { display: grid; gap: 14px; }
 

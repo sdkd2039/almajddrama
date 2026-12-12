@@ -6,13 +6,13 @@
     <title>استبيان قناة التيليجرام — دراما المجد</title>
     <meta name="theme-color" content="#101B35">
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="stylesheet" href="survey.css?v=11">
+    <link rel="stylesheet" href="survey.css?v=12">
 </head>
 <body>
     <main class="wrap">
 
         <header class="hero">
-            <img src="https://lh3.googleusercontent.com/d/1rTwdGi-mAA2jHuM6J_VCU7j4b5SLV3a2=w400" alt="دراما المجد" data-fallbacks="https://drive.google.com/thumbnail?id=1rTwdGi-mAA2jHuM6J_VCU7j4b5SLV3a2&amp;sz=w400|/favicon-512.png" onerror="var f=(this.dataset.fallbacks||'').split('|');var n=f.shift();this.dataset.fallbacks=f.join('|');if(n){this.src=n}else{this.onerror=null}">
+            <img class="logo-clear" src="https://lh3.googleusercontent.com/d/1rTwdGi-mAA2jHuM6J_VCU7j4b5SLV3a2=w400" alt="دراما المجد" data-fallbacks="https://drive.google.com/thumbnail?id=1rTwdGi-mAA2jHuM6J_VCU7j4b5SLV3a2&amp;sz=w400|/favicon-512.png" onerror="var f=(this.dataset.fallbacks||'').split('|');var n=f.shift();this.dataset.fallbacks=f.join('|');if(n){this.src=n}else{this.onerror=null}">
             <h1>استبيان قناة التيليجرام</h1>
         </header>
 
@@ -36,13 +36,14 @@
                 <textarea name="missing" placeholder="اسم المسلسل — مصدر المشاهدة — تاريخ العرض"></textarea>
             </div>
 
-            <div class="q" data-label="إضافة قناة خاصة للمقتطفات والحلقات الكاملة">
-                <span class="q-title"><span class="sym">▣</span> هل ودّك بإضافة قناة خاصة بتليجرام لمقتطفات وحلقات كاملة؟</span>
+            <div class="q" data-required data-label="إضافة قناة خاصة للمقتطفات والحلقات الكاملة">
+                <span class="q-title"><span class="sym">▣</span> هل ودّك بإضافة قناة خاصة بتليجرام لمقتطفات وحلقات كاملة؟<span class="req">*</span></span>
                 <div class="opts">
                     <label class="opt"><input type="radio" name="extra_channel" value="نعم"><span>نعم</span></label>
                     <label class="opt"><input type="radio" name="extra_channel" value="لا"><span>لا</span></label>
                     <label class="opt"><input type="radio" name="extra_channel" value="نزّل مقتطفات فقط"><span>نزّل مقتطفات فقط</span></label>
                 </div>
+                <div class="q-error">اختر إجابة من فضلك</div>
             </div>
 
             <div class="q" data-required data-label="تقييم القناة بالكامل">
@@ -71,7 +72,7 @@
         <p class="foot">دراما المجد على تيليجرام</p>
     </main>
 
-    <script src="config.js?v=11"></script>
-    <script src="survey.js?v=11"></script>
+    <script src="config.js?v=12"></script>
+    <script src="survey.js?v=12"></script>
 </body>
 </html>
