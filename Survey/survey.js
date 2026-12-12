@@ -88,8 +88,25 @@
         btn.disabled = true;
         btn.textContent = 'جاري الإرسال...';
 
+        // إرسال سريع: نعرض الشكر خلال ثانية ونص، والطلب يكمل بالخلفية (keepalive)
+        var settled = false;
+        function showThanks() {
+            if (settled) return;
+            settled = true;
+            form.style.display = 'none';
+            thanks.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function fail(msg) {
+            if (settled) { console.warn('survey:', msg); return; }
+            settled = true;
+            showError(msg);
+        }
+        var timer = setTimeout(showThanks, 1500);
+
         fetch('https://formsubmit.co/ajax/' + encodeURIComponent(target), {
             method: 'POST',
+            keepalive: true,
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(data)
         })
@@ -99,23 +116,21 @@
             .then(function (res) {
                 var msg = String(res.j.message || '');
                 if (/activat/i.test(msg)) {
-                    // أول رد: FormSubmit يرسل رسالة تفعيل لصاحب الاستبيان
-                    showError('الاستبيان يحتاج تفعيل من صاحبه: وصلته رسالة تفعيل على الإيميل (شيّك على السبام)، وبعد ما يضغط Activate جرّب الإرسال مرة ثانية.');
+                    clearTimeout(timer);
+                    fail('الاستبيان يحتاج تفعيل من صاحبه: وصلته رسالة تفعيل على الإيميل (شيّك على السبام)، وبعد ما يضغط Activate جرّب الإرسال مرة ثانية.');
                     return;
                 }
                 if (!res.ok || String(res.j.success) === 'false') {
-                    var e = new Error(msg || 'failed'); e.server = msg; throw e;
-                }
-                form.style.display = 'none';
-                thanks.style.display = 'block';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            })
-            .catch(function (err) {
-                if (err && err.server) {
-                    showError('تعذّر الإرسال: ' + err.server);
+                    clearTimeout(timer);
+                    fail('تعذّر الإرسال: ' + (msg || 'خطأ غير معروف'));
                     return;
                 }
-                showError('تعذّر الوصول لخدمة الإرسال، تأكد من اتصالك بالإنترنت وحاول مرة ثانية.');
+                clearTimeout(timer);
+                showThanks();
+            })
+            .catch(function () {
+                clearTimeout(timer);
+                fail('تعذّر الوصول لخدمة الإرسال، تأكد من اتصالك بالإنترنت وحاول مرة ثانية.');
             });
     });
 })();
