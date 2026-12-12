@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="preconnect" href="https://formsubmit.co" crossorigin>
     <link rel="dns-prefetch" href="https://formsubmit.co">
-    <link rel="stylesheet" href="survey.css?v=15">
+    <link rel="stylesheet" href="survey.css?v=16">
 </head>
 <body>
     <header class="top-strip">
@@ -66,17 +66,24 @@
             <div id="status" class="status" role="alert"></div>
         </form>
 
-        <section id="thanks" class="thanks">
-            <div class="big">✦</div>
-            <h2>شكراً لك!</h2>
-            <p>وصلنا رأيك عن القناة</p>
-            <a href="https://t.me/Almajddrama" target="_blank" rel="noopener">افتح القناة</a>
+        <section id="thanks" class="thanks thanks-card" aria-live="polite">
+            <svg class="thanks-spark" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                    <linearGradient id="sparkGrad" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#3cc3ee"/>
+                        <stop offset="1" stop-color="#1f56b5"/>
+                    </linearGradient>
+                </defs>
+                <path d="M50 2 C56 32 68 44 98 50 C68 56 56 68 50 98 C44 68 32 56 2 50 C32 44 44 32 50 2 Z" fill="url(#sparkGrad)"/>
+            </svg>
+            <h2 class="thanks-title">شكـــراً على طلباتـــك<br>ونأخذها بعين الاعتبار</h2>
+            <p class="thanks-sign">فريق دراما المجد</p>
         </section>
 
         <p class="foot">دراما المجد على تيليجرام</p>
     </main>
 
-    <script src="config.js?v=15"></script>
-    <script src="survey.js?v=15"></script>
+    <script src="config.js?v=16"></script>
+    <script src="survey.js?v=16"></script>
 </body>
 </html>

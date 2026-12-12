@@ -95,6 +95,7 @@
             settled = true;
             form.style.display = 'none';
             thanks.style.display = 'block';
+            document.body.classList.add('survey-done');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function fail(msg) {
