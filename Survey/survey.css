@@ -114,6 +114,8 @@ body {
     width: auto;
     mix-blend-mode: screen; /* يخفي الخلفية السوداء للشعار */
 }
+.bar-logo-link { display: flex; align-items: center; border-radius: 10px; transition: transform .15s, opacity .15s; }
+.bar-logo-link:active { transform: scale(.94); opacity: .85; }
 .hero-text { margin-top: 6px; }
 
 /* بطاقات الاختيار في الصفحة الرئيسية */
