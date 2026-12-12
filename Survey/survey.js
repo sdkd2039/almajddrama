@@ -60,18 +60,20 @@
         if (form.querySelector('[name="_honey"]').value) return;
         if (!validate()) return;
 
+        // Web3Forms (المفضّل) أو FormSubmit (احتياطي)
+        var w3key = (window.SURVEY_KEY || '').trim();
+        var useW3 = /^[0-9a-f-]{20,}$/i.test(w3key);
         var target = (window.SURVEY_EMAIL || '').trim();
-        if (!target || target.indexOf('YOUR_') === 0) {
-            showError('الاستبيان لم يُفعّل بعد (لم يُضبط إيميل الاستقبال).');
+        if (!useW3 && (!target || target.indexOf('YOUR_') === 0)) {
+            showError('الاستبيان لم يُفعّل بعد (لم يُضبط مفتاح الاستقبال).');
             return;
         }
 
-        var data = {
-            _subject: 'رد جديد: ' + surveyName + ' — دراما المجد',
-            _template: 'table',
-            _captcha: 'false',
-            'الاستبيان': surveyName
-        };
+        var subject = 'رد جديد: ' + surveyName + ' — دراما المجد';
+        var data = useW3
+            ? { access_key: w3key, subject: subject, from_name: 'استبيان دراما المجد', botcheck: false }
+            : { _subject: subject, _template: 'table', _captcha: 'false' };
+        data['الاستبيان'] = surveyName;
 
         form.querySelectorAll('.q').forEach(function (q) {
             var vals = questionValue(q);
@@ -80,7 +82,7 @@
 
         // إيميل المشارك يصير "رد على" في الإيميل اللي يوصلك
         var userEmail = form.querySelector('input[type="email"]');
-        if (userEmail && userEmail.value.trim()) data._replyto = userEmail.value.trim();
+        if (userEmail && userEmail.value.trim()) data[useW3 ? 'replyto' : '_replyto'] = userEmail.value.trim();
 
         data['وقت الإرسال'] = new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' });
         data['الجهاز'] = navigator.userAgent;
@@ -105,7 +107,8 @@
         }
         var timer = setTimeout(showThanks, 1500);
 
-        fetch('https://formsubmit.co/ajax/' + encodeURIComponent(target), {
+        var endpoint = useW3 ? 'https://api.web3forms.com/submit' : 'https://formsubmit.co/ajax/' + encodeURIComponent(target);
+        fetch(endpoint, {
             method: 'POST',
             keepalive: true,
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
