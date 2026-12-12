@@ -11,7 +11,7 @@
     <meta property="og:image" content="https://almajddrama.giize.com/og-image.jpg">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/favicon-192.png">
-    <link rel="stylesheet" href="survey.css">
+    <link rel="stylesheet" href="survey.css?v=3">
 </head>
 <body>
     <main class="wrap">
@@ -29,23 +29,23 @@
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
             <div class="q" data-required data-label="الاسم">
-                <span class="q-title">الاسم:<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">●</span> الاسم:<span class="req">*</span></span>
                 <input type="text" name="name" maxlength="80" autocomplete="name">
                 <div class="q-error">اكتب اسمك من فضلك</div>
             </div>
 
             <div class="q" data-label="طلباتك واقتراحاتك">
-                <span class="q-title">▪ طلباتك واقتراحاتك:</span>
+                <span class="q-title"><span class="sym">✎</span> طلباتك واقتراحاتك:</span>
                 <textarea name="suggestions" placeholder="اختياري"></textarea>
             </div>
 
             <div class="section-head">
-                <h2>✦ تقييم الموقع ✦</h2>
+                <h2><span class="sym">★</span> تقييم الموقع <span class="sym">★</span></h2>
                 <p>ستكون من نجمة إلى 5 نجوم من خلال رأيك الشخصي</p>
             </div>
 
             <div class="q" data-required data-label="واجهة الموقع (الصفحة الرئيسية والقنوات)">
-                <span class="q-title">▪ واجهة الموقع (الصفحة الرئيسية والقنوات)<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">▣</span> واجهة الموقع (الصفحة الرئيسية والقنوات)<span class="req">*</span></span>
                 <div class="stars">
                     <input type="radio" id="r1-5" name="r1" value="5 ★★★★★"><label for="r1-5">★</label>
                     <input type="radio" id="r1-4" name="r1" value="4 ★★★★☆"><label for="r1-4">★</label>
@@ -57,7 +57,7 @@
             </div>
 
             <div class="q" data-required data-label="ميزة الفيديو والصوت للشارات">
-                <span class="q-title">▪ ميزة الفيديو والصوت للشارات (سواءً التشغيل أو الدمج معاً)<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">♫</span> ميزة الفيديو والصوت للشارات (سواءً التشغيل أو الدمج معاً)<span class="req">*</span></span>
                 <div class="stars">
                     <input type="radio" id="r2-5" name="r2" value="5 ★★★★★"><label for="r2-5">★</label>
                     <input type="radio" id="r2-4" name="r2" value="4 ★★★★☆"><label for="r2-4">★</label>
@@ -69,7 +69,7 @@
             </div>
 
             <div class="q" data-required data-label="مدى مصداقية إجابة الأسئلة الشائعة">
-                <span class="q-title">▪ مدى مصداقية من خلال إجابة الأسئلة الشائعة<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">❖</span> مدى مصداقية من خلال إجابة الأسئلة الشائعة<span class="req">*</span></span>
                 <div class="stars">
                     <input type="radio" id="r3-5" name="r3" value="5 ★★★★★"><label for="r3-5">★</label>
                     <input type="radio" id="r3-4" name="r3" value="4 ★★★★☆"><label for="r3-4">★</label>
@@ -81,7 +81,7 @@
             </div>
 
             <div class="q" data-required data-label="توفر جميع الشارات في الموقع">
-                <span class="q-title">▪ جميع الشارات برأيك متوفرة للموقع بالكامل<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">♪</span> جميع الشارات برأيك متوفرة للموقع بالكامل<span class="req">*</span></span>
                 <div class="stars">
                     <input type="radio" id="r4-5" name="r4" value="5 ★★★★★"><label for="r4-5">★</label>
                     <input type="radio" id="r4-4" name="r4" value="4 ★★★★☆"><label for="r4-4">★</label>
@@ -93,7 +93,7 @@
             </div>
 
             <div class="q" data-required data-label="ميزة المفضلة">
-                <span class="q-title">▪ ميزة المفضلة تعمل معك بشكل كامل<span class="req">*</span></span>
+                <span class="q-title"><span class="sym">★</span> ميزة المفضلة تعمل معك بشكل كامل<span class="req">*</span></span>
                 <div class="stars">
                     <input type="radio" id="r5-5" name="r5" value="5 ★★★★★"><label for="r5-5">★</label>
                     <input type="radio" id="r5-4" name="r5" value="4 ★★★★☆"><label for="r5-4">★</label>
@@ -105,8 +105,12 @@
             </div>
 
             <div class="q" data-required data-label="إيميل المشارك">
-                <span class="q-title">▪ قم بكتابة الإيميل حتى يصلك الإجابة بكل شفافية ↓<span class="req">*</span></span>
-                <input type="email" name="email" maxlength="120" autocomplete="email" dir="ltr" placeholder="example@gmail.com">
+                <span class="q-title"><span class="sym">✉︎</span> قم بكتابة الإيميل حتى يصلك الإجابة بكل شفافية ↓<span class="req">*</span></span>
+                <div class="email-field">
+                    <span class="email-icon" aria-hidden="true">@</span>
+                    <input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" dir="ltr" placeholder="name@gmail.com" spellcheck="false" autocapitalize="off">
+                </div>
+                <div class="q-hint">بنرد عليك على هذا الإيميل</div>
                 <div class="q-error">اكتب إيميل صحيح من فضلك</div>
             </div>
 
@@ -124,7 +128,7 @@
         <p class="foot">شارات دراما المجد</p>
     </main>
 
-    <script src="config.js"></script>
-    <script src="survey.js"></script>
+    <script src="config.js?v=3"></script>
+    <script src="survey.js?v=3"></script>
 </body>
 </html>
