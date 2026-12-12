@@ -160,9 +160,11 @@ body {
     cursor: pointer;
     transition: color .12s, transform .12s;
 }
-.stars label:hover,
-.stars label:hover ~ label,
 .stars input:checked ~ label { color: var(--accent-gold); }
+@media (hover: hover) {
+    .stars label:hover,
+    .stars label:hover ~ label { color: var(--accent-gold); }
+}
 .stars label:active { transform: scale(.9); }
 .stars input:focus-visible + label { outline: 2px solid var(--primary-color); border-radius: 6px; }
 

@@ -6,7 +6,7 @@
     <title>استبيان: قناة دراما المجد على تيليجرام</title>
     <meta name="theme-color" content="#101B35">
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="stylesheet" href="survey.css?v=5">
+    <link rel="stylesheet" href="survey.css?v=6">
 </head>
 <body>
     <main class="wrap">
@@ -15,7 +15,7 @@
         </div>
 
         <header class="hero">
-            <img src="/favicon-192.png" alt="دراما المجد">
+            <img src="https://i.ibb.co/S7xS085Z/Almajdrama.png" alt="دراما المجد" onerror="this.onerror=null;this.src='https://i.ibb.co/cXvqtHks/Almajdrama.png'">
             <h1>قناة التيليجرام</h1>
             <p>قناة دراما المجد على تيليجرام</p>
         </header>
@@ -23,74 +23,31 @@
         <form id="survey" data-survey="قناة التيليجرام" novalidate>
             <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <div class="q" data-required data-label="مشترك في القناة؟">
-                <span class="q-title">هل أنت مشترك في القناة؟<span class="req">*</span></span>
+            <div class="q" data-required data-label="إضافة قناة خاصة بالمقتطفات أو الحلقات">
+                <span class="q-title"><span class="sym">●</span> هل ودك بإضافة قناة خاصة بتنزيل المقتطفات أو الحلقات؟<span class="req">*</span></span>
                 <div class="opts">
-                    <label class="opt"><input type="radio" name="member" value="نعم، مشترك"><span>نعم، مشترك</span></label>
-                    <label class="opt"><input type="radio" name="member" value="كنت مشترك وطلعت"><span>كنت مشترك وطلعت</span></label>
-                    <label class="opt"><input type="radio" name="member" value="لا، مو مشترك"><span>لا، مو مشترك</span></label>
+                    <label class="opt"><input type="radio" name="extra_channel" value="نعم"><span>نعم</span></label>
+                    <label class="opt"><input type="radio" name="extra_channel" value="لا"><span>لا</span></label>
+                    <label class="opt"><input type="radio" name="extra_channel" value="نزّل المقتطفات فقط"><span>نزّل المقتطفات فقط</span></label>
                 </div>
                 <div class="q-error">اختر إجابة من فضلك</div>
             </div>
 
-            <div class="q" data-required data-label="تقييم القناة">
-                <span class="q-title">كم تقيّم القناة بشكل عام؟<span class="req">*</span></span>
+            <div class="q" data-label="المسلسلات الناقصة">
+                <span class="q-title"><span class="sym">✎</span> وش المسلسلات الناقص ودك ننزله؟</span>
+                <textarea name="missing" placeholder="اكتب أسماء المسلسلات هنا"></textarea>
+            </div>
+
+            <div class="q" data-required data-label="تقييم القناة بالكامل">
+                <span class="q-title"><span class="sym">★</span> تقييم القناة بالكامل<span class="req">*</span></span>
                 <div class="stars">
-                    <input type="radio" id="t1-5" name="rating" value="5 ★★★★★"><label for="t1-5" title="ممتاز">★</label>
-                    <input type="radio" id="t1-4" name="rating" value="4 ★★★★☆"><label for="t1-4" title="جيد جداً">★</label>
-                    <input type="radio" id="t1-3" name="rating" value="3 ★★★☆☆"><label for="t1-3" title="جيد">★</label>
-                    <input type="radio" id="t1-2" name="rating" value="2 ★★☆☆☆"><label for="t1-2" title="مقبول">★</label>
-                    <input type="radio" id="t1-1" name="rating" value="1 ★☆☆☆☆"><label for="t1-1" title="ضعيف">★</label>
+                    <input type="radio" id="t1-5" name="rating" value="5 ★★★★★"><label for="t1-5">★</label>
+                    <input type="radio" id="t1-4" name="rating" value="4 ★★★★"><label for="t1-4">★</label>
+                    <input type="radio" id="t1-3" name="rating" value="3 ★★★"><label for="t1-3">★</label>
+                    <input type="radio" id="t1-2" name="rating" value="2 ★★"><label for="t1-2">★</label>
+                    <input type="radio" id="t1-1" name="rating" value="1 ★"><label for="t1-1">★</label>
                 </div>
                 <div class="q-error">اختر تقييماً من فضلك</div>
-            </div>
-
-            <div class="q" data-label="كيف عرف القناة">
-                <span class="q-title">كيف عرفت القناة؟</span>
-                <div class="opts cols-2">
-                    <label class="opt"><input type="radio" name="source" value="من الموقع"><span>من الموقع</span></label>
-                    <label class="opt"><input type="radio" name="source" value="من صديق"><span>من صديق</span></label>
-                    <label class="opt"><input type="radio" name="source" value="من البحث في تيليجرام"><span>البحث في تيليجرام</span></label>
-                    <label class="opt"><input type="radio" name="source" value="من منصة ثانية"><span>منصة ثانية</span></label>
-                </div>
-            </div>
-
-            <div class="q" data-required data-label="عدد مرات النشر المفضل">
-                <span class="q-title">كم مرة تحب ننشر في القناة؟<span class="req">*</span></span>
-                <div class="opts cols-2">
-                    <label class="opt"><input type="radio" name="freq" value="أكثر من مرة يومياً"><span>أكثر من مرة يومياً</span></label>
-                    <label class="opt"><input type="radio" name="freq" value="مرة يومياً"><span>مرة يومياً</span></label>
-                    <label class="opt"><input type="radio" name="freq" value="كم مرة في الأسبوع"><span>كم مرة في الأسبوع</span></label>
-                    <label class="opt"><input type="radio" name="freq" value="مثل الحين ممتاز"><span>مثل الحين ممتاز</span></label>
-                </div>
-                <div class="q-error">اختر إجابة من فضلك</div>
-            </div>
-
-            <div class="q" data-label="المحتوى المطلوب أكثر">
-                <span class="q-title">وش تحب نزيد من المحتوى؟<small>تقدر تختار أكثر من خيار</small></span>
-                <div class="opts cols-2">
-                    <label class="opt"><input type="checkbox" name="content" value="شارات المسلسلات"><span>شارات المسلسلات</span></label>
-                    <label class="opt"><input type="checkbox" name="content" value="شارات بجودة عالية"><span>شارات بجودة عالية</span></label>
-                    <label class="opt"><input type="checkbox" name="content" value="مقاطع من المسلسلات"><span>مقاطع من المسلسلات</span></label>
-                    <label class="opt"><input type="checkbox" name="content" value="حلقات كاملة"><span>حلقات كاملة</span></label>
-                    <label class="opt"><input type="checkbox" name="content" value="صور ذكريات"><span>صور وذكريات</span></label>
-                    <label class="opt"><input type="checkbox" name="content" value="مسابقات وتصويتات"><span>مسابقات وتصويتات</span></label>
-                </div>
-            </div>
-
-            <div class="q" data-label="مسلسل أو شارة مطلوبة">
-                <span class="q-title">فيه مسلسل أو شارة تتمنى نرفعها؟</span>
-                <input type="text" name="request" maxlength="200" placeholder="اسم المسلسل أو الشارة (اختياري)">
-            </div>
-
-            <div class="q" data-label="ملاحظات واقتراحات للقناة">
-                <span class="q-title">ملاحظاتك أو اقتراحاتك للقناة</span>
-                <textarea name="suggestions" placeholder="اكتب هنا (اختياري)"></textarea>
-            </div>
-
-            <div class="q" data-label="الاسم / معرّف تيليجرام">
-                <span class="q-title">اسمك أو معرّفك في تيليجرام<small>اختياري</small></span>
-                <input type="text" name="name" maxlength="80" placeholder="@username (اختياري)">
             </div>
 
             <button class="submit-btn" type="submit">إرسال</button>
@@ -107,7 +64,7 @@
         <p class="foot">دراما المجد على تيليجرام</p>
     </main>
 
-    <script src="config.js?v=5"></script>
-    <script src="survey.js?v=5"></script>
+    <script src="config.js?v=6"></script>
+    <script src="survey.js?v=6"></script>
 </body>
 </html>
