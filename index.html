@@ -1354,6 +1354,66 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
   };
 })();
     </script>
+<style>
+.update-notice {
+    position: fixed;
+    top: 14px;
+    right: 50%;
+    transform: translateX(50%) translateY(-20px);
+    width: calc(100% - 28px);
+    max-width: 430px;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 14px;
+    background: #fff;
+    color: #252525;
+    border: 1px solid rgba(0,0,0,.07);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.13);
+    font-family: inherit;
+    opacity: 0;
+    visibility: hidden;
+    transition: .35s ease;
+    direction: rtl;
+}
+.update-notice.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(50%) translateY(0);
+}
+.update-notice .notice-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef4ff;
+    color: #3569c8;
+    border-radius: 11px;
+    font-size: 19px;
+}
+.update-notice .notice-content { flex: 1; min-width: 0; }
+.update-notice .notice-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.update-notice .notice-text { font-size: 12px; line-height: 1.7; color: #666; }
+.update-notice .notice-close {
+    border: 0;
+    background: transparent;
+    color: #999;
+    font-size: 21px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+}
+.update-notice .notice-close:hover { color: #222; }
+@media (prefers-color-scheme: dark) {
+    .update-notice { background: #242424; color: #fff; border-color: #383838; }
+    .update-notice .notice-icon { background: #303e56; color: #8db5ff; }
+    .update-notice .notice-text { color: #bbb; }
+}
+</style>
 </head>
 <body>
     <header>
@@ -2464,5 +2524,48 @@ async function runSmartSearch() {
             pwaModalOverlay.style.display = 'none';
         });
     </script>
+<!-- إشعار التحديث: يظهر حتى الساعة 11:10 مساءً (بتوقيت السعودية) يوم 12 ديسمبر 2026 فقط -->
+<div class="update-notice" id="updateNotice">
+    <div class="notice-icon">✦</div>
+    <div class="notice-content">
+        <div class="notice-title">تحديث شامل للموقع</div>
+        <div class="notice-text">
+            يمكنك الاستمتاع بمشغل احترافي مع عدة مميزات في الصفحة الرئيسية.
+        </div>
+    </div>
+    <button class="notice-close"
+        onclick="closeUpdateNotice()"
+        aria-label="إلغاء">×</button>
+</div>
+<script>
+(function () {
+    // وقت انتهاء الإشعار: 12 ديسمبر 2026 الساعة 11:10 مساءً بتوقيت السعودية
+    var NOTICE_END = new Date('2026-12-12T23:10:00+03:00').getTime();
+    var notice = document.getElementById('updateNotice');
+    if (!notice) return;
+
+    var remaining = NOTICE_END - Date.now();
+    if (remaining <= 0) { notice.remove(); return; }
+
+    var closed = false;
+    try { closed = !!sessionStorage.getItem('updateNoticeClosed'); } catch (e) {}
+    if (closed) return;
+
+    setTimeout(function () { notice.classList.add('show'); }, 700);
+
+    // إخفاء الإشعار تلقائياً عند الوصول لوقت الانتهاء حتى لو كانت الصفحة مفتوحة
+    setTimeout(function () {
+        notice.classList.remove('show');
+        setTimeout(function () { notice.remove(); }, 400);
+    }, remaining);
+})();
+
+function closeUpdateNotice() {
+    var notice = document.getElementById('updateNotice');
+    if (!notice) return;
+    notice.classList.remove('show');
+    try { sessionStorage.setItem('updateNoticeClosed', '1'); } catch (e) {}
+}
+</script>
 </body>
 </html>
