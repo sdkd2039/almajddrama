@@ -34,7 +34,9 @@
     function validate() {
         var firstBad = null;
         form.querySelectorAll('.q[data-required]').forEach(function (q) {
-            if (questionValue(q).length === 0) {
+            var em = q.querySelector('input[type="email"]');
+            var badEmail = em && em.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim());
+            if (questionValue(q).length === 0 || badEmail) {
                 q.classList.add('invalid');
                 if (!firstBad) firstBad = q;
             }
@@ -75,6 +77,10 @@
             var vals = questionValue(q);
             data[q.getAttribute('data-label')] = vals.length ? vals.join('، ') : '—';
         });
+
+        // إيميل المشارك يصير "رد على" في الإيميل اللي يوصلك
+        var userEmail = form.querySelector('input[type="email"]');
+        if (userEmail && userEmail.value.trim()) data._replyto = userEmail.value.trim();
 
         data['وقت الإرسال'] = new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' });
         data['الجهاز'] = navigator.userAgent;
