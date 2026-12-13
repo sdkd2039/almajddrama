@@ -1412,6 +1412,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     cursor: grab;
 }
 .update-notice.dragging { transition: none; cursor: grabbing; }
+.update-notice { cursor: pointer; }
+.card.notice-target { animation: noticeTargetPulse 1.4s ease-in-out 3; position: relative; z-index: 2; }
+@keyframes noticeTargetPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212,160,58,0); transform: scale(1); }
+    50% { box-shadow: 0 0 0 4px rgba(212,160,58,.85), 0 10px 30px rgba(212,160,58,.35); transform: scale(1.03); }
+}
 @media (prefers-color-scheme: dark) {
     .update-notice { background: #242424; color: #fff; border-color: #383838; }
     .update-notice .notice-icon { background: #303e56; color: #8db5ff; }
@@ -2528,21 +2534,20 @@ async function runSmartSearch() {
             pwaModalOverlay.style.display = 'none';
         });
     </script>
-<!-- إشعار التحديث: يظهر حتى الساعة 11:10 مساءً (بتوقيت السعودية) يوم 12 ديسمبر 2026 فقط -->
-<div class="update-notice" id="updateNotice">
+<!-- إشعار غريق: يظهر حتى 15 ديسمبر 2026 الساعة 9:30 مساءً (بتوقيت السعودية)، والضغط عليه يفتح بطاقة غريق في ماسة -->
+<div class="update-notice" id="updateNotice" role="button" tabindex="0" aria-label="غريق متوفر الآن — افتح المسلسل في ماسة">
     <div class="notice-icon"><img src="/favicon-96.png" alt="شعار دراما المجد"></div>
     <div class="notice-content">
-        <div class="notice-title">تحديث شامل للموقع</div>
-        <div class="notice-text">
-            يمكنك الاستمتاع بمشغل احترافي مع عدة مميزات<br>
-            في الصفحة الرئيسية.
-        </div>
+        <div class="notice-title">غَرِيق وَالْمَرْسَى غَرَق 🌊</div>
+        <div class="notice-text">متوفر الآن في الموقع، اضغط على هذا الإشعار</div>
     </div>
 </div>
 <script>
 (function () {
-    // وقت انتهاء الإشعار: 12 ديسمبر 2026 الساعة 11:10 مساءً بتوقيت السعودية
-    var NOTICE_END = new Date('2026-12-12T23:10:00+03:00').getTime();
+    // وقت انتهاء الإشعار: 15 ديسمبر 2026 الساعة 9:30 مساءً بتوقيت السعودية
+    var NOTICE_END = new Date('2026-12-15T21:30:00+03:00').getTime();
+    var CLOSED_KEY = 'ghareeqNoticeClosed';
+    var SERIES_NAME = 'غريق';
     var notice = document.getElementById('updateNotice');
     if (!notice) return;
 
@@ -2550,12 +2555,52 @@ async function runSmartSearch() {
     if (remaining <= 0) { notice.remove(); return; }
 
     var closed = false;
-    try { closed = !!sessionStorage.getItem('updateNoticeClosed'); } catch (e) {}
-    if (closed) return;
+    try { closed = !!sessionStorage.getItem(CLOSED_KEY); } catch (e) {}
+    if (closed) { notice.remove(); return; }
 
     setTimeout(function () { notice.classList.add('show'); }, 700);
 
-    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط
+    function hideNotice() {
+        notice.classList.remove('show');
+        try { sessionStorage.setItem(CLOSED_KEY, '1'); } catch (e) {}
+        setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
+    }
+
+    // يبحث عن بطاقة غريق في الشبكة (الاسم بدون تشكيل)
+    function findCard() {
+        var plain = function (t) { return String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').trim(); };
+        var titles = document.querySelectorAll('#seriesGrid .card .card-title, .card .card-title');
+        for (var i = 0; i < titles.length; i++) {
+            if (plain(titles[i].textContent) === SERIES_NAME) return titles[i].closest('.card');
+        }
+        return null;
+    }
+
+    // الضغط: يفتح قسم ماسة، ينتظر تحميل البطاقات، ثم ينزل لبطاقة غريق ويميزها
+    function openGhareeq() {
+        hideNotice();
+        if (typeof switchChannel === 'function') switchChannel('massa');
+        var tries = 0;
+        (function waitForCard() {
+            var card = findCard();
+            if (card) {
+                card.classList.add('is-in-view');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.remove('notice-target');
+                void card.offsetWidth;
+                card.classList.add('notice-target');
+                setTimeout(function () { card.classList.remove('notice-target'); }, 4200);
+                return;
+            }
+            if (++tries < 60) setTimeout(waitForCard, 250); // حتى 15 ثانية لتحميل البيانات
+        })();
+    }
+
+    notice.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGhareeq(); }
+    });
+
+    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط، والضغط بدون سحب يفتح غريق
     var startX = 0, startY = 0, dx = 0, dy = 0, axis = null, dragging = false, startT = 0;
     function setPos(x, y) {
         notice.style.transform = 'translateX(calc(50% + ' + x + 'px)) translateY(' + y + 'px)';
@@ -2578,17 +2623,23 @@ async function runSmartSearch() {
         setPos(dx, dy);
         notice.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 120)));
     });
-    function endDrag() {
+    function endDrag(e) {
         if (!dragging) return;
         dragging = false;
         notice.classList.remove('dragging');
+        if (!axis) { // ضغطة عادية بدون سحب
+            notice.style.transform = '';
+            notice.style.opacity = '';
+            if (e && e.type === 'pointerup') openGhareeq();
+            return;
+        }
         var dt = Math.max(Date.now() - startT, 1);
         var fast = Math.abs(dx) / dt > 0.5 || Math.abs(dy) / dt > 0.5;
         if (Math.abs(dx) > 90 || dy < -45 || (fast && (Math.abs(dx) > 25 || dy < -20))) {
             if (axis === 'x') setPos(dx > 0 ? window.innerWidth : -window.innerWidth, 0);
             else setPos(0, -200);
             notice.style.opacity = '0';
-            setTimeout(closeUpdateNotice, 350);
+            setTimeout(hideNotice, 350);
         } else {
             notice.style.transform = '';
             notice.style.opacity = '';
@@ -2600,17 +2651,9 @@ async function runSmartSearch() {
     // إخفاء الإشعار تلقائياً عند الوصول لوقت الانتهاء حتى لو كانت الصفحة مفتوحة
     setTimeout(function () {
         notice.classList.remove('show');
-        setTimeout(function () { notice.remove(); }, 400);
+        setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
     }, remaining);
 })();
-
-function closeUpdateNotice() {
-    var notice = document.getElementById('updateNotice');
-    if (!notice) return;
-    notice.classList.remove('show');
-    try { sessionStorage.setItem('updateNoticeClosed', '1'); } catch (e) {}
-    setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
-}
 </script>
 </body>
 </html>
