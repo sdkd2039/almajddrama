@@ -183,13 +183,6 @@
   .shara[hidden]{display:none}
   .shara{animation:fadeIn .4s ease}
   @media (max-width:1023px){ .seg{margin:0 14px 14px} }
-
-  /* ===== بطاقات "قريباً" ===== */
-  .soon-box{width:100%;min-height:220px;border-radius:14px;background:var(--bg);border:1px dashed var(--card-edge);display:flex;align-items:center;justify-content:center}
-  .yt.soon{display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px dashed var(--card-edge)}
-  .soon-msg{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted);font-size:1.05rem;text-align:center;padding:20px}
-  .soon-badge{color:#fff8ef;background:var(--copper-grad);padding:6px 22px;border-radius:999px;font-size:1.25rem;box-shadow:0 4px 14px rgba(212,121,58,.28);animation:breathe 3s ease-in-out infinite}
-  @media (max-width:1023px){ .soon-box,.yt.soon{border-radius:0;border-left:0;border-right:0} }
 </style>
 </head>
 <body>
@@ -206,10 +199,23 @@
 
   <section class="part" id="main" role="tabpanel">
     <div class="label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>شارة الفيديو</div>
-    <div class="yt soon"><div class="soon-msg"><span class="soon-badge">قريباً</span><span>شارة الفيديو ستُضاف قريباً</span></div></div>
+    <div class="yt">
+      <iframe class="yt-frame" src="https://www.youtube.com/embed/-x9LApVO4_Q?rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+        title="شارة الفيديو — الشارة" loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
 
     <div class="label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>الشارة الصوتية</div>
-    <div class="audio-box"><div class="soon-box"><div class="soon-msg"><span class="soon-badge">قريباً</span><span>الشارة الصوتية ستُضاف قريباً</span></div></div></div>
+    <div class="audio-box">
+      <iframe class="audio-frame" src="https://almajddrama.giize.com/Player.html?id=199&view=standalone"
+        title="الشارة الصوتية — الشارة" loading="lazy" allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen webkitallowfullscreen mozallowfullscreen scrolling="no"></iframe>
+      <button class="expand-btn" type="button" aria-expanded="false">
+        <span>توسيع المشغل</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
   </section>
 </main>
 
