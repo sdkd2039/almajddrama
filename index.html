@@ -3116,7 +3116,8 @@ async function runSmartSearch() {
                     const lastKept = n ? await c.match(partKey(n - 1)) : null;
                     let count = lastKept && lastKept.headers.get('x-last') ? n : null;
                     if (count == null) {
-                        let res = await stream(n * CHUNK, c, n);
+                        let res;
+                        try { res = await stream(n * CHUNK, c, n); } catch (err) { if (!n) throw err; res = 'restart'; } // لو التكملة علّقت نبدأ من جديد
                         if (res === 'restart') { await caches.delete(PARTS); c = await caches.open(PARTS); res = await stream(0, c, 0); }
                         if (res === 'stopped') { await refresh(); return; }
                         count = res;
