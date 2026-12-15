@@ -1328,16 +1328,22 @@ const VocalFocus = (() => {
     }
   }
 
+  // اللي يسمعه المستخدم الحين: صوت المنشد (للتحميل) أو لا شي
+  function vocalNow(audio) {
+    const p = audio && audio._vf;
+    return p && enabled() && p.vocalUrl && !p.original ? p.vocalUrl : null;
+  }
+
   function attach(audio) {
     const p = { audio, originalUrl: audio.src, vocalUrl: null, blob: null, job: null, wantNow: false };
-    players.add(p);
+    players.add(p); audio._vf = p;
     audio.addEventListener("play", () => { if (enabled() && !p.vocalUrl && !p.job) { p.wantNow = true; apply(p); } });
     if (enabled()) apply(p);
     return p;
   }
 
   window.addEventListener("storage", (e) => { if (e.key === KEY) players.forEach((p) => { p.wantNow = !p.audio.paused; apply(p); }); });
-  return { attach };
+  return { attach, vocalNow };
 })();
 </script>
 <script>
@@ -3506,7 +3512,9 @@ function createPlayer(record) {
       setLabel("0%");
       ui?.toast("بدأ تحميل الشارة");
 
-      const response = await fetch(record.audio);
+      // إذا المشغل على «صوت المنشد فقط» ننزّل نفس اللي تسمعه
+      const vocalUrl = VocalFocus.vocalNow(card.querySelector("audio"));
+      const response = await fetch(vocalUrl || record.audio);
       if (!response.ok) throw new Error("Download failed");
 
       // قراءة الملف على دفعات لعرض نسبة التحميل
@@ -3542,8 +3550,8 @@ function createPlayer(record) {
       const mimeType = (blob.type || response.headers.get("content-type") || "").toLowerCase();
       const mimeExtension = /audio\/(mp4|x-m4a)/i.test(mimeType) ? "m4a"
         : /audio\/(mpeg|mp3)/i.test(mimeType) ? "mp3" : "";
-      const extension = urlExtension || mimeExtension;
-      const fileName = String(record.name || "audio").replace(/\.(m4a|mp3)$/i, "");
+      const extension = vocalUrl ? "wav" : (urlExtension || mimeExtension);
+      const fileName = String(record.name || "audio").replace(/\.(m4a|mp3)$/i, "") + (vocalUrl ? " - صوت المنشد" : "");
 
       const link = document.createElement("a");
       link.href = blobUrl;
