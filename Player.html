@@ -1151,7 +1151,23 @@ const VocalFocus = (() => {
     else a.addEventListener("loadedmetadata", () => build(p), { once: true });
   }
 
-  function attach(audio) {
+  // إذا للشارة نسخة «المنشد فقط» (مفصولة مسبقًا) نبدّل الملف نفسه بدل المعالجة
+  function swap(p) {
+    const a = p.audio, want = enabled() ? p.vocalUrl : p.originalUrl;
+    if (!want || a.src === new URL(want, location.href).href) return;
+    const t = a.currentTime || 0, playing = !a.paused;
+    a.src = want; a.load();
+    a.addEventListener("loadedmetadata", () => { try { if (t) a.currentTime = Math.min(t, a.duration || t); } catch {} if (playing) a.play().catch(() => {}); }, { once: true });
+  }
+
+  function attach(audio, vocalUrl) {
+    vocalUrl = String(vocalUrl || "").trim();
+    if (/^https?:\/\//i.test(vocalUrl)) {
+      const p = { audio, vocalUrl, originalUrl: audio.src, swapMode: true };
+      players.add(p);
+      if (enabled()) swap(p);
+      return p;
+    }
     const p = { audio, graph: null, failed: false };
     players.add(p);
     audio.addEventListener("play", () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); });
@@ -1168,7 +1184,7 @@ const VocalFocus = (() => {
 
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY) return;
-    players.forEach((p) => enabled() ? prepare(p) : apply(p));
+    players.forEach((p) => p.swapMode ? swap(p) : (enabled() ? prepare(p) : apply(p)));
   });
   return { attach };
 })();
@@ -2972,7 +2988,7 @@ function createPlayer(record) {
   }
 
   audio.src = record.audio;
-  VocalFocus.attach(audio);
+  VocalFocus.attach(audio, record.vocal);
 
   // التشغيل والإيقاف
   playButton.onclick = (event) => {
@@ -3532,6 +3548,8 @@ async function loadAllPlayers() {
       name:getCell(row,2),
       channel:getCell(row,3),
       audio:getCell(row,4),
+      // العمود G: رابط نسخة المنشد فقط (بدون مؤثرات) إن وُجدت
+      vocal:getCell(row,6),
       // العمود F: SRT في خلية واحدة أو موزع على صفوف التكملة أسفل الشارة
       translation: collectSrtFromRows(rows,index)
     })).filter(item =>

@@ -744,7 +744,8 @@
         .set-label { font-size:.78rem; font-weight:700; color:#94a3b8; margin:0 4px 8px; letter-spacing:.2px; }
         .set-list { background:#0f172a; border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden; }
         .set-row { display:flex; align-items:center; gap:12px; padding:13px 14px; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:right; cursor:pointer; text-decoration:none; }
-        .set-row + .set-row { border-top:1px solid rgba(255,255,255,.06); }
+        .set-row[hidden] { display:none !important; }
+        .set-row:not([hidden]) ~ .set-row:not([hidden]) { border-top:1px solid rgba(255,255,255,.06); }
         .set-row[hidden] { display:none; }
         .set-row[hidden] + .set-row { border-top:0; }
         .set-row:hover { background:rgba(255,255,255,.03); }
@@ -1760,7 +1761,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 <div class="set-list">
                     <button type="button" class="set-row" role="switch" aria-checked="false" data-setting="majd_vocal_focus">
                         <span class="set-ic" style="background:linear-gradient(135deg,#06b6d4,#7c3aed)"><i class="fa-solid fa-microphone-lines"></i></span>
-                        <span class="set-txt"><b>تخفيف المؤثرات <span class="set-beta">تجريبي</span></b><small>يبرز صوت المنشد ويخفف المؤثرات والأصوات الخلفية في كل المشغلات</small></span>
+                        <span class="set-txt"><b>تخفيف المؤثرات <span class="set-beta">تجريبي</span></b><small>يشغّل نسخة المنشد بدون مؤثرات في كل المشغلات، والشارات اللي ما لها نسخة يخفف فيها الأصوات الجانبية</small></span>
                         <span class="set-switch"></span>
                     </button>
                 </div>
