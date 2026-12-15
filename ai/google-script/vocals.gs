@@ -8,7 +8,7 @@ var mvSrtGet_ = typeof doGet === "function" ? doGet : null;
 var mvSrtPost_ = typeof doPost === "function" ? doPost : null;
 
 doGet = function (e) {
-  if (e && e.parameter && e.parameter.vocal) return mvGet_(String(e.parameter.vocal));
+  if (e && e.parameter && e.parameter.vocal) return mvGet_(String(e.parameter.vocal), !!e.parameter.data);
   return mvSrtGet_ ? mvSrtGet_(e) : mvReply_({ ok: true });
 };
 
@@ -43,11 +43,12 @@ function mvLink_(file) {
   return "https://drive.google.com/uc?export=download&id=" + file.getId();
 }
 
-function mvGet_(key) {
+function mvGet_(key, withData) {
   if (!/^[0-9a-f]{64}$/.test(key)) return mvReply_({ ok: false });
   var file = mvFind_(key);
   // الملفات اللي يحفظها Colab تنحفظ خاصة؛ نفتحها لمن معه الرابط أول مرة تنطلب
   if (file && file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  if (file && withData) return mvReply_({ ok: true, data: Utilities.base64Encode(file.getBlob().getBytes()) });
   return mvReply_(file ? { ok: true, url: mvLink_(file) } : { ok: false });
 }
 

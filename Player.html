@@ -1125,13 +1125,17 @@ const VocalFocus = (() => {
   }
   const links = () => { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || "{}"); } catch { return {}; } };
   const remember = (key, u) => { try { const l = links(); l[key] = u; localStorage.setItem(LINKS_KEY, JSON.stringify(l)); } catch {} };
-  async function sharedUrl(url) {
+  // نجيب صوت المنشد الجاهز من Drive عن طريق السكربت (يرجع الملف نفسه)، عشان يشتغل ويتقدّم ويرجع بدون مشاكل روابط Drive
+  async function sharedBlob(url) {
     if (!SHARED) return null;
     try {
       const key = await sharedKey(url);
-      if (links()[key]) return links()[key];
-      const r = await (await fetch(SHARED + "?vocal=" + key, { cache: "no-store" })).json();
-      if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
+      const r = await (await fetch(SHARED + "?vocal=" + key + "&data=1", { cache: "no-store" })).json();
+      if (r && r.ok && r.data) {
+        const bin = atob(r.data), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: "audio/wav" });
+      }
     } catch {}
     return null;
   }
@@ -1280,16 +1284,13 @@ const VocalFocus = (() => {
     }
     try {
       if (!p.vocalUrl) {
-        say(p, BRAND + ' <i class="fa-solid fa-magnifying-glass"></i> نبحث عن صوت المنشد…', true);
-        const ready = await sharedUrl(p.originalUrl);
-        if (ready) { p.vocalUrl = ready; localDrop(p.originalUrl); }
+        const kept = await localGet(p.originalUrl);
+        if (kept) p.vocalUrl = URL.createObjectURL(kept);
       }
       if (!p.vocalUrl) {
-        const kept = await localGet(p.originalUrl);
-        if (kept) {
-          p.vocalUrl = URL.createObjectURL(kept);
-          upload(p.originalUrl, kept).then((u) => { if (u) localDrop(p.originalUrl); });
-        }
+        say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-down"></i> نجيب صوت المنشد…', true);
+        const ready = await sharedBlob(p.originalUrl);
+        if (ready) { await localPut(p.originalUrl, ready); p.vocalUrl = URL.createObjectURL(ready); }
       }
       if (!p.vocalUrl) {
         if (!canStart()) { say(p, BRAND + ` <i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
@@ -1298,9 +1299,9 @@ const VocalFocus = (() => {
         if (p.audio.paused && !p.wantNow) { say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
         const blob = await separate(p);
         say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-up"></i> حفظ صوت المنشد للجميع…', true);
-        const shared = await upload(p.originalUrl, blob);
-        if (!shared) await localPut(p.originalUrl, blob);
-        p.vocalUrl = shared || URL.createObjectURL(blob);
+        await upload(p.originalUrl, blob);
+        await localPut(p.originalUrl, blob);
+        p.vocalUrl = URL.createObjectURL(blob);
       }
       if (!enabled()) return apply(p);
       setSrc(p, p.vocalUrl);
