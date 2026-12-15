@@ -179,8 +179,8 @@ async function loadModel() {
   if (buf && hit.headers.get("x-sha256") !== MODEL_SHA256 && await sha256Hex(buf) !== MODEL_SHA256) { buf = null; if (cache) await cache.delete(MODEL_URL).catch(() => {}); }
   if (!buf) buf = await downloadModel(cache);
   const tryEP = async (ep) => ort.InferenceSession.create(buf, { executionProviders: [ep], graphOptimizationLevel: "all" });
-  // في الجوال نستخدم المعالج بدل كرت الشاشة: WebGPU يزاحم رسم الشاشة ويعلّق الجهاز
-  if ("gpu" in navigator && !LITE) { try { return { session: await tryEP("webgpu"), ep: "webgpu" }; } catch (e) {} }
+  // كرت الشاشة أسرع بكثير من المعالج (حتى في الجوال)، ونريّحه بين الأجزاء حتى ما يعلّق الشاشة
+  if ("gpu" in navigator) { try { return { session: await tryEP("webgpu"), ep: "webgpu" }; } catch (e) {} }
   return { session: await tryEP("wasm"), ep: "wasm" };
 }
 
@@ -223,7 +223,7 @@ self.onmessage = async (e) => {
         outV[o] = (cL[TRIM + i] + cR[TRIM + i]) * 0.5 * COMPENSATE;
       }
       post({ type: "status", stage: "separate", progress: (c + 1) / chunks, ep });
-      await rest(LITE ? 400 : 40);
+      await rest(LITE ? (ep === "webgpu" ? 300 : 150) : 40);
     }
     post({ type: "done", vocals: outV }, [outV.buffer]);
   } catch (err) {
