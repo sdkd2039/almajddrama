@@ -855,6 +855,7 @@ body.translation-focus-lock .translation-area.translation-focus {
 }
 .ai-vocal-chip{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 10px;width:max-content;max-width:100%;padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:700;color:#a5f3fc;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35)}
 .ai-vocal-chip[hidden]{display:none}
+.ai-vocal-chip .ai-brand{background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;margin-left:4px}
 .ai-vocal-chip.busy{animation:aiPulse 1.6s ease-in-out infinite}
 @keyframes aiPulse{50%{opacity:.6}}
 </style>
@@ -1112,11 +1113,25 @@ const VocalFocus = (() => {
   const enabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
   const cacheKey = (url) => new URL("__ai_vocals__/" + encodeURIComponent(url), location.href).href;
 
-  async function fromCache(url) {
-    try { const c = await caches.open(CACHE); const r = await c.match(cacheKey(url)); return r ? await r.blob() : null; } catch { return null; }
+  // مخزن «دراما المجد AI» المشترك على Cloudflare: الشارة تنعزل مرة وحدة لكل الزوار، وما تاخذ مساحة من أجهزتهم
+  const SHARED = "https://majd-vocals.sultan2021alamoudi.workers.dev/v/";
+  async function sharedKey(url) {
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
+    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
-  async function toCache(url, blob) {
-    try { const c = await caches.open(CACHE); await c.put(cacheKey(url), new Response(blob, { headers: { "Content-Type": "audio/wav" } })); } catch {}
+  async function sharedUrl(url) {
+    try {
+      const u = SHARED + await sharedKey(url);
+      const r = await fetch(u, { method: "HEAD", cache: "no-store" });
+      return r.ok ? u : null;
+    } catch { return null; }
+  }
+  async function upload(url, blob) {
+    try {
+      const u = SHARED + await sharedKey(url);
+      const r = await fetch(u + "?src=" + encodeURIComponent(url), { method: "PUT", headers: { "Content-Type": "audio/wav" }, body: blob });
+      return r.ok ? u : null;
+    } catch { return null; }
   }
 
   function wav(mono, rate) {
@@ -1187,7 +1202,7 @@ const VocalFocus = (() => {
     p.job = (async () => {
       const run = async () => {
         if (!canStart()) throw Object.assign(new Error("quota"), { quota: true });
-        say(p, '<i class="fa-solid fa-wand-magic-sparkles"></i> تجهيز صوت المنشد…', true);
+        say(p, BRAND + ' <i class="fa-solid fa-wand-magic-sparkles"></i> تجهيز صوت المنشد…', true);
         const res = await fetch(p.originalUrl);
         if (!res.ok) throw new Error("audio");
         const ctx = new OfflineAudioContext(2, 1, 44100);
@@ -1201,9 +1216,9 @@ const VocalFocus = (() => {
               const m = e.data;
               if (m.type === "status") {
                 const pct = Math.round(m.progress * 100);
-                say(p, m.stage === "model"
-                  ? `<i class="fa-solid fa-download"></i> تحميل الذكاء الاصطناعي (مرة وحدة) ${pct}%`
-                  : `<i class="fa-solid fa-wand-magic-sparkles"></i> عزل صوت المنشد ${pct}%`, true);
+                say(p, BRAND + (m.stage === "model"
+                  ? ` <i class="fa-solid fa-download"></i> تجهيز الذكاء الاصطناعي (مرة وحدة) ${pct}%`
+                  : ` <i class="fa-solid fa-wand-magic-sparkles"></i> عزل صوت المنشد ${pct}%`), true);
               } else if (m.type === "done") resolve(m.vocals);
               else if (m.type === "error") reject(new Error(m.message));
             };
@@ -1213,7 +1228,6 @@ const VocalFocus = (() => {
           const small = await compact(vocals);
           const blob = wav(small.data, small.rate);
           spend();
-          await toCache(p.originalUrl, blob);
           return blob;
         } finally { worker.terminate(); }
       };
@@ -1223,6 +1237,7 @@ const VocalFocus = (() => {
     try { return await p.job; } finally { p.job = null; }
   }
 
+  const BRAND = '<b class="ai-brand">دراما المجد AI</b>';
   async function apply(p) {
     if (!enabled()) {
       if (p.vocalUrl) setSrc(p, p.originalUrl);
@@ -1230,20 +1245,24 @@ const VocalFocus = (() => {
       return;
     }
     try {
-      let blob = p.blob || await fromCache(p.originalUrl);
-      if (!blob) {
-        if (!canStart()) { say(p, `<i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
-        if (p.audio.paused && !p.wantNow) { say(p, '<i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
-        blob = await separate(p);
+      if (!p.vocalUrl) {
+        say(p, BRAND + ' <i class="fa-solid fa-magnifying-glass"></i> نبحث عن صوت المنشد…', true);
+        const ready = await sharedUrl(p.originalUrl);
+        if (ready) p.vocalUrl = ready;
       }
-      p.blob = blob;
+      if (!p.vocalUrl) {
+        if (!canStart()) { say(p, BRAND + ` <i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
+        if (p.audio.paused && !p.wantNow) { say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
+        const blob = await separate(p);
+        say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-up"></i> حفظ صوت المنشد للجميع…', true);
+        p.vocalUrl = (await upload(p.originalUrl, blob)) || URL.createObjectURL(blob);
+      }
       if (!enabled()) return apply(p);
-      p.vocalUrl = p.vocalUrl || URL.createObjectURL(blob);
       setSrc(p, p.vocalUrl);
-      say(p, '<i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
+      say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
     } catch (e) {
       if (e && e.quota) return apply(p);
-      say(p, '<i class="fa-solid fa-triangle-exclamation"></i> تعذّر عزل صوت المنشد على هذا الجهاز');
+      say(p, BRAND + ' <i class="fa-solid fa-triangle-exclamation"></i> تعذّر عزل صوت المنشد على هذا الجهاز');
       console.warn("vocal focus:", e);
     }
   }
