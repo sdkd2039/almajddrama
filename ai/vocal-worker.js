@@ -185,6 +185,19 @@ async function loadModel() {
 }
 
 self.onmessage = async (e) => {
+  // تحميل مسبق فقط (من الإعدادات): ننزّل النموذج ونتأكد إنه سليم ونحفظه
+  if (e.data && e.data.preload) {
+    try {
+      const cache = await caches.open(MODEL_CACHE).catch(() => null);
+      const hit = cache && await cache.match(MODEL_URL);
+      if (!(hit && hit.headers.get("x-sha256") === MODEL_SHA256)) {
+        caches.delete("majd-ai-models-v1").catch(() => {}); caches.delete("majd-ai-parts-v1").catch(() => {}); caches.delete("majd-ai-parts-v2").catch(() => {});
+        await downloadModel(cache);
+      }
+      post({ type: "ready" });
+    } catch (err) { post({ type: "error", message: String(err && err.message || err) }); }
+    return;
+  }
   const { left, right } = e.data;
   try {
     const { session, ep } = await loadModel();

@@ -1771,7 +1771,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                     </button>
                     <button type="button" class="set-row" id="setAiDownload">
                         <span class="set-ic" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"><i class="fa-solid fa-cloud-arrow-down"></i></span>
-                        <span class="set-txt"><b>تحميل دراما المجد AI</b><small id="aiDlNote">حمّله مرة وحدة على دفعات (67 ميقا)، وتكمّل من مكانك لو انقطع النت</small><span class="ai-dl-bar" hidden><i></i></span></span>
+                        <span class="set-txt"><b>تحميل دراما المجد AI</b><small id="aiDlNote">حمّله مرة وحدة (67 ميقا) عشان يبدأ العزل في المشغلات فورًا</small><span class="ai-dl-bar" hidden><i></i></span></span>
                         <span class="ai-dl-state" id="aiDlState"><i class="fa-solid fa-download"></i></span>
                     </button>
                 </div>
@@ -3047,96 +3047,45 @@ async function runSmartSearch() {
             });
         });
 
-        // تحميل نموذج دراما المجد AI على دفعات (يكمّل من مكانه)، ويُحفظ بنفس مكان المشغّل بعد التأكد إنه سليم
+        // تحميل دراما المجد AI مسبقًا من الإعدادات: نفس طريقة المشغّل، مع التأكد إن الملف سليم قبل حفظه
         (function () {
             const URL_ = 'https://huggingface.co/seanghay/uvr_models/resolve/main/Kim_Vocal_2.onnx';
             const SHA = 'ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b';
-            const MODEL_CACHE = 'majd-ai-models-v2', PARTS = 'majd-ai-parts-v2';
-            const EST = 66800000, CHUNK = 4 * 1024 * 1024, N_EST = Math.ceil(EST / CHUNK);
-            try { caches.delete('majd-ai-models-v1'); caches.delete('majd-ai-parts-v1'); } catch (e) {}
+            const MODEL_CACHE = 'majd-ai-models-v2';
+            try { caches.delete('majd-ai-models-v1'); caches.delete('majd-ai-parts-v1'); caches.delete('majd-ai-parts-v2'); } catch (e) {}
             const row = document.getElementById('setAiDownload'), note = document.getElementById('aiDlNote');
             const st = document.getElementById('aiDlState'), bar = row.querySelector('.ai-dl-bar'), fill = bar.querySelector('i');
-            const partKey = (i) => URL_ + '#part-' + i;
-            const pctOf = (n) => Math.min(99, Math.round(n / N_EST * 100));
-            let busy = false, stop = false;
+            let worker = null;
             const show = (pct, text, state, ok) => {
                 bar.hidden = pct == null; if (pct != null) fill.style.width = pct + '%';
                 if (text) note.textContent = text;
                 st.innerHTML = state; st.classList.toggle('ok', !!ok);
             };
-            const sha = async (blob) => { const d = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); };
-            const ready = async () => { try { return !!(await (await caches.open(MODEL_CACHE)).match(URL_)); } catch (e) { return false; } };
-            async function have() { try { const c = await caches.open(PARTS); let n = 0; while (await c.match(partKey(n))) n++; return n; } catch (e) { return 0; } }
+            const ready = async () => { try { const r = await (await caches.open(MODEL_CACHE)).match(URL_); return !!(r && r.headers.get('x-sha256') === SHA); } catch (e) { return false; } };
             async function refresh() {
-                if (!('caches' in window)) { row.hidden = true; return; }
+                if (!('caches' in window) || !window.Worker) { row.hidden = true; return; }
+                if (worker) return;
                 if (await ready()) return show(null, 'جاهز على جهازك، والعزل يبدأ فورًا بدون انتظار التحميل', '<i class="fa-solid fa-circle-check"></i>', true);
-                const n = await have();
-                if (n) show(pctOf(n), `محمّل ${pctOf(n)}%، اضغط للإكمال من مكانك`, '<i class="fa-solid fa-play"></i>');
-                else show(null, 'حمّله مرة وحدة على دفعات (67 ميقا)، وتكمّل من مكانك لو انقطع النت', '<i class="fa-solid fa-download"></i>');
+                show(null, 'حمّله مرة وحدة (67 ميقا) عشان يبدأ العزل في المشغلات فورًا', '<i class="fa-solid fa-download"></i>');
             }
-            async function finish(blob) {
-                show(99, 'نتأكد إن الملف سليم…', '99%');
-                if (await sha(blob) !== SHA) { await caches.delete(PARTS); throw new Error('damaged'); }
-                await (await caches.open(MODEL_CACHE)).put(URL_, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream', 'x-sha256': SHA } }));
-                await caches.delete(PARTS);
-            }
-            // تحميل متصل واحد، ونحفظه على دفعات (كل 4 ميقا) عشان لو انقطع نكمّل من آخر دفعة
-            async function stream(from, c, startIndex) {
-                const ctl = new AbortController();
-                let idle; const kick = () => { clearTimeout(idle); idle = setTimeout(() => ctl.abort(), 25000); };
-                kick();
-                const r = await fetch(URL_, { signal: ctl.signal, headers: from ? { Range: `bytes=${from}-` } : {} });
-                if (from && r.status !== 206) { ctl.abort(); clearTimeout(idle); return 'restart'; }
-                if (!r.ok) { clearTimeout(idle); throw new Error('HTTP ' + r.status); }
-                const reader = r.body.getReader();
-                let buf = [], size = 0, idx = startIndex, got = from;
-                try {
-                    for (;;) {
-                        if (stop) { reader.cancel(); return 'stopped'; }
-                        const { done, value } = await reader.read(); kick();
-                        if (done) break;
-                        buf.push(value); size += value.length; got += value.length;
-                        if (size >= CHUNK) {
-                            const all = new Blob(buf); await c.put(partKey(idx++), new Response(all.slice(0, CHUNK)));
-                            const rest = all.slice(CHUNK); buf = rest.size ? [rest] : []; size = rest.size;
-                        }
-                        const pct = Math.min(98, Math.round(got / EST * 100));
-                        show(pct, `جاري التحميل ${pct}%، اضغط للإيقاف المؤقت`, `${pct}%`);
-                    }
-                    if (size) await c.put(partKey(idx++), new Response(new Blob(buf), { headers: { 'x-last': '1' } }));
-                    else if (idx > 0) { const lastPart = await c.match(partKey(idx - 1)); await c.put(partKey(idx - 1), new Response(await lastPart.blob(), { headers: { 'x-last': '1' } })); }
-                    return idx;
-                } finally { clearTimeout(idle); }
-            }
-            async function download() {
-                busy = true; stop = false;
-                try {
-                    let c = await caches.open(PARTS);
-                    let n = await have();
-                    const lastKept = n ? await c.match(partKey(n - 1)) : null;
-                    let count = lastKept && lastKept.headers.get('x-last') ? n : null;
-                    if (count == null) {
-                        let res;
-                        try { res = await stream(n * CHUNK, c, n); } catch (err) { if (!n) throw err; res = 'restart'; } // لو التكملة علّقت نبدأ من جديد
-                        if (res === 'restart') { await caches.delete(PARTS); c = await caches.open(PARTS); res = await stream(0, c, 0); }
-                        if (res === 'stopped') { await refresh(); return; }
-                        count = res;
-                    }
-                    const parts = [];
-                    for (let k = 0; k < count; k++) parts.push(await (await c.match(partKey(k))).blob());
-                    await finish(new Blob(parts));
-                    await refresh();
-                } catch (e) {
-                    console.warn('ai download:', e);
-                    const n = await have();
-                    show(n ? pctOf(n) : null, e && e.message === 'damaged' ? 'الملف وصل ناقص، اضغط لإعادة التحميل' : 'انقطع التحميل، اضغط للإكمال من مكانك', '<i class="fa-solid fa-rotate-right"></i>');
-                } finally { busy = false; }
+            function download() {
+                show(0, 'جاري التحميل 0%، اضغط للإلغاء', '0%');
+                worker = new Worker(new URL('ai/vocal-worker.js', location.href), { type: 'module' });
+                const end = () => { try { worker.terminate(); } catch (e) {} worker = null; };
+                worker.onmessage = (e) => {
+                    const m = e.data;
+                    if (m.type === 'status') { const pct = Math.min(99, Math.round(m.progress * 100)); show(pct, pct >= 99 ? 'نتأكد إن الملف سليم…' : `جاري التحميل ${pct}%، اضغط للإلغاء`, `${pct}%`); }
+                    else if (m.type === 'ready') { end(); refresh(); }
+                    else if (m.type === 'error') { end(); console.warn('ai download:', m.message); show(null, 'انقطع التحميل، اضغط للمحاولة مرة ثانية', '<i class="fa-solid fa-rotate-right"></i>'); }
+                };
+                worker.onerror = () => { end(); show(null, 'تعذّر التحميل على هذا الجهاز، اضغط للمحاولة مرة ثانية', '<i class="fa-solid fa-rotate-right"></i>'); };
+                worker.postMessage({ preload: true });
             }
             row.addEventListener('click', async () => {
-                if (busy) { stop = true; note.textContent = 'يوقف بعد الدفعة الحالية…'; return; }
+                if (worker) { try { worker.terminate(); } catch (e) {} worker = null; return refresh(); }
                 if (await ready()) {
                     if (confirm('تبي تحذف دراما المجد AI من جهازك وتفضّي 67 ميقا؟ تقدر تحمّله مرة ثانية متى ما بغيت.')) {
-                        try { await caches.delete(MODEL_CACHE); await caches.delete(PARTS); } catch (e) {}
+                        try { await caches.delete(MODEL_CACHE); } catch (e) {}
                         refresh();
                     }
                     return;
@@ -3144,7 +3093,7 @@ async function runSmartSearch() {
                 download();
             });
             refresh();
-            document.getElementById('settingsBtn').addEventListener('click', () => { if (!busy) refresh(); });
+            document.getElementById('settingsBtn').addEventListener('click', refresh);
         })();
 
         // يظهر «تثبيت التطبيق» فقط إذا الموقع قابل للتثبيت ولم يُثبَّت بعد
