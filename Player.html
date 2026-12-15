@@ -1117,8 +1117,10 @@ const VocalFocus = (() => {
   // الشارة تنعزل مرة وحدة لأول زائر، وبعدها كل الزوار يسمعونها جاهزة بدون تحميل ولا انتظار
   const SHARED = "https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec"; // سكربت «دراما المجد» (ملف vocals.gs)
   const LINKS_KEY = "majd_ai_shared_links";
+  // المفتاح من الرابط بعد فك الترميز، عشان يطابق اللي يحفظه Colab مهما اختلف ترميز الحروف العربية
+  const plainUrl = (url) => { try { return decodeURIComponent(url); } catch { return url; } };
   async function sharedKey(url) {
-    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(plainUrl(url)));
     return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
   const links = () => { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || "{}"); } catch { return {}; } };
@@ -1139,7 +1141,7 @@ const VocalFocus = (() => {
       const key = await sharedKey(url);
       const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(blob); });
       // بدون Content-Type مخصص حتى يكون الطلب بسيط وما يحتاج إذن مسبق من المتصفح
-      const r = await (await fetch(SHARED, { method: "POST", body: JSON.stringify({ vocals: true, key, src: url, data }) })).json();
+      const r = await (await fetch(SHARED, { method: "POST", body: JSON.stringify({ vocals: true, key, src: plainUrl(url), data }) })).json();
       if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
     } catch {}
     return null;
@@ -1171,6 +1173,7 @@ const VocalFocus = (() => {
   const QUOTA_KEY = "majd_ai_quota";
   const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   const LIMIT = weak ? 1 : 3;
+  const PHONE = (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
   function quota() {
     let q = {}; try { q = JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}"); } catch {}
@@ -1290,6 +1293,8 @@ const VocalFocus = (() => {
       }
       if (!p.vocalUrl) {
         if (!canStart()) { say(p, BRAND + ` <i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
+        // الجوالات ما تعزل بنفسها (بطيء ويعلّق): تنتظر النسخة الجاهزة من Google
+        if (PHONE) { say(p, BRAND + ' <i class="fa-solid fa-clock"></i> صوت المنشد لهالشارة يتجهّز قريب، وتسمع الأصلية حاليًا'); return; }
         if (p.audio.paused && !p.wantNow) { say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
         const blob = await separate(p);
         say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-up"></i> حفظ صوت المنشد للجميع…', true);

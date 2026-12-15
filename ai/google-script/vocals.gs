@@ -46,6 +46,8 @@ function mvLink_(file) {
 function mvGet_(key) {
   if (!/^[0-9a-f]{64}$/.test(key)) return mvReply_({ ok: false });
   var file = mvFind_(key);
+  // الملفات اللي يحفظها Colab تنحفظ خاصة؛ نفتحها لمن معه الرابط أول مرة تنطلب
+  if (file && file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return mvReply_(file ? { ok: true, url: mvLink_(file) } : { ok: false });
 }
 
