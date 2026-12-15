@@ -301,14 +301,16 @@
 
         /* معدودات (عام): أربع لقطات من أقسام الموقع */
         .a-numb { --k:#e2e8f0; background:#0b0b0d; }
-        .a-numb .strips { position:absolute; left:0; top:0; bottom:0; width:66%; display:grid; grid-template-columns:repeat(4,1fr); gap:.5cqw; transform:skewX(-8deg) translateX(4%); }
-        .a-numb .strips div { position:relative; background-size:cover; background-position:center; overflow:hidden; }
-        .a-numb .strips div::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,.18); }
-        .a-numb .strips img, .a-numb .strips svg { position:absolute; left:50%; top:50%; width:88%; transform:translate(-50%,-50%) skewX(8deg); z-index:1; filter:drop-shadow(0 .4cqw 1cqw #000); }
-        .a-numb .strips small { top:auto; }
-        .a-numb .strips small { position:absolute; left:0; right:0; bottom:8%; z-index:1; text-align:center; transform:skewX(8deg); font-size:max(9px,2.2cqw); font-weight:900; color:#fff; text-shadow:0 .3cqw .8cqw #000; }
-        .a-numb .shade { background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(11,11,13,.8) 52%,rgba(11,11,13,.98) 66%); }
-        .a-numb .strips div { filter:brightness(1.3) saturate(1.1); }
+        .a-numb .strips { position:absolute; left:3%; top:7%; bottom:7%; width:47%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:1.4cqw; direction:ltr; }
+        .a-numb .strips div { position:relative; border-radius:2cqw; background-size:cover; background-position:center; overflow:hidden; box-shadow:0 1cqw 3cqw rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.12); }
+        .a-numb .strips div::after { content:''; position:absolute; inset:0; background:radial-gradient(circle,rgba(0,0,0,.05),rgba(0,0,0,.45)); }
+        .a-numb .strips img, .a-numb .strips svg { position:absolute; left:50%; top:46%; width:78%; max-height:62%; object-fit:contain; transform:translate(-50%,-50%); z-index:1; filter:drop-shadow(0 .4cqw 1cqw #000); }
+        .a-numb .strips svg { width:46%; }
+        .a-numb .strips small { position:absolute; left:0; right:0; bottom:8%; z-index:1; text-align:center; font-size:max(9px,2cqw); font-weight:900; color:#fff; text-shadow:0 .3cqw .8cqw #000; }
+        .a-numb .shade { background:radial-gradient(circle at 80% 50%,rgba(40,40,48,.6),transparent 60%); }
+        .a-numb .copy { width:46% !important; }
+        @media (max-width:600px) { .a-numb .sub { display:none; } .a-numb h3 { font-size:6.4cqw; } }
+        .a-numb .strips div { filter:brightness(1.2) saturate(1.1); }
         .a-numb .play { background:#fff; }
 
         /* المتبقي: عدّ تنازلي للمناسبة القادمة */
@@ -2772,7 +2774,7 @@ async function runSmartSearch() {
         const FG = 'https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/';
         const MAJD = 'https://almajdtv.com/media/almajd-logo.png';
         const SEEN = 'https://play-lh.googleusercontent.com/v0Y09f0Aa8Ke0sBDd5fXSLvgzkdEgEPxdPaUarkSsmHVo4WjSxGeFBAJKebzBB5oRFqMhnoTw4hKy4ClMB1C';
-        const NUM = FG + 'numbered256.png', VOC = FG + 'Vocal%20Gronas%201.png';
+        const NUM = 'ads/numbered-icon.png', VOC = FG + 'Vocal%20Gronas%201.png';
         const RECEIVER = 'ads/majd9-receiver.png';
 
         const AD = 'ads/';
@@ -2802,7 +2804,7 @@ async function runSmartSearch() {
                    <div class="copy" style="width:52%"><div class="brand"><img src="${SEEN}" alt="سين"><span>تطبيق سين</span></div>
                    <h3>مسلسلاتك المفضلة<br>كاملة.. بدون انتظار</h3>
                    <div class="row"><span class="play"><i class="fa-solid fa-download"></i> حمّل التطبيق</span><span class="tag"><i class="fa-brands fa-google-play"></i>Google Play و App Store</span></div></div>` },
-            { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:true, cta:'ادخل معدودات',
+            { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'ادخل معدودات',
               title:'معدودات.. تلاوات وأذكار وعدادات المناسبات وبث الحرمين', cls:'cin a-numb',
               art:`<div class="strips"><div style="background-image:url('${AD}bg-eid-fitr.jpg')"><img src="${FG}telawat.png" alt="تلاوات"></div><div style="background-image:url('${AD}bg-ramadan.jpg')"><img src="${RES_LOGO}" alt="المتبقي"></div><div style="background-image:url('${AD}bg-morning.jpg')"><img src="${DHIKR_LOGO}" alt="الذكر"></div><div style="background-image:url('${AD}bg-hajj.jpg')"><svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-label="بث مباشر"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M38 14a30 30 0 0 0 0 42"/><path d="M82 14a30 30 0 0 1 0 42"/><path d="M27 4a45 45 0 0 0 0 62" opacity=".6"/><path d="M93 4a45 45 0 0 1 0 62" opacity=".6"/></g><circle cx="60" cy="35" r="10" fill="#ef4444"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle></svg><small><span style="background:#ef4444;padding:.2em .6em;border-radius:.3em">● مباشر</span></small></div></div><span class="shade"></span>
                    <div class="copy"><div class="brand"><img class="wm" src="${NUM_LOGO}" alt="معدودات"></div>
@@ -2810,7 +2812,7 @@ async function runSmartSearch() {
                    <h3>رفيقك اليومي<br>في مكان واحد</h3>
                    <p class="sub">تلاوات تسمعها وتحمّلها، أذكار الصباح والمساء بعدّاد، المتبقي على المناسبات، وبث الحرمين مباشر.</p>
                    <div class="row"><span class="play"><i class="fa-solid fa-arrow-left"></i> ادخل معدودات</span><span class="tag"><i class="fa-solid fa-tv"></i>متوفر للتلفزيون</span></div></div>` },
-            nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:true, cta:'تابع العد',
+            nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'تابع العد',
               title:`المتبقي على ${nextEvent.short}.. عدّاد حي في معدودات`, cls:'cin a-res',
               art:`<div class="scene slow" style="background-image:url('${nextEvent.bg}')"></div><span class="shade"></span>
                    <div class="copy"><div class="brand"><img class="wm" src="${RES_LOGO}" alt="المتبقي"></div>
