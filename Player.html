@@ -1207,6 +1207,13 @@ const VocalFocus = (() => {
     const host = p.audio.parentElement.querySelector(".audio-player") || p.audio.parentElement;
     const el = document.createElement("div");
     el.className = "ai-vocal-chip"; el.hidden = true;
+    // الضغط على الشريط يبدّل هالمشغل بين صوت المنشد والنسخة الأصلية (بدون ما يغيّر الإعداد العام)
+    el.addEventListener("click", () => {
+      if (!p.vocalUrl) return;
+      p.original = !p.original;
+      setSrc(p, p.original ? p.originalUrl : p.vocalUrl);
+      showMode(p);
+    });
     host.prepend(el);
     return (p.chip = el);
   }
@@ -1216,6 +1223,12 @@ const VocalFocus = (() => {
     el.hidden = false; el.innerHTML = html; el.classList.toggle("busy", !!busy);
   }
 
+  function showMode(p) {
+    say(p, p.original
+      ? BRAND + ' <i class="fa-solid fa-music"></i> النسخة الأصلية <small style="opacity:.75">· اضغط لصوت المنشد</small>'
+      : BRAND + ' <i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط <small style="opacity:.75">· اضغط للأصلية</small>');
+    p.chip.style.cursor = "pointer";
+  }
   function setSrc(p, url) {
     const a = p.audio;
     if (a.src === url) return;
@@ -1279,6 +1292,7 @@ const VocalFocus = (() => {
   async function apply(p) {
     if (!enabled()) {
       if (p.vocalUrl) setSrc(p, p.originalUrl);
+      p.original = false; if (p.chip) p.chip.style.cursor = "";
       say(p, "");
       return;
     }
@@ -1304,8 +1318,8 @@ const VocalFocus = (() => {
         p.vocalUrl = URL.createObjectURL(blob);
       }
       if (!enabled()) return apply(p);
-      setSrc(p, p.vocalUrl);
-      say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
+      setSrc(p, p.original ? p.originalUrl : p.vocalUrl);
+      showMode(p);
     } catch (e) {
       if (e && e.quota) return apply(p);
       const why = String((e && e.message) || e || "").slice(0, 80).replace(/[<>&]/g, "");

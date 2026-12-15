@@ -1769,11 +1769,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                         <span class="set-txt"><b>تخفيف المؤثرات <span class="set-beta">AI</span></b><small>اعزل الخلفية والمؤثرات وخلّ صوت المنشد بس، في كل المشغلات، بتقنية دراما المجد AI</small></span>
                         <span class="set-switch"></span>
                     </button>
-                    <button type="button" class="set-row" id="setAiDownload">
-                        <span class="set-ic" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"><i class="fa-solid fa-cloud-arrow-down"></i></span>
-                        <span class="set-txt"><b>تحميل دراما المجد AI</b><small id="aiDlNote">حمّله مرة وحدة (67 ميقا) عشان يبدأ العزل في المشغلات فورًا</small><span class="ai-dl-bar" hidden><i></i></span></span>
-                        <span class="ai-dl-state" id="aiDlState"><i class="fa-solid fa-download"></i></span>
-                    </button>
+
                 </div>
             </div>
 
@@ -3047,54 +3043,8 @@ async function runSmartSearch() {
             });
         });
 
-        // تحميل دراما المجد AI مسبقًا من الإعدادات: نفس طريقة المشغّل، مع التأكد إن الملف سليم قبل حفظه
-        (function () {
-            const URL_ = 'https://huggingface.co/seanghay/uvr_models/resolve/main/Kim_Vocal_2.onnx';
-            const SHA = 'ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b';
-            const MODEL_CACHE = 'majd-ai-models-v2';
-            try { caches.delete('majd-ai-models-v1'); caches.delete('majd-ai-parts-v1'); caches.delete('majd-ai-parts-v2'); } catch (e) {}
-            const row = document.getElementById('setAiDownload'), note = document.getElementById('aiDlNote');
-            const st = document.getElementById('aiDlState'), bar = row.querySelector('.ai-dl-bar'), fill = bar.querySelector('i');
-            let worker = null;
-            const show = (pct, text, state, ok) => {
-                bar.hidden = pct == null; if (pct != null) fill.style.width = pct + '%';
-                if (text) note.textContent = text;
-                st.innerHTML = state; st.classList.toggle('ok', !!ok);
-            };
-            const ready = async () => { try { const r = await (await caches.open(MODEL_CACHE)).match(URL_); return !!(r && r.headers.get('x-sha256') === SHA); } catch (e) { return false; } };
-            async function refresh() {
-                if (!('caches' in window) || !window.Worker) { row.hidden = true; return; }
-                if (worker) return;
-                if (await ready()) return show(null, 'جاهز على جهازك، والعزل يبدأ فورًا بدون انتظار التحميل', '<i class="fa-solid fa-circle-check"></i>', true);
-                show(null, 'حمّله مرة وحدة (67 ميقا) عشان يبدأ العزل في المشغلات فورًا', '<i class="fa-solid fa-download"></i>');
-            }
-            function download() {
-                show(0, 'جاري التحميل 0%، اضغط للإلغاء', '0%');
-                worker = new Worker(new URL('ai/vocal-worker.js', location.href), { type: 'module' });
-                const end = () => { try { worker.terminate(); } catch (e) {} worker = null; };
-                worker.onmessage = (e) => {
-                    const m = e.data;
-                    if (m.type === 'status') { const pct = Math.min(99, Math.round(m.progress * 100)); show(pct, pct >= 99 ? 'نتأكد إن الملف سليم…' : `جاري التحميل ${pct}%، اضغط للإلغاء`, `${pct}%`); }
-                    else if (m.type === 'ready') { end(); refresh(); }
-                    else if (m.type === 'error') { end(); console.warn('ai download:', m.message); show(null, 'انقطع التحميل، اضغط للمحاولة مرة ثانية', '<i class="fa-solid fa-rotate-right"></i>'); }
-                };
-                worker.onerror = () => { end(); show(null, 'تعذّر التحميل على هذا الجهاز، اضغط للمحاولة مرة ثانية', '<i class="fa-solid fa-rotate-right"></i>'); };
-                worker.postMessage({ preload: true });
-            }
-            row.addEventListener('click', async () => {
-                if (worker) { try { worker.terminate(); } catch (e) {} worker = null; return refresh(); }
-                if (await ready()) {
-                    if (confirm('تبي تحذف دراما المجد AI من جهازك وتفضّي 67 ميقا؟ تقدر تحمّله مرة ثانية متى ما بغيت.')) {
-                        try { await caches.delete(MODEL_CACHE); } catch (e) {}
-                        refresh();
-                    }
-                    return;
-                }
-                download();
-            });
-            refresh();
-            document.getElementById('settingsBtn').addEventListener('click', refresh);
-        })();
+        // دراما المجد AI صار يجهّز صوت المنشد على Google، فما نحتاج نموذج الذكاء الاصطناعي على الجوال: نفضّي مساحته
+        try { if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) ['majd-ai-models-v1','majd-ai-models-v2','majd-ai-parts-v1','majd-ai-parts-v2'].forEach((c) => caches.delete(c)); } catch (e) {}
 
         // يظهر «تثبيت التطبيق» فقط إذا الموقع قابل للتثبيت ولم يُثبَّت بعد
         const installRow = document.getElementById('setInstall');
