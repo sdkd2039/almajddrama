@@ -1113,25 +1113,36 @@ const VocalFocus = (() => {
   const enabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
   const cacheKey = (url) => new URL("__ai_vocals__/" + encodeURIComponent(url), location.href).href;
 
-  // مخزن «دراما المجد AI» المشترك على Cloudflare: الشارة تنعزل مرة وحدة لكل الزوار، وما تاخذ مساحة من أجهزتهم
-  const SHARED = "https://majd-vocals.sultan2021alamoudi.workers.dev/v/";
+  // مخزن «دراما المجد AI» المشترك على Google Drive (عبر Google Apps Script):
+  // الشارة تنعزل مرة وحدة لأول زائر، وبعدها كل الزوار يسمعونها جاهزة بدون تحميل ولا انتظار
+  const SHARED = ""; // رابط تطبيق الويب من Google Apps Script (ينتهي بـ /exec)
+  const LINKS_KEY = "majd_ai_shared_links";
   async function sharedKey(url) {
     const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
     return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
+  const links = () => { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || "{}"); } catch { return {}; } };
+  const remember = (key, u) => { try { const l = links(); l[key] = u; localStorage.setItem(LINKS_KEY, JSON.stringify(l)); } catch {} };
   async function sharedUrl(url) {
+    if (!SHARED) return null;
     try {
-      const u = SHARED + await sharedKey(url);
-      const r = await fetch(u, { method: "HEAD", cache: "no-store" });
-      return r.ok ? u : null;
-    } catch { return null; }
+      const key = await sharedKey(url);
+      if (links()[key]) return links()[key];
+      const r = await (await fetch(SHARED + "?key=" + key, { cache: "no-store" })).json();
+      if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
+    } catch {}
+    return null;
   }
   async function upload(url, blob) {
+    if (!SHARED) return null;
     try {
-      const u = SHARED + await sharedKey(url);
-      const r = await fetch(u + "?src=" + encodeURIComponent(url), { method: "PUT", headers: { "Content-Type": "audio/wav" }, body: blob });
-      return r.ok ? u : null;
-    } catch { return null; }
+      const key = await sharedKey(url);
+      const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(blob); });
+      // بدون Content-Type مخصص حتى يكون الطلب بسيط وما يحتاج إذن مسبق من المتصفح
+      const r = await (await fetch(SHARED, { method: "POST", body: JSON.stringify({ key, src: url, data }) })).json();
+      if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
+    } catch {}
+    return null;
   }
 
   // نسخة احتياطية على الجهاز (خفيفة) إذا المخزن المشترك غير متاح؛ وأول ما يتوفر ننقلها له
