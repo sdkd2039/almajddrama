@@ -318,8 +318,12 @@
         /* المتبقي: عدّ تنازلي للمناسبة القادمة */
         .a-res { --k:#fde68a; }
         .a-res .shade { background:linear-gradient(90deg,rgba(6,4,2,.05) 0%,rgba(6,4,2,.7) 42%,rgba(6,4,2,.97) 66%),linear-gradient(0deg,rgba(6,4,2,.8),transparent 40%); }
-        .a-res h3 { margin-bottom:1.6cqw; }
-        .a-res .count { margin-bottom:1cqw; display:flex; gap:1.1cqw; direction:ltr; justify-content:flex-end; }
+        .a-res .copy { gap:2.4cqw !important; top:50%; transform:translateY(-50%) !important; }
+        .a-res .brand img.wm { height:7cqw; }
+        .a-res .kicker { margin-top:.6cqw; }
+        .a-res h3 { font-size:5cqw; margin-bottom:1.2cqw; }
+        .a-res .row { margin-top:1.2cqw; }
+        .a-res .count { display:flex; gap:1.6cqw; direction:ltr; justify-content:flex-end; }
         .a-res .count div { width:10cqw; min-width:38px; padding:1cqw 0; border-radius:1.4cqw; background:rgba(253,230,138,.1); border:1px solid rgba(253,230,138,.35); text-align:center; backdrop-filter:blur(4px); }
         .a-res .count b { display:block; font-size:4.6cqw; line-height:1.05; color:#fde68a; font-variant-numeric:tabular-nums; }
         .a-res .count small { font-size:max(8px,1.7cqw); color:#fef3c7; }
@@ -378,6 +382,11 @@
         .a-seen .phones img:nth-child(1) { left:0; transform:translateY(-50%) rotate(-8deg) scale(.9); opacity:.9; }
         .a-seen .phones img:nth-child(2) { left:50%; z-index:2; transform:translate(-50%,-50%); height:96%; }
         .a-seen .phones img:nth-child(3) { right:0; transform:translateY(-50%) rotate(8deg) scale(.9); opacity:.9; }
+        .a-seen .phones img { animation:seenFloat 6s ease-in-out infinite; }
+        .a-seen .phones img:nth-child(1) { --r:-8deg; --s:.9; --x:0; animation-delay:-2s; }
+        .a-seen .phones img:nth-child(2) { --r:0deg; --s:1; --x:-50%; }
+        .a-seen .phones img:nth-child(3) { --r:8deg; --s:.9; --x:0; animation-delay:-4s; }
+        @keyframes seenFloat { 0%,100% { transform:translate(var(--x),-50%) rotate(var(--r)) scale(var(--s)); } 50% { transform:translate(var(--x),-53%) rotate(calc(var(--r) * 1.25)) scale(var(--s)); } }
 
         .a-seen .stores { display:flex; gap:1.4cqw; flex-wrap:wrap; }
         .a-seen .store { display:inline-flex; align-items:center; gap:1.2cqw; background:#000; border:1px solid rgba(255,255,255,.45); border-radius:1.4cqw; padding:.9cqw 2cqw; direction:ltr; box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.45); }
@@ -2855,7 +2864,7 @@ async function runSmartSearch() {
               title:'مكتبة آهات ومؤثرات صوتية خالية من الموسيقى', cls:'cin a-voc',
               art:`<span class="shade"></span>
                    <svg class="beam" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vocG" x1="0" x2="1"><stop offset="0" stop-color="#67e8f9" stop-opacity="0"/><stop offset=".35" stop-color="#67e8f9"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs><path d="M62 34 C 80 14, 92 54, 110 34 S 140 14, 158 34 S 188 54, 206 34" /><path class="b2" d="M62 38 C 82 24, 96 52, 114 38 S 146 22, 164 38 S 194 52, 212 38" /></svg>
-                   <div class="copy"><div class="brand"><img src="${VOC}" alt="آهات صوتية"><span>آهات صوتية</span></div>
+                   <div class="copy">
                    <span class="kicker"><span class="eq"><i></i><i></i><i></i><i></i></span>سمعك بلا ضجيج</span>
                    <h3>آهات ومؤثرات<br><span>بدون موسيقى</span></h3>
                    <span class="line"></span>
