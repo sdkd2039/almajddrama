@@ -3080,37 +3080,49 @@ async function runSmartSearch() {
                 await (await caches.open(MODEL_CACHE)).put(URL_, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream', 'x-sha256': SHA } }));
                 await caches.delete(PARTS);
             }
+            // تحميل متصل واحد، ونحفظه على دفعات (كل 4 ميقا) عشان لو انقطع نكمّل من آخر دفعة
+            async function stream(from, c, startIndex) {
+                const ctl = new AbortController();
+                let idle; const kick = () => { clearTimeout(idle); idle = setTimeout(() => ctl.abort(), 25000); };
+                kick();
+                const r = await fetch(URL_, { signal: ctl.signal, headers: from ? { Range: `bytes=${from}-` } : {} });
+                if (from && r.status !== 206) { ctl.abort(); clearTimeout(idle); return 'restart'; }
+                if (!r.ok) { clearTimeout(idle); throw new Error('HTTP ' + r.status); }
+                const reader = r.body.getReader();
+                let buf = [], size = 0, idx = startIndex, got = from;
+                try {
+                    for (;;) {
+                        if (stop) { reader.cancel(); return 'stopped'; }
+                        const { done, value } = await reader.read(); kick();
+                        if (done) break;
+                        buf.push(value); size += value.length; got += value.length;
+                        if (size >= CHUNK) {
+                            const all = new Blob(buf); await c.put(partKey(idx++), new Response(all.slice(0, CHUNK)));
+                            const rest = all.slice(CHUNK); buf = rest.size ? [rest] : []; size = rest.size;
+                        }
+                        const pct = Math.min(98, Math.round(got / EST * 100));
+                        show(pct, `جاري التحميل ${pct}%، اضغط للإيقاف المؤقت`, `${pct}%`);
+                    }
+                    if (size) await c.put(partKey(idx++), new Response(new Blob(buf), { headers: { 'x-last': '1' } }));
+                    else if (idx > 0) { const lastPart = await c.match(partKey(idx - 1)); await c.put(partKey(idx - 1), new Response(await lastPart.blob(), { headers: { 'x-last': '1' } })); }
+                    return idx;
+                } finally { clearTimeout(idle); }
+            }
             async function download() {
                 busy = true; stop = false;
                 try {
-                    const c = await caches.open(PARTS);
-                    let i = 0;
-                    for (;; i++) {
-                        if (stop) { await refresh(); return; }
-                        const kept = await c.match(partKey(i));
-                        if (kept) { if (kept.headers.get('x-last')) break; continue; }
-                        const from = i * CHUNK, to = from + CHUNK - 1;
-                        const r = await fetch(URL_, { headers: { Range: `bytes=${from}-${to}` } });
-                        if (r.status === 416) { i--; break; } // الملف خلص بالضبط عند الدفعة السابقة
-                        if (r.status === 200) { // الخادم ما يدعم الدفعات: نحمّله دفعة وحدة
-                            const reader = r.body.getReader(), all = []; let got = 0;
-                            for (;;) { const { done, value } = await reader.read(); if (done) break; all.push(new Blob([value])); got += value.length;
-                                const pct = Math.min(98, Math.round(got / EST * 100)); show(pct, `جاري التحميل ${pct}%`, `${pct}%`);
-                                if (stop) { reader.cancel(); await refresh(); return; } }
-                            await finish(new Blob(all)); return refresh();
-                        }
-                        if (r.status !== 206) throw new Error('HTTP ' + r.status);
-                        const part = await r.blob();
-                        const last = part.size < CHUNK;
-                        await c.put(partKey(i), new Response(part, { headers: last ? { 'x-last': '1' } : {} }));
-                        const pct = pctOf(i + 1);
-                        show(pct, `جاري التحميل ${pct}%، اضغط للإيقاف المؤقت`, `${pct}%`);
-                        if (last) break;
-                        await new Promise((ok) => setTimeout(ok, 60)); // نفَس للصفحة بين الدفعات
+                    let c = await caches.open(PARTS);
+                    let n = await have();
+                    const lastKept = n ? await c.match(partKey(n - 1)) : null;
+                    let count = lastKept && lastKept.headers.get('x-last') ? n : null;
+                    if (count == null) {
+                        let res = await stream(n * CHUNK, c, n);
+                        if (res === 'restart') { await caches.delete(PARTS); c = await caches.open(PARTS); res = await stream(0, c, 0); }
+                        if (res === 'stopped') { await refresh(); return; }
+                        count = res;
                     }
-                    // نجمع الدفعات كملفات بدون ما نحمّلها في الذاكرة
                     const parts = [];
-                    for (let k = 0; k <= i; k++) parts.push(await (await c.match(partKey(k))).blob());
+                    for (let k = 0; k < count; k++) parts.push(await (await c.match(partKey(k))).blob());
                     await finish(new Blob(parts));
                     await refresh();
                 } catch (e) {
