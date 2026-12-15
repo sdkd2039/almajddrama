@@ -1099,6 +1099,81 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 </main>
 
 <script>
+/* تخفيف المؤثرات: يبرز صوت المنشد (الوسط) ويخفف الأصوات الجانبية والخلفية.
+   يُفعَّل من «الإعدادات» في الصفحة الرئيسية، ويُحفظ في localStorage تحت majd_vocal_focus. */
+const VocalFocus = (() => {
+  const KEY = "majd_vocal_focus";
+  const players = new Set();
+  let ctx = null;
+  const enabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
+
+  function build(p) {
+    if (p.graph || p.failed) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(p.audio);
+      const dry = ctx.createGain();
+      const mid = ctx.createGain();            // دمج القناتين = صوت الوسط حيث يكون المنشد غالبًا
+      mid.channelCount = 1; mid.channelCountMode = "explicit"; mid.channelInterpretation = "speakers";
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 140; hp.Q.value = .7;
+      const presence = ctx.createBiquadFilter(); presence.type = "peaking"; presence.frequency.value = 2600; presence.Q.value = .9; presence.gain.value = 3.5;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7800; lp.Q.value = .7;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -22; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .2;
+      const wet = ctx.createGain();
+      src.connect(dry).connect(ctx.destination);
+      src.connect(mid); mid.connect(hp).connect(presence).connect(lp).connect(comp).connect(wet).connect(ctx.destination);
+      p.graph = { dry, wet };
+      apply(p, true);
+    } catch (e) { p.failed = true; }
+  }
+
+  function apply(p, instant) {
+    if (!p.graph) return;
+    const on = enabled(), t = ctx.currentTime, d = instant ? 0 : .25;
+    p.graph.dry.gain.cancelScheduledValues(t); p.graph.wet.gain.cancelScheduledValues(t);
+    p.graph.dry.gain.setTargetAtTime(on ? 0 : 1, t, d / 3 || .001);
+    p.graph.wet.gain.setTargetAtTime(on ? 1.25 : 0, t, d / 3 || .001);
+  }
+
+  // يجب أن يُطلب الملف بإذن CORS حتى يمر الصوت عبر المعالجة
+  function prepare(p) {
+    if (p.failed || p.graph) return apply(p);
+    const a = p.audio;
+    if (a.crossOrigin !== "anonymous") {
+      const t = a.currentTime || 0, playing = !a.paused;
+      a.crossOrigin = "anonymous";
+      if (a.currentSrc || a.src) {
+        const src = a.src; a.src = src; a.load();
+        a.addEventListener("loadedmetadata", () => { try { if (t) a.currentTime = t; } catch {} if (playing) a.play().catch(() => {}); }, { once: true });
+      }
+    }
+    if (a.readyState >= 1) build(p);
+    else a.addEventListener("loadedmetadata", () => build(p), { once: true });
+  }
+
+  function attach(audio) {
+    const p = { audio, graph: null, failed: false };
+    players.add(p);
+    audio.addEventListener("play", () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); });
+    // إذا رفض المصدر طلب CORS نرجع للتشغيل العادي بدون معالجة
+    audio.addEventListener("error", () => {
+      if (audio.crossOrigin === "anonymous" && !p.graph) {
+        p.failed = true; audio.removeAttribute("crossorigin");
+        const src = audio.src; audio.src = src; audio.load();
+      }
+    });
+    if (enabled()) prepare(p);
+    return p;
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    players.forEach((p) => enabled() ? prepare(p) : apply(p));
+  });
+  return { attach };
+})();
+</script>
+<script>
 const SHEET_ID = "1rL5l72HK8KccymCdpfQE1eITLv-d-MNl0I-fIcpNgPA";
 const SHEET_NAME = "Player";
 // رابط وسيط الحفظ (Google Apps Script Web App). ليس سرًا؛ الحماية برمز الإدارة الذي يُكتب وقت الحفظ.
@@ -2897,6 +2972,7 @@ function createPlayer(record) {
   }
 
   audio.src = record.audio;
+  VocalFocus.attach(audio);
 
   // التشغيل والإيقاف
   playButton.onclick = (event) => {
