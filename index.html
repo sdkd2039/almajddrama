@@ -745,6 +745,8 @@
         .set-list { background:#0f172a; border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden; }
         .set-row { display:flex; align-items:center; gap:12px; padding:13px 14px; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:right; cursor:pointer; text-decoration:none; }
         .set-row + .set-row { border-top:1px solid rgba(255,255,255,.06); }
+        .set-row[hidden] { display:none; }
+        .set-row[hidden] + .set-row { border-top:0; }
         .set-row:hover { background:rgba(255,255,255,.03); }
         .set-ic { width:38px; height:38px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.05rem; }
         .set-txt { flex:1; min-width:0; }
@@ -2745,7 +2747,13 @@ async function runSmartSearch() {
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            pwaModalOverlay.style.display = 'flex';
+            // لا نعرض نافذة التثبيت تلقائيًا؛ خيار التثبيت صار داخل الإعدادات
+            if (window.refreshInstallRow) window.refreshInstallRow();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            try { localStorage.setItem('majd_app_installed', '1'); } catch (e) {}
+            if (window.refreshInstallRow) window.refreshInstallRow();
         });
 
         installBtn.addEventListener('click', async () => {
@@ -3028,11 +3036,25 @@ async function runSmartSearch() {
             });
         });
 
+        // يظهر «تثبيت التطبيق» فقط إذا الموقع قابل للتثبيت ولم يُثبَّت بعد
+        const installRow = document.getElementById('setInstall');
+        window.refreshInstallRow = () => {
+            const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+            let installed = false; try { installed = localStorage.getItem('majd_app_installed') === '1'; } catch (e) {}
+            const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+            const canPrompt = typeof deferredPrompt !== 'undefined' && !!deferredPrompt;
+            if (canPrompt) installed = false; // المتصفح يعرض التثبيت = التطبيق غير مثبت حاليًا
+            installRow.hidden = standalone || installed || !(canPrompt || ios);
+        };
+        window.refreshInstallRow();
+        if (matchMedia('(display-mode: standalone)').matches) { try { localStorage.setItem('majd_app_installed', '1'); } catch (e) {} }
+
         document.getElementById('setInstall').addEventListener('click', async () => {
             if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
                 deferredPrompt.prompt();
                 try { await deferredPrompt.userChoice; } catch (e) {}
                 deferredPrompt = null;
+                window.refreshInstallRow();
             } else {
                 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
                 alert(ios ? 'من سفاري: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».' : 'من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
