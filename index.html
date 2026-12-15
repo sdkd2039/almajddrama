@@ -327,12 +327,18 @@
         .a-voc .wave { position:absolute; left:0; width:60%; bottom:0; height:40%; display:flex; align-items:flex-end; gap:.7cqw; opacity:.28; }
         .a-voc .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#67e8f9,#7c3aed); transform-origin:bottom; animation:padEq 1.3s ease-in-out infinite; }
         @keyframes padEq { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
-        .a-voc .shade { background:linear-gradient(90deg,transparent 0%,rgba(11,4,24,.35) 42%,rgba(11,4,24,.96) 62%); }
+        .a-voc.pad-art { aspect-ratio:1280/426 !important; background:#06131c url('ads/vocal-banner.jpg') center/cover no-repeat; }
+        .a-voc .shade { background:linear-gradient(90deg,transparent 0%,transparent 38%,rgba(4,14,22,.82) 58%,rgba(4,14,22,.96) 80%); }
+        .a-voc .copy { width:44% !important; gap:1.1cqw; }
+        @media (max-width:600px) { .a-voc.pad-art { aspect-ratio:16/9 !important; background-position:left center; } .a-voc .copy { width:52% !important; } .a-voc h3 { font-size:5.6cqw; } }
+        .a-voc h3 { font-size:4.6cqw; }
+        .a-voc .brand img { width:6.5cqw; height:6.5cqw; }
         .a-voc .play { background:#67e8f9; }
 
         /* إعلانات الشبكة: صور المجد الرسمية بمقاسها الأصلي */
         .a-net { background:#020a24 center/cover no-repeat; }
-        .a-net.n1 { aspect-ratio:768/406 !important; background-image:url('https://almajdtv.com/media/anniversary/home-2-mobile.webp'); }
+        .a-net.n1 { aspect-ratio:498/616 !important; background-image:url('ads/majd-family.jpg'); background-color:#1a0d2e; }
+        @media (min-width:601px) { .a-net.n1 { aspect-ratio:16/9 !important; background-size:contain; background-position:center; background-image:url('ads/majd-family.jpg'),radial-gradient(circle at 50% 50%,#3b1d5e,#140a24 70%); } }
         .a-net.n2 { aspect-ratio:1108/428 !important; background-image:url('https://cdn.files.salla.network/other/379378399/a62a6720-8ca6-4cd1-8330-24aa75ba8baf-standard.webp'); }
         .a-net .visit { position:absolute; left:3cqw; bottom:3cqw; z-index:3; display:flex; align-items:center; gap:1.2cqw; background:rgba(2,10,36,.72); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); padding:1.2cqw 2.4cqw; border-radius:5cqw; font-size:max(11px,2.6cqw); font-weight:900; }
         .a-net .visit i { color:#facc15; }
@@ -2792,11 +2798,11 @@ async function runSmartSearch() {
 
         const ads = [
             { id:'receiver', url:'https://store.almajdtv.com', domain:'store.almajdtv.com', logo:MAJD, light:false, cta:'اشترك الآن',
-              title:'رسيفر المجد 9.. الأجاويد وجميع قنوات المجد، والرسيفر مشمول مع الاشتراك', cls:'a-net n1',
-              art:`<span class="visit">اشترك الآن <i class="fa-solid fa-arrow-left"></i></span>` },
+              title:'شاشة كل العائلة.. اشتراك المجد مع رسيفر المجد 9', cls:'a-net n1',
+              art:`` },
             { id:'renew', url:'https://portal.almajdtv.com/ords/f?p=109:3', domain:'portal.almajdtv.com', logo:MAJD, light:false, cta:'جدد الآن',
-              title:'جدد اشتراكك في المجد من بوابة المشتركين.. القنوات الآمنة للأسرة', cls:'a-net n2',
-              art:`<div class="side"><small>اشتراكك قرّب ينتهي؟</small><b>جدّد قبل ما<br>تنقطع القنوات</b><span>جدد الآن ←</span></div>
+              title:'القنوات الآمنة للأسرة.. جدّد اشتراكك من بوابة المشتركين', cls:'a-net n2',
+              art:`<div class="side"><small>اشتراكك قرّب ينتهي؟</small><b>جدّد قبل ما<br>تنقطع القنوات</b></div>
                    <div class="lside"><em><b>1</b>سجّل دخولك</em><em><b>2</b>اختر المدة</em><em><b>3</b>ادفع وفعّل</em></div>` },
             { id:'seen', url:'https://play.google.com/store/apps/details?id=com.incube.seen2', domain:'seenshow.com', logo:SEEN, light:true, cta:'حمّل التطبيق',
               title:'سين.. دراما مشوقة وبرامج عائلية وكرتون للأطفال', cls:'cin a-seen',
@@ -2804,7 +2810,7 @@ async function runSmartSearch() {
                    <div class="phones"><img src="${PL}V3JQNGTVx6TTq_bsuK6IEiOtvzVyaXSC3Rg0Jf3ArG3xxFHAPvPHywIMYlSlaCpWcJYM3aIK5qXwvrAZN_5y=w300" alt=""><img src="${PL}DV4RBEE4wHlvI8LKi6sknSTcPypH6gChy3JV1zd5p0NOEGdScoU_ibxgQZwv-u9X9u3WQapkZY9JX1CpUZ7bxVo=w300" alt="تطبيق سين"><img src="${PL}Qdn6ppLlONm8Us3yAIGcVGRMgYR2VjwfXsVXFehRTlQ6fbf6RNjQCradrumNhr30thgsjO7dtCo4Yd--vqO4PQ=w300" alt=""></div>
                    <div class="copy" style="width:52%"><div class="brand"><img src="${SEEN}" alt="سين"><span>تطبيق سين</span></div>
                    <h3>مسلسلاتك المفضلة<br>كاملة.. بدون انتظار</h3>
-                   <div class="row"><span class="play"><i class="fa-solid fa-download"></i> حمّل التطبيق</span><span class="tag"><i class="fa-brands fa-google-play"></i>Google Play و App Store</span></div></div>` },
+                   <div class="row"><span class="tag"><i class="fa-brands fa-google-play"></i>Google Play و App Store</span></div></div>` },
             { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'ادخل معدودات',
               title:'معدودات.. تلاوات وأذكار وعدادات المناسبات وبث الحرمين', cls:'cin a-numb',
               art:`<div class="strips"><div style="background-image:url('${AD}bg-eid-fitr.jpg')"><img src="${FG}telawat.png" alt="تلاوات" onerror="this.outerHTML='<small style=&quot;top:44%;bottom:auto;font-size:max(14px,4cqw)&quot;>تلاوات</small>'"></div><div style="background-image:url('${AD}bg-ramadan.jpg')"><img src="${RES_LOGO}" alt="المتبقي"></div><div style="background-image:url('${AD}bg-morning.jpg')"><img src="${DHIKR_LOGO}" alt="الذكر"></div><div style="background-image:url('${AD}bg-hajj.jpg')"><svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-label="بث مباشر"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M38 14a30 30 0 0 0 0 42"/><path d="M82 14a30 30 0 0 1 0 42"/><path d="M27 4a45 45 0 0 0 0 62" opacity=".6"/><path d="M93 4a45 45 0 0 1 0 62" opacity=".6"/></g><circle cx="60" cy="35" r="10" fill="#ef4444"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle></svg><small><span style="background:#ef4444;padding:.2em .6em;border-radius:.3em">● مباشر</span></small></div></div><span class="shade"></span>
@@ -2812,7 +2818,7 @@ async function runSmartSearch() {
                    <span class="kicker">كل لحظة.. لها أثر</span>
                    <h3>رفيقك اليومي<br>في مكان واحد</h3>
                    <p class="sub">تلاوات تسمعها وتحمّلها، أذكار الصباح والمساء بعدّاد، المتبقي على المناسبات، وبث الحرمين مباشر.</p>
-                   <div class="row"><span class="play"><i class="fa-solid fa-arrow-left"></i> ادخل معدودات</span><span class="tag"><i class="fa-solid fa-tv"></i>متوفر للتلفزيون</span></div></div>` },
+                   <div class="row"><span class="tag"><i class="fa-solid fa-tv"></i>متوفر للتلفزيون</span></div></div>` },
             nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'تابع العد',
               title:`المتبقي على ${nextEvent.short}.. عدّاد حي في معدودات`, cls:'cin a-res',
               art:`<div class="scene slow" style="background-image:url('${nextEvent.bg}')"></div><span class="shade"></span>
@@ -2820,16 +2826,14 @@ async function runSmartSearch() {
                    <span class="kicker">العد التنازلي بدأ</span>
                    <h3>${nextEvent.name}</h3>
                    <div class="count" data-ad-count data-target="${nextEvent.date}T00:00:00+03:00"><div><b>00</b><small>يوم</small></div><div><b>00</b><small>ساعة</small></div><div><b>00</b><small>دقيقة</small></div><div><b>00</b><small>ثانية</small></div></div>
-                   <div class="row"><span class="play"><i class="fa-solid fa-hourglass-half"></i> تابع العد</span><span class="tag"><i class="fa-regular fa-calendar"></i>${nextEvent.hijri} · ${nextEvent.greg}</span></div></div>` },
+                   <div class="row"><span class="tag"><i class="fa-regular fa-calendar"></i>${nextEvent.hijri} · ${nextEvent.greg}</span></div></div>` },
             { id:'vocal', url:'https://vocalagroans.ddnsgeek.com/', domain:'vocalagroans.ddnsgeek.com', logo:VOC, light:true, cta:'استمع الآن',
-              title:'آهات صوتية.. سمعك بلا ضجيج', cls:'cin a-voc',
-              art:`<div class="wave">${Array.from({length:18},(_, i)=>`<span style="animation-delay:-${((i*0.41)%1.3).toFixed(2)}s"></span>`).join('')}</div>
-                   <div class="orb"><span class="ring"></span><span class="ring r2"></span><img src="${AD}vocal-hero.png" alt="آهات صوتية"></div><span class="shade"></span>
+              title:'مكتبة آهات ومؤثرات صوتية خالية من الموسيقى', cls:'cin a-voc',
+              art:`<span class="shade"></span>
                    <div class="copy"><div class="brand"><img src="${VOC}" alt="آهات صوتية"><span>آهات صوتية</span></div>
                    <span class="kicker">سمعك بلا ضجيج</span>
                    <h3>آهات ومؤثرات<br>بدون موسيقى</h3>
-                   <div class="cats"><span>آهات</span><span>مؤثرات</span><span>انتقالات صوت</span><span>المفضلة</span></div>
-                   <div class="row"><span class="play"><i class="fa-solid fa-headphones"></i> استمع الآن</span></div></div>` }
+                   <div class="cats"><span>آهات</span><span>مؤثرات</span><span>انتقالات صوت</span><span>المفضلة</span></div></div>` }
         ].filter(Boolean);
 
         const box = document.getElementById('marketingContainer');
@@ -2846,7 +2850,7 @@ async function runSmartSearch() {
         box.innerHTML = picks.map(a => `
             <div class="pad" data-ad="${a.id}">
                 <a class="pad-art ${a.cls}" href="${a.url}" target="_blank" rel="noopener noreferrer" aria-label="${a.title}">
-                    ${a.art}<span class="pad-chip">إعلان</span>
+                    ${a.art}
                 </a>
                 <div class="pad-info">
                     <div class="pad-avatar${a.light ? ' light' : ''}"><img src="${a.logo}" alt=""></div>
