@@ -201,6 +201,6 @@ self.onmessage = async (e) => {
     }
     post({ type: "done", vocals: outV }, [outV.buffer]);
   } catch (err) {
-    post({ type: "error", message: String(err && err.message || err) });
+    post({ type: "error", message: "ai: " + String(err && err.message || err) });
   }
 };
