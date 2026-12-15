@@ -246,7 +246,6 @@
         @keyframes padIn { from { opacity:0; transform:translateY(12px); } }
         .pad-art { position:relative; display:block; aspect-ratio:16/9; overflow:hidden; container-type:inline-size; color:#fff; text-decoration:none; isolation:isolate; }
         .pad-art img { pointer-events:none; }
-        @media (max-width:600px) { .pad-art { aspect-ratio:4/3; } .cin .copy { width:60%; } }
         .pad-chip { position:absolute; top:3cqw; right:3cqw; z-index:9; background:#facc15; color:#111; font-size:max(10px,2.4cqw); font-weight:900; padding:.25em .7em; border-radius:.35em; }
         .pad-info { display:flex; align-items:center; gap:12px; padding:12px 14px; }
         .pad-avatar { width:42px; height:42px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(255,255,255,.15); background:#0b1a3a; }
@@ -311,16 +310,18 @@
         .a-numb .copy { width:46% !important; gap:2.2cqw; }
         .a-numb .kicker { letter-spacing:.35cqw; }
         .a-numb h3 { line-height:1.3; word-spacing:.6cqw; }
-        @media (max-width:600px) { .a-numb .sub { display:none; } .a-numb h3 { font-size:6.4cqw; } }
+        .a-numb .sub { display:none; } .a-numb h3 { font-size:6.4cqw; }
         .a-numb .strips div { filter:brightness(1.2) saturate(1.1); }
         .a-numb .play { background:#fff; }
 
         /* المتبقي: عدّ تنازلي للمناسبة القادمة */
         .a-res { --k:#fde68a; }
         .a-res .shade { background:linear-gradient(90deg,rgba(6,4,2,.05) 0%,rgba(6,4,2,.7) 42%,rgba(6,4,2,.97) 66%),linear-gradient(0deg,rgba(6,4,2,.8),transparent 40%); }
-        .a-res .copy { gap:2.4cqw !important; top:50%; transform:translateY(-50%) !important; }
+        .a-res .copy { gap:2.4cqw !important; top:57%; transform:translateY(-50%) !important; }
         .a-res .brand img.wm { height:7cqw; }
-        .a-res .kicker { margin-top:.6cqw; }
+        .a-res .res-corner { position:absolute; top:3.5%; right:2.5%; height:5.4cqw; width:auto; z-index:3; filter:drop-shadow(0 .5cqw 1.2cqw rgba(0,0,0,.6)); }
+        .a-res .kicker { margin-bottom:-1.6cqw; }
+        @media all { .a-res .copy { gap:1.9cqw !important; } .a-res .brand img.wm { height:5.2cqw; } .a-res .kicker { margin-bottom:-1.3cqw; } .a-res h3 { font-size:4.3cqw; margin-bottom:.8cqw; } .a-res .count div { width:8.4cqw; padding:.7cqw 0; } .a-res .count b { font-size:3.6cqw; } .a-res .row { margin-top:.6cqw; } }
         .a-res h3 { font-size:5cqw; margin-bottom:1.2cqw; }
         .a-res .row { margin-top:1.2cqw; }
         .a-res .count { display:flex; gap:1.6cqw; direction:ltr; justify-content:flex-end; }
@@ -334,8 +335,8 @@
         .a-voc .wave { position:absolute; left:0; width:60%; bottom:0; height:40%; display:flex; align-items:flex-end; gap:.7cqw; opacity:.28; }
         .a-voc .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#67e8f9,#7c3aed); transform-origin:bottom; animation:padEq 1.3s ease-in-out infinite; }
         @keyframes padEq { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
-        .a-voc.pad-art { aspect-ratio:1280/426 !important; background:#06131c url('ads/vocal-hero-bg.jpg') 0% 50%/auto 112% no-repeat; animation:vocPan 14s ease-in-out infinite alternate; }
-        @keyframes vocPan { from { background-position:0% 50%; } to { background-position:6% 50%; } }
+        .a-voc.pad-art { aspect-ratio:16/9 !important; background:#06131c url('ads/vocal-hero-bg.jpg') 12% 50%/auto 100% no-repeat; animation:vocPan 14s ease-in-out infinite alternate; }
+        @keyframes vocPan { from { background-position:8% 50%; } to { background-position:16% 50%; } }
         .a-voc .shade { background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(4,16,26,.7) 52%,rgba(4,16,26,.95) 72%),radial-gradient(circle at 88% 50%,rgba(34,211,238,.14),transparent 45%); }
         .a-voc .copy { width:42% !important; gap:1.2cqw; right:4.5%; }
         .a-voc .brand img { width:6cqw; height:6cqw; border-radius:50%; box-shadow:0 0 0 .3cqw rgba(103,232,249,.45),0 0 3cqw rgba(103,232,249,.4); }
@@ -347,7 +348,7 @@
         .a-voc h3 { font-size:4.4cqw; line-height:1.15; }
         .a-voc h3 span { background:linear-gradient(90deg,#67e8f9,#a78bfa); -webkit-background-clip:text; background-clip:text; color:transparent; }
         .a-voc .line { height:.25cqw; width:30%; background:linear-gradient(90deg,transparent,#67e8f9); border-radius:1cqw; align-self:flex-start; }
-        @media (max-width:600px) { .a-voc.pad-art { aspect-ratio:16/9 !important; background-size:auto 100%; background-position:12% 50%; animation:none; } .a-voc .copy { width:50% !important; } .a-voc h3 { font-size:5.4cqw; } .a-voc .cats span:nth-child(n+4) { display:none; } }
+        @media all { .a-voc .copy { width:50% !important; } .a-voc h3 { font-size:5.4cqw; } .a-voc .cats span:nth-child(n+4) { display:none; } }
         .a-voc .play { background:#67e8f9; }
         .a-voc .beam { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; mix-blend-mode:screen; }
         .a-voc .beam path { fill:none; stroke:url(#vocG); stroke-width:1.1; stroke-linecap:round; stroke-dasharray:30 14; animation:vocFlow 2.4s linear infinite; filter:drop-shadow(0 0 2px #67e8f9); }
@@ -363,7 +364,7 @@
         .a-net.n1 .fam b { font-size:6.4cqw; font-weight:900; line-height:1.1; text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6); white-space:nowrap; }
         .a-net.n1 .fam b em { font-style:normal; color:#fbbf24; }
         .a-net.n1 .fam small { font-size:max(10px,2.4cqw); color:#e9d5ff; text-shadow:0 .3cqw 1cqw rgba(0,0,0,.7); white-space:nowrap; }
-        .a-net.n2 { aspect-ratio:1108/428 !important; background-image:url('https://cdn.files.salla.network/other/379378399/a62a6720-8ca6-4cd1-8330-24aa75ba8baf-standard.webp'); }
+        .a-net.n2 { aspect-ratio:16/9 !important; background-position:62% 50% !important; background-image:url('https://cdn.files.salla.network/other/379378399/a62a6720-8ca6-4cd1-8330-24aa75ba8baf-standard.webp'); }
         .a-net .visit { position:absolute; left:3cqw; bottom:3cqw; z-index:3; display:flex; align-items:center; gap:1.2cqw; background:rgba(2,10,36,.72); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); padding:1.2cqw 2.4cqw; border-radius:5cqw; font-size:max(11px,2.6cqw); font-weight:900; }
         .a-net .visit i { color:#facc15; }
         .a-net.n2 .side { position:absolute; right:4%; top:50%; transform:translateY(-50%); width:24%; display:flex; flex-direction:column; gap:1.4cqw; text-align:right; z-index:2; }
@@ -374,7 +375,7 @@
         .a-net.n2 .lside { position:absolute; left:4%; top:50%; transform:translateY(-50%); width:22%; display:flex; flex-direction:column; gap:1.2cqw; z-index:2; font-size:max(9px,1.9cqw); color:#dbeafe; }
         .a-net.n2 .lside em { font-style:normal; display:flex; align-items:center; gap:1cqw; }
         .a-net.n2 .lside em b { width:3.6cqw; height:3.6cqw; min-width:14px; min-height:14px; border-radius:50%; background:#2563eb; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:max(8px,1.7cqw); }
-        @media (max-width:600px) { .a-net.n2 .lside { display:none; } .a-net.n2 .side { width:27%; } }
+        .a-net.n2 .lside { display:none; } .a-net.n2 .side { width:24%; right:3%; }
 
         /* سين: لقطات التطبيق من المتجر */
         .a-seen .phones { position:absolute; left:6%; top:50%; height:90%; aspect-ratio:420/864; transform:translateY(-50%); z-index:1; animation:seenFloat 6s ease-in-out infinite; }
@@ -2929,7 +2930,7 @@ async function runSmartSearch() {
             nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'تابع العد',
               title:`المتبقي على ${nextEvent.short}.. عدّاد حي في معدودات`, cls:'cin a-res',
               art:`<div class="scene slow" style="background-image:url('${nextEvent.bg}')"></div><span class="shade"></span>
-                   <div class="copy"><div class="brand"><img class="wm" src="${RES_LOGO}" alt="المتبقي"></div>
+                   <img class="res-corner" src="${RES_LOGO}" alt="المتبقي"><div class="copy">
                    <span class="kicker">العد التنازلي بدأ</span>
                    <h3>${nextEvent.name}</h3>
                    <div class="count" data-ad-count data-target="${nextEvent.date}T00:00:00+03:00"><div><b>00</b><small>يوم</small></div><div><b>00</b><small>ساعة</small></div><div><b>00</b><small>دقيقة</small></div><div><b>00</b><small>ثانية</small></div></div>
