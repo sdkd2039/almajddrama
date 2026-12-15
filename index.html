@@ -3047,67 +3047,76 @@ async function runSmartSearch() {
             });
         });
 
-        // تحميل نموذج دراما المجد AI على دفعات (يكمّل من مكانه)، ويُحفظ بنفس مكان المشغّل
+        // تحميل نموذج دراما المجد AI على دفعات (يكمّل من مكانه)، ويُحفظ بنفس مكان المشغّل بعد التأكد إنه سليم
         (function () {
             const URL_ = 'https://huggingface.co/seanghay/uvr_models/resolve/main/Kim_Vocal_2.onnx';
-            const MODEL_CACHE = 'majd-ai-models-v1', PARTS = 'majd-ai-parts-v1';
-            const SIZE = 66759214, CHUNK = 4 * 1024 * 1024, N = Math.ceil(SIZE / CHUNK);
+            const SHA = 'ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b';
+            const MODEL_CACHE = 'majd-ai-models-v2', PARTS = 'majd-ai-parts-v2';
+            const EST = 66800000, CHUNK = 4 * 1024 * 1024, N_EST = Math.ceil(EST / CHUNK);
+            try { caches.delete('majd-ai-models-v1'); caches.delete('majd-ai-parts-v1'); } catch (e) {}
             const row = document.getElementById('setAiDownload'), note = document.getElementById('aiDlNote');
             const st = document.getElementById('aiDlState'), bar = row.querySelector('.ai-dl-bar'), fill = bar.querySelector('i');
             const partKey = (i) => URL_ + '#part-' + i;
+            const pctOf = (n) => Math.min(99, Math.round(n / N_EST * 100));
             let busy = false, stop = false;
             const show = (pct, text, state, ok) => {
                 bar.hidden = pct == null; if (pct != null) fill.style.width = pct + '%';
                 if (text) note.textContent = text;
                 st.innerHTML = state; st.classList.toggle('ok', !!ok);
             };
+            const sha = async (blob) => { const d = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); };
             const ready = async () => { try { return !!(await (await caches.open(MODEL_CACHE)).match(URL_)); } catch (e) { return false; } };
-            async function have() { try { const c = await caches.open(PARTS); let n = 0; for (let i = 0; i < N; i++) if (await c.match(partKey(i))) n++; return n; } catch (e) { return 0; } }
+            async function have() { try { const c = await caches.open(PARTS); let n = 0; while (await c.match(partKey(n))) n++; return n; } catch (e) { return 0; } }
             async function refresh() {
                 if (!('caches' in window)) { row.hidden = true; return; }
                 if (await ready()) return show(null, 'جاهز على جهازك، والعزل يبدأ فورًا بدون انتظار التحميل', '<i class="fa-solid fa-circle-check"></i>', true);
                 const n = await have();
-                if (n) show(Math.round(n / N * 100), `محمّل ${Math.round(n / N * 100)}%، اضغط للإكمال من مكانك`, '<i class="fa-solid fa-play"></i>');
+                if (n) show(pctOf(n), `محمّل ${pctOf(n)}%، اضغط للإكمال من مكانك`, '<i class="fa-solid fa-play"></i>');
                 else show(null, 'حمّله مرة وحدة على دفعات (67 ميقا)، وتكمّل من مكانك لو انقطع النت', '<i class="fa-solid fa-download"></i>');
             }
-            async function finish(parts) {
-                const blob = new Blob(parts);
-                await (await caches.open(MODEL_CACHE)).put(URL_, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream' } }));
+            async function finish(blob) {
+                show(99, 'نتأكد إن الملف سليم…', '99%');
+                if (await sha(blob) !== SHA) { await caches.delete(PARTS); throw new Error('damaged'); }
+                await (await caches.open(MODEL_CACHE)).put(URL_, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream', 'x-sha256': SHA } }));
                 await caches.delete(PARTS);
             }
             async function download() {
                 busy = true; stop = false;
                 try {
                     const c = await caches.open(PARTS);
-                    for (let i = 0; i < N; i++) {
+                    let i = 0;
+                    for (;; i++) {
                         if (stop) { await refresh(); return; }
-                        if (await c.match(partKey(i))) continue;
-                        const from = i * CHUNK, to = Math.min(SIZE, from + CHUNK) - 1;
+                        const kept = await c.match(partKey(i));
+                        if (kept) { if (kept.headers.get('x-last')) break; continue; }
+                        const from = i * CHUNK, to = from + CHUNK - 1;
                         const r = await fetch(URL_, { headers: { Range: `bytes=${from}-${to}` } });
+                        if (r.status === 416) { i--; break; } // الملف خلص بالضبط عند الدفعة السابقة
                         if (r.status === 200) { // الخادم ما يدعم الدفعات: نحمّله دفعة وحدة
                             const reader = r.body.getReader(), all = []; let got = 0;
                             for (;;) { const { done, value } = await reader.read(); if (done) break; all.push(new Blob([value])); got += value.length;
-                                const pct = Math.min(99, Math.round(got / SIZE * 100)); show(pct, `جاري التحميل ${pct}%`, `${pct}%`);
+                                const pct = Math.min(98, Math.round(got / EST * 100)); show(pct, `جاري التحميل ${pct}%`, `${pct}%`);
                                 if (stop) { reader.cancel(); await refresh(); return; } }
-                            await finish(all); return refresh();
+                            await finish(new Blob(all)); return refresh();
                         }
                         if (r.status !== 206) throw new Error('HTTP ' + r.status);
                         const part = await r.blob();
-                        if (part.size !== to - from + 1) throw new Error('size');
-                        await c.put(partKey(i), new Response(part));
-                        await new Promise((ok) => setTimeout(ok, 60)); // نفَس للصفحة بين الدفعات
-                        const pct = Math.round((i + 1) / N * 100);
+                        const last = part.size < CHUNK;
+                        await c.put(partKey(i), new Response(part, { headers: last ? { 'x-last': '1' } : {} }));
+                        const pct = pctOf(i + 1);
                         show(pct, `جاري التحميل ${pct}%، اضغط للإيقاف المؤقت`, `${pct}%`);
+                        if (last) break;
+                        await new Promise((ok) => setTimeout(ok, 60)); // نفَس للصفحة بين الدفعات
                     }
-                    // نجمع الدفعات كملفات بدون ما نحمّلها في الذاكرة، حتى ما يثقل الجهاز
+                    // نجمع الدفعات كملفات بدون ما نحمّلها في الذاكرة
                     const parts = [];
-                    for (let i = 0; i < N; i++) parts.push(await (await c.match(partKey(i))).blob());
-                    await finish(parts);
+                    for (let k = 0; k <= i; k++) parts.push(await (await c.match(partKey(k))).blob());
+                    await finish(new Blob(parts));
                     await refresh();
                 } catch (e) {
                     console.warn('ai download:', e);
                     const n = await have();
-                    show(n ? Math.round(n / N * 100) : null, 'انقطع التحميل، اضغط للإكمال من مكانك', '<i class="fa-solid fa-rotate-right"></i>');
+                    show(n ? pctOf(n) : null, e && e.message === 'damaged' ? 'الملف وصل ناقص، اضغط لإعادة التحميل' : 'انقطع التحميل، اضغط للإكمال من مكانك', '<i class="fa-solid fa-rotate-right"></i>');
                 } finally { busy = false; }
             }
             row.addEventListener('click', async () => {

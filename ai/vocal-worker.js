@@ -3,7 +3,8 @@
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.mjs";
 
 const MODEL_URL = "https://huggingface.co/seanghay/uvr_models/resolve/main/Kim_Vocal_2.onnx";
-const MODEL_CACHE = "majd-ai-models-v1";
+const MODEL_CACHE = "majd-ai-models-v2";
+const MODEL_SHA256 = "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b";
 const N_FFT = 7680, HOP = 1024, DIM_F = 3072, DIM_T = 256, COMPENSATE = 1.009;
 const N_BINS = N_FFT / 2 + 1;
 const CHUNK = HOP * (DIM_T - 1);          // 261120
@@ -145,26 +146,38 @@ function istft(spec, outL, outR) {
   }
 }
 
+async function sha256Hex(buf) {
+  const d = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function downloadModel(cache) {
+  post({ type: "status", stage: "model", progress: 0 });
+  const res = await fetch(MODEL_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("model " + res.status);
+  const total = Number(res.headers.get("content-length")) || 66800000;
+  const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    post({ type: "status", stage: "model", progress: Math.min(1, got / total) });
+  }
+  const blob = new Blob(parts);
+  const buf = await blob.arrayBuffer();
+  if (await sha256Hex(buf) !== MODEL_SHA256) throw new Error("model damaged");
+  if (cache) await cache.put(MODEL_URL, new Response(blob, { headers: { "x-sha256": MODEL_SHA256 } })).catch(() => {});
+  return buf;
+}
+
 async function loadModel() {
-  let buf;
+  // نمسح أي نسخ قديمة (كانت ممكن تنحفظ ناقصة)
+  caches.delete("majd-ai-models-v1").catch(() => {}); caches.delete("majd-ai-parts-v1").catch(() => {});
   const cache = await caches.open(MODEL_CACHE).catch(() => null);
   const hit = cache && await cache.match(MODEL_URL);
-  if (hit) buf = await hit.arrayBuffer();
-  else {
-    post({ type: "status", stage: "model", progress: 0 });
-    const res = await fetch(MODEL_URL);
-    if (!res.ok) throw new Error("model " + res.status);
-    const total = Number(res.headers.get("content-length")) || 66759214;
-    const reader = res.body.getReader(); const parts = []; let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
-      parts.push(value); got += value.length;
-      post({ type: "status", stage: "model", progress: Math.min(1, got / total) });
-    }
-    const blob = new Blob(parts);
-    buf = await blob.arrayBuffer();
-    if (cache) await cache.put(MODEL_URL, new Response(blob)).catch(() => {});
-  }
+  let buf = hit ? await hit.arrayBuffer() : null;
+  // نتأكد إن الملف سليم 100% قبل التشغيل، وإذا فيه خلل نحمّله من جديد
+  if (buf && hit.headers.get("x-sha256") !== MODEL_SHA256 && await sha256Hex(buf) !== MODEL_SHA256) { buf = null; if (cache) await cache.delete(MODEL_URL).catch(() => {}); }
+  if (!buf) buf = await downloadModel(cache);
   const tryEP = async (ep) => ort.InferenceSession.create(buf, { executionProviders: [ep], graphOptimizationLevel: "all" });
   // في الجوال نستخدم المعالج بدل كرت الشاشة: WebGPU يزاحم رسم الشاشة ويعلّق الجهاز
   if ("gpu" in navigator && !LITE) { try { return { session: await tryEP("webgpu"), ep: "webgpu" }; } catch (e) {} }
