@@ -853,6 +853,10 @@ body.translation-focus-lock .translation-area.translation-focus {
   .player-extra-actions .translation-toggle,
   .player-extra-actions .transcript-toggle { grid-column:1/-1; }
 }
+.ai-vocal-chip{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 10px;width:max-content;max-width:100%;padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:700;color:#a5f3fc;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35)}
+.ai-vocal-chip[hidden]{display:none}
+.ai-vocal-chip.busy{animation:aiPulse 1.6s ease-in-out infinite}
+@keyframes aiPulse{50%{opacity:.6}}
 </style>
 <style id="majd-ui">
 /* إخفاء المربع الأزرق عند لمس الأزرار في الجوال (مثل يوتيوب)، مع إبقاء الإطار لمستخدمي لوحة المفاتيح */
@@ -1099,93 +1103,127 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 </main>
 
 <script>
-/* تخفيف المؤثرات: يبرز صوت المنشد (الوسط) ويخفف الأصوات الجانبية والخلفية.
-   يُفعَّل من «الإعدادات» في الصفحة الرئيسية، ويُحفظ في localStorage تحت majd_vocal_focus. */
+/* تخفيف المؤثرات بالذكاء الاصطناعي: يعزل صوت المنشد داخل جهاز الزائر (ai/vocal-worker.js)،
+   ويحفظ النتيجة في ذاكرة المتصفح فتشتغل فورًا في المرات الجاية. يُفعَّل من «الإعدادات» (majd_vocal_focus). */
 const VocalFocus = (() => {
   const KEY = "majd_vocal_focus";
+  const CACHE = "majd-ai-vocals-v1";
   const players = new Set();
-  let ctx = null;
   const enabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
+  const cacheKey = (url) => new URL("__ai_vocals__/" + encodeURIComponent(url), location.href).href;
 
-  function build(p) {
-    if (p.graph || p.failed) return;
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const src = ctx.createMediaElementSource(p.audio);
-      const dry = ctx.createGain();
-      const mid = ctx.createGain();            // دمج القناتين = صوت الوسط حيث يكون المنشد غالبًا
-      mid.channelCount = 1; mid.channelCountMode = "explicit"; mid.channelInterpretation = "speakers";
-      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 140; hp.Q.value = .7;
-      const presence = ctx.createBiquadFilter(); presence.type = "peaking"; presence.frequency.value = 2600; presence.Q.value = .9; presence.gain.value = 3.5;
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7800; lp.Q.value = .7;
-      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -22; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .2;
-      const wet = ctx.createGain();
-      src.connect(dry).connect(ctx.destination);
-      src.connect(mid); mid.connect(hp).connect(presence).connect(lp).connect(comp).connect(wet).connect(ctx.destination);
-      p.graph = { dry, wet };
-      apply(p, true);
-    } catch (e) { p.failed = true; }
+  async function fromCache(url) {
+    try { const c = await caches.open(CACHE); const r = await c.match(cacheKey(url)); return r ? await r.blob() : null; } catch { return null; }
+  }
+  async function toCache(url, blob) {
+    try { const c = await caches.open(CACHE); await c.put(cacheKey(url), new Response(blob, { headers: { "Content-Type": "audio/wav" } })); } catch {}
   }
 
-  function apply(p, instant) {
-    if (!p.graph) return;
-    const on = enabled(), t = ctx.currentTime, d = instant ? 0 : .25;
-    p.graph.dry.gain.cancelScheduledValues(t); p.graph.wet.gain.cancelScheduledValues(t);
-    p.graph.dry.gain.setTargetAtTime(on ? 0 : 1, t, d / 3 || .001);
-    p.graph.wet.gain.setTargetAtTime(on ? 1.25 : 0, t, d / 3 || .001);
+  function wav(mono, rate) {
+    const n = mono.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, "data"); v.setUint32(40, n * 2, true);
+    let peak = 0; for (let i = 0; i < n; i++) { const a = Math.abs(mono[i]); if (a > peak) peak = a; }
+    const g = peak > .98 ? .98 / peak : 1;
+    for (let i = 0, o = 44; i < n; i++, o += 2) { const x = Math.max(-1, Math.min(1, mono[i] * g)); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return new Blob([buf], { type: "audio/wav" });
   }
 
-  // يجب أن يُطلب الملف بإذن CORS حتى يمر الصوت عبر المعالجة
-  function prepare(p) {
-    if (p.failed || p.graph) return apply(p);
+  function chip(p) {
+    if (p.chip) return p.chip;
+    const host = p.audio.parentElement.querySelector(".audio-player") || p.audio.parentElement;
+    const el = document.createElement("div");
+    el.className = "ai-vocal-chip"; el.hidden = true;
+    host.prepend(el);
+    return (p.chip = el);
+  }
+  function say(p, html, busy) {
+    const el = chip(p);
+    if (!html) { el.hidden = true; return; }
+    el.hidden = false; el.innerHTML = html; el.classList.toggle("busy", !!busy);
+  }
+
+  function setSrc(p, url) {
     const a = p.audio;
-    if (a.crossOrigin !== "anonymous") {
-      const t = a.currentTime || 0, playing = !a.paused;
-      a.crossOrigin = "anonymous";
-      if (a.currentSrc || a.src) {
-        const src = a.src; a.src = src; a.load();
-        a.addEventListener("loadedmetadata", () => { try { if (t) a.currentTime = t; } catch {} if (playing) a.play().catch(() => {}); }, { once: true });
-      }
-    }
-    if (a.readyState >= 1) build(p);
-    else a.addEventListener("loadedmetadata", () => build(p), { once: true });
-  }
-
-  // إذا للشارة نسخة «المنشد فقط» (مفصولة مسبقًا) نبدّل الملف نفسه بدل المعالجة
-  function swap(p) {
-    const a = p.audio, want = enabled() ? p.vocalUrl : p.originalUrl;
-    if (!want || a.src === new URL(want, location.href).href) return;
+    if (a.src === url) return;
     const t = a.currentTime || 0, playing = !a.paused;
-    a.src = want; a.load();
+    a.src = url; a.load();
     a.addEventListener("loadedmetadata", () => { try { if (t) a.currentTime = Math.min(t, a.duration || t); } catch {} if (playing) a.play().catch(() => {}); }, { once: true });
   }
 
-  function attach(audio, vocalUrl) {
-    vocalUrl = String(vocalUrl || "").trim();
-    if (/^https?:\/\//i.test(vocalUrl)) {
-      const p = { audio, vocalUrl, originalUrl: audio.src, swapMode: true };
-      players.add(p);
-      if (enabled()) swap(p);
-      return p;
+  async function separate(p) {
+    if (p.job) return p.job;
+    p.job = (async () => {
+      const run = async () => {
+        say(p, '<i class="fa-solid fa-wand-magic-sparkles"></i> تجهيز صوت المنشد…', true);
+        const res = await fetch(p.originalUrl);
+        if (!res.ok) throw new Error("audio");
+        const ctx = new OfflineAudioContext(2, 1, 44100);
+        const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        const left = buf.getChannelData(0).slice();
+        const right = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice();
+        const worker = new Worker(new URL("ai/vocal-worker.js", location.href), { type: "module" });
+        try {
+          const vocals = await new Promise((resolve, reject) => {
+            worker.onmessage = (e) => {
+              const m = e.data;
+              if (m.type === "status") {
+                const pct = Math.round(m.progress * 100);
+                say(p, m.stage === "model"
+                  ? `<i class="fa-solid fa-download"></i> تحميل الذكاء الاصطناعي (مرة وحدة) ${pct}%`
+                  : `<i class="fa-solid fa-wand-magic-sparkles"></i> عزل صوت المنشد ${pct}%`, true);
+              } else if (m.type === "done") resolve(m.vocals);
+              else if (m.type === "error") reject(new Error(m.message));
+            };
+            worker.onerror = (e) => reject(new Error(e.message || "worker"));
+            worker.postMessage({ left, right }, [left.buffer, right.buffer]);
+          });
+          const blob = wav(vocals, 44100);
+          await toCache(p.originalUrl, blob);
+          return blob;
+        } finally { worker.terminate(); }
+      };
+      // مشغّل واحد يعالج في كل مرة حتى لو الصفحة فيها أكثر من مشغل
+      return navigator.locks ? navigator.locks.request("majd-ai-vocals", run) : run();
+    })();
+    try { return await p.job; } finally { p.job = null; }
+  }
+
+  async function apply(p) {
+    if (!enabled()) {
+      if (p.vocalUrl) setSrc(p, p.originalUrl);
+      say(p, "");
+      return;
     }
-    const p = { audio, graph: null, failed: false };
-    players.add(p);
-    audio.addEventListener("play", () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); });
-    // إذا رفض المصدر طلب CORS نرجع للتشغيل العادي بدون معالجة
-    audio.addEventListener("error", () => {
-      if (audio.crossOrigin === "anonymous" && !p.graph) {
-        p.failed = true; audio.removeAttribute("crossorigin");
-        const src = audio.src; audio.src = src; audio.load();
+    try {
+      let blob = p.blob || await fromCache(p.originalUrl);
+      if (!blob) {
+        if (p.audio.paused && !p.wantNow) { say(p, '<i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
+        blob = await separate(p);
       }
-    });
-    if (enabled()) prepare(p);
+      p.blob = blob;
+      if (!enabled()) return apply(p);
+      p.vocalUrl = p.vocalUrl || URL.createObjectURL(blob);
+      setSrc(p, p.vocalUrl);
+      say(p, '<i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
+    } catch (e) {
+      say(p, '<i class="fa-solid fa-triangle-exclamation"></i> تعذّر عزل صوت المنشد على هذا الجهاز');
+      console.warn("vocal focus:", e);
+    }
+  }
+
+  function attach(audio) {
+    const p = { audio, originalUrl: audio.src, vocalUrl: null, blob: null, job: null, wantNow: false };
+    players.add(p);
+    audio.addEventListener("play", () => { if (enabled() && !p.vocalUrl && !p.job) { p.wantNow = true; apply(p); } });
+    if (enabled()) apply(p);
     return p;
   }
 
-  window.addEventListener("storage", (e) => {
-    if (e.key !== KEY) return;
-    players.forEach((p) => p.swapMode ? swap(p) : (enabled() ? prepare(p) : apply(p)));
-  });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) players.forEach((p) => { p.wantNow = !p.audio.paused; apply(p); }); });
   return { attach };
 })();
 </script>
