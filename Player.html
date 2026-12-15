@@ -1134,6 +1134,15 @@ const VocalFocus = (() => {
     } catch { return null; }
   }
 
+  // نسخة احتياطية على الجهاز (خفيفة) إذا المخزن المشترك غير متاح؛ وأول ما يتوفر ننقلها له
+  async function localGet(url) {
+    try { const c = await caches.open(CACHE); const r = await c.match(cacheKey(url)); return r ? await r.blob() : null; } catch { return null; }
+  }
+  async function localPut(url, blob) {
+    try { const c = await caches.open(CACHE); await c.put(cacheKey(url), new Response(blob, { headers: { "Content-Type": "audio/wav" } })); } catch {}
+  }
+  async function localDrop(url) { try { const c = await caches.open(CACHE); await c.delete(cacheKey(url)); } catch {} }
+
   function wav(mono, rate) {
     const n = mono.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
     const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -1248,14 +1257,23 @@ const VocalFocus = (() => {
       if (!p.vocalUrl) {
         say(p, BRAND + ' <i class="fa-solid fa-magnifying-glass"></i> نبحث عن صوت المنشد…', true);
         const ready = await sharedUrl(p.originalUrl);
-        if (ready) p.vocalUrl = ready;
+        if (ready) { p.vocalUrl = ready; localDrop(p.originalUrl); }
+      }
+      if (!p.vocalUrl) {
+        const kept = await localGet(p.originalUrl);
+        if (kept) {
+          p.vocalUrl = URL.createObjectURL(kept);
+          upload(p.originalUrl, kept).then((u) => { if (u) localDrop(p.originalUrl); });
+        }
       }
       if (!p.vocalUrl) {
         if (!canStart()) { say(p, BRAND + ` <i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
         if (p.audio.paused && !p.wantNow) { say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
         const blob = await separate(p);
         say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-up"></i> حفظ صوت المنشد للجميع…', true);
-        p.vocalUrl = (await upload(p.originalUrl, blob)) || URL.createObjectURL(blob);
+        const shared = await upload(p.originalUrl, blob);
+        if (!shared) await localPut(p.originalUrl, blob);
+        p.vocalUrl = shared || URL.createObjectURL(blob);
       }
       if (!enabled()) return apply(p);
       setSrc(p, p.vocalUrl);
