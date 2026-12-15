@@ -240,6 +240,55 @@
         .ad-desc { font-size: 0.8rem; opacity: 0.95; line-height: 1.4; }
         .ad-link-btn { margin-top: 12px; background: #fff; color: #0f172a; padding: 5px 16px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
 
+        /* ===== إعلانات بنمط يوتيوب (عشوائية مع كل تحديث) ===== */
+        .yt-ad { display:flex; flex-direction:column; background:var(--card-bg); border-radius:12px; overflow:hidden; color:#fff; text-decoration:none; box-shadow:0 4px 10px rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08); opacity:0; transform:translateY(14px); animation:ytAdIn .7s cubic-bezier(.2,.8,.2,1) forwards; }
+        .yt-ad:nth-child(2) { animation-delay:.15s; }
+        .yt-ad:hover .yt-ad-cta { filter:brightness(1.12); }
+        @keyframes ytAdIn { to { opacity:1; transform:none; } }
+        .yt-ad-thumb { position:relative; aspect-ratio:16/9; overflow:hidden; background:#0b1530; }
+        .yt-ad-scene { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; animation:ytSlowMo 16s ease-in-out infinite alternate; will-change:transform; }
+        @keyframes ytSlowMo { 0% { transform:scale(1) translate(0,0); } 100% { transform:scale(1.12) translate(-2%,-1.5%); } }
+        .yt-ad-thumb::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55)); pointer-events:none; }
+        .yt-ad-chip { position:absolute; top:10px; right:10px; z-index:3; background:#facc15; color:#111; font-size:.7rem; font-weight:900; padding:2px 8px; border-radius:4px; }
+        .yt-ad-skip { position:absolute; bottom:14px; left:0; z-index:3; background:rgba(0,0,0,.7); color:#fff; font-size:.7rem; font-weight:700; padding:6px 10px 6px 12px; border:1px solid rgba(255,255,255,.25); border-left:0; display:flex; align-items:center; gap:6px; }
+        .yt-ad-slogan { position:absolute; bottom:14px; right:12px; z-index:3; font-weight:900; font-size:1rem; text-shadow:0 2px 8px rgba(0,0,0,.8); max-width:60%; line-height:1.3; }
+        .yt-ad-bar { position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.25); z-index:4; }
+        .yt-ad-bar i { display:block; height:100%; width:0; background:#facc15; animation:ytBar 15s linear infinite; }
+        @keyframes ytBar { to { width:100%; } }
+        .yt-ad-info { display:flex; gap:10px; align-items:center; padding:12px; }
+        .yt-ad-avatar { width:40px; height:40px; border-radius:50%; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+        .yt-ad-avatar img { width:85%; height:85%; object-fit:contain; }
+        .yt-ad-text { flex:1; min-width:0; }
+        .yt-ad-title { font-size:.95rem; font-weight:900; line-height:1.35; }
+        .yt-ad-meta { font-size:.72rem; color:var(--text-muted); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .yt-ad-meta b { color:#facc15; }
+        .yt-ad-cta { flex-shrink:0; background:var(--primary-color); color:#fff; font-size:.75rem; font-weight:900; padding:8px 12px; border-radius:18px; display:flex; align-items:center; gap:5px; }
+        /* مشاهد الإعلانات */
+        .sc-receiver { background:radial-gradient(circle at 50% 60%,#1d8fe0 0%,#0a3d8f 45%,#061a45 100%); }
+        .sc-renew { background:radial-gradient(circle at 50% 60%,#18c48f 0%,#07694b 48%,#032e22 100%); }
+        .sc-receiver img, .sc-renew img.rcv { width:68%; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)); animation:ytFloat 5s ease-in-out infinite; }
+        @keyframes ytFloat { 50% { transform:translateY(-6px); } }
+        .sc-glow { position:absolute; width:70%; height:22%; bottom:14%; border-radius:50%; background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent); }
+        .sc-rays { position:absolute; inset:-30%; background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 8deg,transparent 8deg 20deg); animation:ytSpin 40s linear infinite; }
+        @keyframes ytSpin { to { transform:rotate(360deg); } }
+        .sc-renew .sc-sync { position:absolute; top:14%; left:12%; font-size:2.2rem; color:#d1fae5; animation:ytSpin 4s linear infinite; opacity:.9; }
+        .sc-logo { position:relative; height:46%; aspect-ratio:1; border-radius:24%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 14px 30px rgba(0,0,0,.45); }
+        .sc-logo img { width:80%; height:80%; object-fit:contain; }
+        .sc-numbered { background:linear-gradient(135deg,#0f3b2e,#14532d 45%,#a16207); }
+        .sc-numbered .sc-count { position:absolute; top:12%; left:8%; font-size:1.7rem; font-weight:900; color:#fde68a; opacity:.9; letter-spacing:2px; }
+        .sc-vocal { background:linear-gradient(135deg,#3b0764,#6d28d9 50%,#0e7490); }
+        .sc-wave { position:absolute; bottom:22%; left:6%; display:flex; gap:4px; align-items:flex-end; height:30%; }
+        .sc-wave span { width:5px; background:rgba(255,255,255,.75); border-radius:3px; animation:ytWave 1.1s ease-in-out infinite; }
+        .sc-wave span:nth-child(2n) { animation-delay:-.3s; } .sc-wave span:nth-child(3n) { animation-delay:-.6s; } .sc-wave span:nth-child(4n+1) { animation-delay:-.85s; }
+        @keyframes ytWave { 0%,100% { height:20%; } 50% { height:100%; } }
+        .sc-seen { background:#0b1530; }
+        .sc-posters { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+        .sc-posters img { width:100%; height:100%; object-fit:cover; filter:saturate(1.1) brightness(.85); }
+        .sc-seen .sc-logo { height:38%; z-index:2; }
+        @media (prefers-reduced-motion:reduce) {
+            .yt-ad, .yt-ad-scene, .yt-ad-bar i, .sc-rays, .sc-wave span, .sc-sync, .sc-receiver img, .sc-renew img.rcv { animation:none !important; opacity:1; transform:none; }
+        }
+
         .section-title {
             max-width: 1100px;
             margin: 15px auto 15px auto;
@@ -1480,20 +1529,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات وتجهيز الموقع... </div>
     </div>
 
-    <div class="marketing-container" id="marketingContainer" style="display: none;">
-        <a href="https://store.almajdtv.com" target="_blank" class="ad-card ad-card-1">
-            <div class="ad-badge">اشتـــــــــرك الآن</div>
-            <div class="ad-title">اشترك الآن في رسيفر المجد 9 الجديد</div>
-            <div class="ad-desc">تابع باقتك المفضلة وقنواتك الآمنة بأعلى دقة وبطرق دفع سهلة وموثوقة.</div>
-            <div class="ad-link-btn">اضغط هنا للاشتراك <i class="fa-solid fa-arrow-left"></i></div>
-        </a>
-        <a href="https://portal.almajdtv.com/ords/f?p=109:3" target="_blank" class="ad-card ad-card-2">
-            <div class="ad-badge">تجديد فوري</div>
-            <div class="ad-title">جدد اشتراكك الحالي خلال ثوانٍ</div>
-            <div class="ad-desc">لا توقف متعة العائلة.. بضغطة زر تقدر تجدد اشتراكك بشكل أسرع.</div>
-            <div class="ad-link-btn">اضغط هنا للتجديد <i class="fa-solid fa-arrow-left"></i></div>
-        </a>
-    </div>
+    <div class="marketing-container" id="marketingContainer" style="display: none;" aria-label="إعلانات"></div>
 
     <div class="faq-section" id="faqSection" style="display: none;">
         <div class="faq-title"><i class="fa-solid fa-circle-question" style="color: #00d4ff;"></i> الأسئلة الشائعة</div>
@@ -2291,6 +2327,7 @@ async function runSmartSearch() {
                 } else {
                     homeTitles.style.display = 'block';
                     marketingContainer.style.display = 'grid'; 
+                    if (window.fillAdPosters) window.fillAdPosters();
                     faqSection.style.display = 'block';
 
                     currentHomeSuggestions.forEach(item => {
@@ -2655,5 +2692,74 @@ async function runSmartSearch() {
     }, remaining);
 })();
 </script>
+
+    <script>
+    /* إعلانات عشوائية بنمط يوتيوب: يظهر إعلانان مختلفان مع كل تحديث للصفحة */
+    (function () {
+        const FG = 'https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/';
+        const RECEIVER = 'ads/majd9-receiver.png';
+        const ads = [
+            { id:'receiver', url:'https://store.almajdtv.com', domain:'store.almajdtv.com', logo:FG+'Almajd.png',
+              title:'رسيفر المجد 9 الجديد.. شاشة آمنة لكل العائلة', cta:'اشترك الآن', slogan:'المجد في كل بيت',
+              scene:`<div class="yt-ad-scene sc-receiver"><div class="sc-rays"></div><div class="sc-glow"></div><img src="${RECEIVER}" alt="رسيفر المجد 9" loading="lazy"></div>` },
+            { id:'renew', url:'https://portal.almajdtv.com/ords/f?p=109:3', domain:'portal.almajdtv.com', logo:FG+'Almajd.png',
+              title:'جدد اشتراكك في المجد خلال ثوانٍ', cta:'جدد الآن', slogan:'لا توقف متعة العائلة',
+              scene:`<div class="yt-ad-scene sc-renew"><div class="sc-rays"></div><div class="sc-glow"></div><i class="fa-solid fa-arrows-rotate sc-sync"></i><img class="rcv" src="${RECEIVER}" alt="رسيفر المجد 9" loading="lazy"></div>` },
+            { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:FG+'numbered256.png',
+              title:'معدودات.. تلاوات وأذكار وعدادات المناسبات', cta:'زيارة الموقع', slogan:'أيامٌ معدودات',
+              scene:`<div class="yt-ad-scene sc-numbered"><div class="sc-rays"></div><span class="sc-count">٣٠ : ٢٩ : ٢٨</span><div class="sc-logo"><img src="${FG}numbered256.png" alt="معدودات" loading="lazy"></div></div>` },
+            { id:'vocal', url:'https://vocalagroans.ddnsgeek.com/', domain:'vocalagroans.ddnsgeek.com', logo:FG+'Vocal%20Gronas%201.png',
+              title:'آهات صوتية.. مؤثرات خالية من الموسيقى', cta:'استمع الآن', slogan:'صوتك بدون موسيقى',
+              scene:`<div class="yt-ad-scene sc-vocal"><div class="sc-rays"></div><div class="sc-wave">${'<span></span>'.repeat(9)}</div><div class="sc-logo"><img src="${FG}Vocal%20Gronas%201.png" alt="آهات صوتية" loading="lazy"></div></div>` },
+            { id:'seen', url:'https://seenshow.com', domain:'seenshow.com', logo:FG+'HadifTV.png',
+              title:'شاهد مسلسلات المجد كاملة على منصة سين', cta:'شاهد الآن', slogan:'مسلسلاتك المفضلة كاملة',
+              scene:`<div class="yt-ad-scene sc-seen"><div class="sc-posters" data-ad-posters></div><div class="sc-logo"><img src="${FG}HadifTV.png" alt="سين" loading="lazy"></div></div>` }
+        ];
+        const box = document.getElementById('marketingContainer');
+        if (!box) return;
+        const pool = ads.slice();
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        // لا نعرض إعلاني الرسيفر (اشتراك + تجديد) معاً
+        let picks = [pool[0]];
+        for (const a of pool.slice(1)) {
+            const pair = new Set([picks[0].id, a.id]);
+            if (pair.has('receiver') && pair.has('renew')) continue;
+            picks.push(a); break;
+        }
+        box.innerHTML = picks.map(a => `
+            <a class="yt-ad" href="${a.url}" target="_blank" rel="noopener noreferrer" data-ad="${a.id}">
+                <div class="yt-ad-thumb">
+                    ${a.scene}
+                    <span class="yt-ad-chip">إعلان</span>
+                    <span class="yt-ad-slogan">${a.slogan}</span>
+                    <span class="yt-ad-skip">زيارة <i class="fa-solid fa-arrow-left"></i></span>
+                    <div class="yt-ad-bar"><i></i></div>
+                </div>
+                <div class="yt-ad-info">
+                    <div class="yt-ad-avatar"><img src="${a.logo}" alt="" loading="lazy"></div>
+                    <div class="yt-ad-text">
+                        <div class="yt-ad-title">${a.title}</div>
+                        <div class="yt-ad-meta"><b>إعلان</b> · ${a.domain}</div>
+                    </div>
+                    <span class="yt-ad-cta">${a.cta} <i class="fa-solid fa-arrow-left"></i></span>
+                </div>
+            </a>`).join('');
+
+        // بوسترات عشوائية من المسلسلات لإعلان سين
+        window.fillAdPosters = function () {
+            const holder = box.querySelector('[data-ad-posters]');
+            if (!holder || holder.childElementCount) return;
+            let all = [];
+            try { Object.values(allDataMap || {}).forEach(list => all = all.concat(list || [])); } catch (e) {}
+            const imgs = all.map(x => x && x.imgLink).filter(u => u && u !== '-' && /^https?:/.test(u));
+            if (imgs.length < 3) return;
+            const chosen = new Set();
+            while (chosen.size < 3) chosen.add(imgs[Math.floor(Math.random() * imgs.length)]);
+            holder.innerHTML = [...chosen].map(u => `<img src="${u.replace(/"/g, '&quot;')}" alt="" loading="lazy">`).join('');
+        };
+        let tries = 0;
+        (function retry() { window.fillAdPosters(); if (!box.querySelector('[data-ad-posters] img') && box.querySelector('[data-ad-posters]') && ++tries < 20) setTimeout(retry, 700); })();
+    })();
+    </script>
 </body>
 </html>
