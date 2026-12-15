@@ -185,8 +185,6 @@ self.onmessage = async (e) => {
       stft(segL, segR, spec);
       const res = await session.run({ [inputName]: new ort.Tensor("float32", spec, [1, 4, DIM_F, DIM_T]) });
       const pred = res[outputName].data;
-      if (c === 0) { let a = 0, b = 0; for (let i = 0; i < spec.length; i += 7) { a = Math.max(a, Math.abs(spec[i])); b = Math.max(b, Math.abs(pred[i])); }
-        post({ type: "debug", text: `in=${inputName}${JSON.stringify(session.inputNames)} out=${JSON.stringify(session.outputNames)} dims=${res[outputName].dims} maxIn=${a.toFixed(2)} maxOut=${b.toFixed(2)}` }); }
       istft(pred, cL, cR);
       for (let i = 0; i < GEN; i++) {
         const o = s + i; if (o >= n) break;
