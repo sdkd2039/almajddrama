@@ -327,18 +327,29 @@
         .a-voc .wave { position:absolute; left:0; width:60%; bottom:0; height:40%; display:flex; align-items:flex-end; gap:.7cqw; opacity:.28; }
         .a-voc .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#67e8f9,#7c3aed); transform-origin:bottom; animation:padEq 1.3s ease-in-out infinite; }
         @keyframes padEq { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
-        .a-voc.pad-art { aspect-ratio:1280/426 !important; background:#06131c url('ads/vocal-banner.jpg') center/cover no-repeat; }
-        .a-voc .shade { background:linear-gradient(90deg,transparent 0%,transparent 38%,rgba(4,14,22,.82) 58%,rgba(4,14,22,.96) 80%); }
-        .a-voc .copy { width:44% !important; gap:1.1cqw; }
-        @media (max-width:600px) { .a-voc.pad-art { aspect-ratio:16/9 !important; background-position:left center; } .a-voc .copy { width:52% !important; } .a-voc h3 { font-size:5.6cqw; } }
-        .a-voc h3 { font-size:4.6cqw; }
-        .a-voc .brand img { width:6.5cqw; height:6.5cqw; }
+        .a-voc.pad-art { aspect-ratio:1280/426 !important; background:#06131c url('ads/vocal-banner.jpg') left center/cover no-repeat; }
+        .a-voc .shade { background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(4,16,26,.7) 52%,rgba(4,16,26,.95) 72%),radial-gradient(circle at 88% 50%,rgba(34,211,238,.14),transparent 45%); }
+        .a-voc .copy { width:42% !important; gap:1.2cqw; right:4.5%; }
+        .a-voc .brand img { width:6cqw; height:6cqw; border-radius:50%; box-shadow:0 0 0 .3cqw rgba(103,232,249,.45),0 0 3cqw rgba(103,232,249,.4); }
+        .a-voc .brand span { font-size:max(10px,2.3cqw); letter-spacing:.1cqw; }
+        .a-voc .kicker { display:flex; align-items:center; gap:1cqw; font-size:max(9px,2cqw); color:#a5f3fc; }
+        .a-voc .kicker .eq { display:inline-flex; align-items:flex-end; gap:.3cqw; height:2.2cqw; }
+        .a-voc .kicker .eq i { width:.45cqw; height:100%; background:#67e8f9; border-radius:.3cqw; transform-origin:bottom; animation:padEq 1s ease-in-out infinite; }
+        .a-voc .kicker .eq i:nth-child(2) { animation-delay:-.3s; } .a-voc .kicker .eq i:nth-child(3) { animation-delay:-.6s; } .a-voc .kicker .eq i:nth-child(4) { animation-delay:-.15s; }
+        .a-voc h3 { font-size:4.4cqw; line-height:1.15; }
+        .a-voc h3 span { background:linear-gradient(90deg,#67e8f9,#a78bfa); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .a-voc .line { height:.25cqw; width:30%; background:linear-gradient(90deg,transparent,#67e8f9); border-radius:1cqw; align-self:flex-start; }
+        @media (max-width:600px) { .a-voc.pad-art { aspect-ratio:16/9 !important; } .a-voc .copy { width:50% !important; } .a-voc h3 { font-size:5.4cqw; } .a-voc .cats span:nth-child(n+4) { display:none; } }
         .a-voc .play { background:#67e8f9; }
 
         /* إعلانات الشبكة: صور المجد الرسمية بمقاسها الأصلي */
         .a-net { background:#020a24 center/cover no-repeat; }
-        .a-net.n1 { aspect-ratio:498/616 !important; background-image:url('ads/majd-family.jpg'); background-color:#1a0d2e; }
-        @media (min-width:601px) { .a-net.n1 { aspect-ratio:16/9 !important; background-size:contain; background-position:center; background-image:url('ads/majd-family.jpg'),radial-gradient(circle at 50% 50%,#3b1d5e,#140a24 70%); } }
+        .a-net.n1 { aspect-ratio:16/9 !important; background-image:url('ads/majd-family-169.jpg'); background-color:#1a0d2e; }
+        .a-net.n1::before { content:''; position:absolute; inset:0; background:linear-gradient(20deg,rgba(20,8,38,.92) 0%,rgba(20,8,38,.55) 32%,transparent 55%); }
+        .a-net.n1 .fam { position:absolute; left:4.5%; bottom:7%; z-index:2; display:flex; flex-direction:column; gap:1cqw; text-align:left; direction:rtl; align-items:flex-end; max-width:48%; }
+        .a-net.n1 .fam b { font-size:6.4cqw; font-weight:900; line-height:1.1; text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6); white-space:nowrap; }
+        .a-net.n1 .fam b em { font-style:normal; color:#fbbf24; }
+        .a-net.n1 .fam small { font-size:max(10px,2.4cqw); color:#e9d5ff; text-shadow:0 .3cqw 1cqw rgba(0,0,0,.7); white-space:nowrap; }
         .a-net.n2 { aspect-ratio:1108/428 !important; background-image:url('https://cdn.files.salla.network/other/379378399/a62a6720-8ca6-4cd1-8330-24aa75ba8baf-standard.webp'); }
         .a-net .visit { position:absolute; left:3cqw; bottom:3cqw; z-index:3; display:flex; align-items:center; gap:1.2cqw; background:rgba(2,10,36,.72); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); padding:1.2cqw 2.4cqw; border-radius:5cqw; font-size:max(11px,2.6cqw); font-weight:900; }
         .a-net .visit i { color:#facc15; }
@@ -354,7 +365,7 @@
 
         /* سين: لقطات التطبيق من المتجر */
         .a-seen .phones { position:absolute; left:3%; top:7%; bottom:7%; width:46%; z-index:1; }
-        .a-seen .phones img { position:absolute; top:50%; height:88%; width:auto; border-radius:2cqw; box-shadow:0 2cqw 5cqw rgba(0,0,0,.7); border:.3cqw solid rgba(255,255,255,.15); }
+        .a-seen .phones img { position:absolute; top:50%; height:88%; width:auto; border-radius:3.2cqw; background:#0b1220; padding:.5cqw; box-shadow:0 0 0 .25cqw rgba(255,255,255,.18),0 2cqw 5cqw rgba(0,0,0,.7); border:.3cqw solid rgba(255,255,255,.15); }
         .a-seen .phones img:nth-child(1) { left:0; transform:translateY(-50%) rotate(-8deg) scale(.9); opacity:.9; }
         .a-seen .phones img:nth-child(2) { left:50%; z-index:2; transform:translate(-50%,-50%); height:96%; }
         .a-seen .phones img:nth-child(3) { right:0; transform:translateY(-50%) rotate(8deg) scale(.9); opacity:.9; }
@@ -2799,7 +2810,7 @@ async function runSmartSearch() {
         const ads = [
             { id:'receiver', url:'https://store.almajdtv.com', domain:'store.almajdtv.com', logo:MAJD, light:false, cta:'اشترك الآن',
               title:'شاشة كل العائلة.. اشتراك المجد مع رسيفر المجد 9', cls:'a-net n1',
-              art:`` },
+              art:`<div class="fam"><b><em>شاشة</em> كل العائلة</b><small>قنوات آمنة.. ومحتوى تطمئن له في بيتك</small></div>` },
             { id:'renew', url:'https://portal.almajdtv.com/ords/f?p=109:3', domain:'portal.almajdtv.com', logo:MAJD, light:false, cta:'جدد الآن',
               title:'القنوات الآمنة للأسرة.. جدّد اشتراكك من بوابة المشتركين', cls:'a-net n2',
               art:`<div class="side"><small>اشتراكك قرّب ينتهي؟</small><b>جدّد قبل ما<br>تنقطع القنوات</b></div>
@@ -2807,7 +2818,7 @@ async function runSmartSearch() {
             { id:'seen', url:'https://play.google.com/store/apps/details?id=com.incube.seen2', domain:'seenshow.com', logo:SEEN, light:true, cta:'حمّل التطبيق',
               title:'سين.. دراما مشوقة وبرامج عائلية وكرتون للأطفال', cls:'cin a-seen',
               art:`<div class="wall slow" data-ad-wall></div><span class="shade"></span>
-                   <div class="phones"><img src="${PL}V3JQNGTVx6TTq_bsuK6IEiOtvzVyaXSC3Rg0Jf3ArG3xxFHAPvPHywIMYlSlaCpWcJYM3aIK5qXwvrAZN_5y=w300" alt=""><img src="${PL}DV4RBEE4wHlvI8LKi6sknSTcPypH6gChy3JV1zd5p0NOEGdScoU_ibxgQZwv-u9X9u3WQapkZY9JX1CpUZ7bxVo=w300" alt="تطبيق سين"><img src="${PL}Qdn6ppLlONm8Us3yAIGcVGRMgYR2VjwfXsVXFehRTlQ6fbf6RNjQCradrumNhr30thgsjO7dtCo4Yd--vqO4PQ=w300" alt=""></div>
+                   <div class="phones"><img src="${AD}seen-3.jpg" alt=""><img src="${AD}seen-2.jpg" alt="تطبيق سين"><img src="${AD}seen-1.jpg" alt=""></div>
                    <div class="copy" style="width:52%"><div class="brand"><img src="${SEEN}" alt="سين"><span>تطبيق سين</span></div>
                    <h3>مسلسلاتك المفضلة<br>كاملة.. بدون انتظار</h3>
                    <div class="row"><span class="tag"><i class="fa-brands fa-google-play"></i>Google Play و App Store</span></div></div>` },
@@ -2818,7 +2829,7 @@ async function runSmartSearch() {
                    <span class="kicker">كل لحظة.. لها أثر</span>
                    <h3>رفيقك اليومي<br>في مكان واحد</h3>
                    <p class="sub">تلاوات تسمعها وتحمّلها، أذكار الصباح والمساء بعدّاد، المتبقي على المناسبات، وبث الحرمين مباشر.</p>
-                   <div class="row"><span class="tag"><i class="fa-solid fa-tv"></i>متوفر للتلفزيون</span></div></div>` },
+                   <div class="row"><span class="tag"><i class="fa-solid fa-heart"></i>اجعل لكل لحظة أثر</span></div></div>` },
             nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'تابع العد',
               title:`المتبقي على ${nextEvent.short}.. عدّاد حي في معدودات`, cls:'cin a-res',
               art:`<div class="scene slow" style="background-image:url('${nextEvent.bg}')"></div><span class="shade"></span>
@@ -2830,10 +2841,11 @@ async function runSmartSearch() {
             { id:'vocal', url:'https://vocalagroans.ddnsgeek.com/', domain:'vocalagroans.ddnsgeek.com', logo:VOC, light:true, cta:'استمع الآن',
               title:'مكتبة آهات ومؤثرات صوتية خالية من الموسيقى', cls:'cin a-voc',
               art:`<span class="shade"></span>
-                   <div class="copy"><div class="brand"><img src="${VOC}" alt="آهات صوتية"><span>آهات صوتية</span></div>
-                   <span class="kicker">سمعك بلا ضجيج</span>
-                   <h3>آهات ومؤثرات<br>بدون موسيقى</h3>
-                   <div class="cats"><span>آهات</span><span>مؤثرات</span><span>انتقالات صوت</span><span>المفضلة</span></div></div>` }
+                   <div class="copy"><div class="brand"><img src="${VOC}" alt="آهات صوتية"><span>VocalAGroans · آهات صوتية</span></div>
+                   <span class="kicker"><span class="eq"><i></i><i></i><i></i><i></i></span>سمعك بلا ضجيج</span>
+                   <h3>آهات ومؤثرات<br><span>بدون موسيقى</span></h3>
+                   <span class="line"></span>
+                   <div class="cats"><span><i class="fa-solid fa-microphone-lines"></i> آهات</span><span><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</span><span><i class="fa-solid fa-shuffle"></i> انتقالات</span><span><i class="fa-solid fa-heart"></i> المفضلة</span></div></div>` }
         ].filter(Boolean);
 
         const box = document.getElementById('marketingContainer');
