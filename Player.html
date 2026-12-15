@@ -1115,7 +1115,7 @@ const VocalFocus = (() => {
 
   // مخزن «دراما المجد AI» المشترك على Google Drive (عبر Google Apps Script):
   // الشارة تنعزل مرة وحدة لأول زائر، وبعدها كل الزوار يسمعونها جاهزة بدون تحميل ولا انتظار
-  const SHARED = ""; // رابط تطبيق الويب من Google Apps Script (ينتهي بـ /exec)
+  const SHARED = "https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec"; // سكربت «دراما المجد» (ملف vocals.gs)
   const LINKS_KEY = "majd_ai_shared_links";
   async function sharedKey(url) {
     const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
@@ -1128,7 +1128,7 @@ const VocalFocus = (() => {
     try {
       const key = await sharedKey(url);
       if (links()[key]) return links()[key];
-      const r = await (await fetch(SHARED + "?key=" + key, { cache: "no-store" })).json();
+      const r = await (await fetch(SHARED + "?vocal=" + key, { cache: "no-store" })).json();
       if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
     } catch {}
     return null;
@@ -1139,7 +1139,7 @@ const VocalFocus = (() => {
       const key = await sharedKey(url);
       const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = no; fr.readAsDataURL(blob); });
       // بدون Content-Type مخصص حتى يكون الطلب بسيط وما يحتاج إذن مسبق من المتصفح
-      const r = await (await fetch(SHARED, { method: "POST", body: JSON.stringify({ key, src: url, data }) })).json();
+      const r = await (await fetch(SHARED, { method: "POST", body: JSON.stringify({ vocals: true, key, src: url, data }) })).json();
       if (r && r.ok && r.url) { remember(key, r.url); return r.url; }
     } catch {}
     return null;
