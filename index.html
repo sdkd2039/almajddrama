@@ -260,73 +260,58 @@
         .pad-art .slow { animation:padSlow 18s ease-in-out infinite alternate; }
         @keyframes padSlow { to { transform:scale(1.08); } }
 
-        /* 1) رسيفر المجد: عرض منتج فاخر */
-        .a-rcv { background:radial-gradient(120% 90% at 20% 50%,#0b3d91 0%,#061a45 45%,#020814 100%); }
-        .a-rcv .spot { position:absolute; left:-5%; top:-30%; width:60%; height:160%; background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 70%); clip-path:polygon(40% 0,60% 0,100% 100%,0 100%); filter:blur(6px); opacity:.6; }
-        .a-rcv .stage { position:absolute; left:3%; bottom:12%; width:54%; }
-        .a-rcv .stage img { width:100%; display:block; filter:drop-shadow(0 4cqw 3cqw rgba(0,0,0,.7)); }
-        .a-rcv .stage::after { content:''; position:absolute; left:8%; right:8%; bottom:-6%; height:14%; border-radius:50%; background:radial-gradient(closest-side,rgba(56,189,248,.55),transparent); }
-        .a-rcv .copy { position:absolute; right:5%; top:50%; transform:translateY(-50%); width:40%; display:flex; flex-direction:column; gap:1.6cqw; text-align:right; }
-        .a-rcv .logo { height:9cqw; width:auto; align-self:flex-start; object-fit:contain; }
-        .a-rcv h3 { font-size:6.4cqw; line-height:1.1; font-weight:900; }
-        .a-rcv h3 span { display:block; font-size:3cqw; color:#7dd3fc; letter-spacing:.3cqw; margin-bottom:.8cqw; }
-        .a-rcv ul { list-style:none; display:flex; flex-direction:column; gap:.9cqw; font-size:2.5cqw; }
-        .a-rcv li i { color:#facc15; margin-left:1cqw; }
-        .a-rcv .btn { align-self:flex-start; background:#facc15; color:#111; font-weight:900; font-size:2.6cqw; padding:1.2cqw 3cqw; border-radius:1.2cqw; margin-top:.6cqw; }
+        /* تصميم سينمائي موحّد (نفس فكرة إعلان سين) بخلفية مختلفة لكل إعلان */
+        .cin { background:#020617; }
+        .cin .wall { position:absolute; inset:-8%; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr; gap:1cqw; transform:rotate(-6deg) scale(1.15); }
+        .cin .wall span { border-radius:1cqw; background:linear-gradient(135deg,#1e3a8a,#0e7490); background-size:cover; background-position:center; }
+        .cin .shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(2,6,23,.15) 0%,rgba(2,6,23,.75) 45%,rgba(2,6,23,.97) 75%),linear-gradient(0deg,rgba(2,6,23,.9),transparent 45%); }
+        .cin .copy { position:absolute; right:5%; bottom:9%; width:58%; display:flex; flex-direction:column; gap:1.6cqw; }
+        .cin .brand { display:flex; align-items:center; gap:2cqw; }
+        .cin .brand img { width:9cqw; height:9cqw; border-radius:2.2cqw; background:#fff; object-fit:contain; padding:.6cqw; }
+        .cin .brand img.wide { width:auto; height:7.5cqw; background:none; padding:0; border-radius:0; }
+        .cin .brand span { font-size:3cqw; font-weight:900; color:var(--k,#7dd3fc); }
+        .cin h3 { font-size:6cqw; font-weight:900; line-height:1.15; }
+        .cin .row { display:flex; gap:1.6cqw; align-items:center; flex-wrap:wrap; }
+        .cin .play { background:#fff; color:#020617; font-weight:900; font-size:2.6cqw; padding:1.2cqw 3cqw; border-radius:1.2cqw; display:flex; gap:1.2cqw; align-items:center; }
+        .cin .tag { font-size:2.2cqw; color:#cbd5e1; border:1px solid rgba(255,255,255,.3); padding:1cqw 2cqw; border-radius:1.2cqw; }
 
-        /* 2) التجديد: بطاقة خطوات بخلفية فاتحة */
-        .a-renew { background:linear-gradient(160deg,#ecfdf5 0%,#d1fae5 60%,#a7f3d0 100%); color:#064e3b; display:flex; flex-direction:column; justify-content:center; padding:0 6cqw; gap:3cqw; }
-        .a-renew::before { content:''; position:absolute; left:-12cqw; bottom:-18cqw; width:55cqw; aspect-ratio:1; border-radius:50%; border:5cqw solid rgba(16,185,129,.18); }
-        .a-renew .ring { position:absolute; left:6cqw; top:50%; transform:translateY(-50%); width:24cqw; aspect-ratio:1; border-radius:50%; background:conic-gradient(#10b981 0 78%,rgba(16,185,129,.2) 78% 100%); display:flex; align-items:center; justify-content:center; box-shadow:0 2cqw 5cqw rgba(6,78,59,.25); }
-        .a-renew .ring::before { content:''; position:absolute; inset:2.4cqw; border-radius:50%; background:#fff; }
-        .a-renew .ring i { position:relative; font-size:9cqw; color:#10b981; }
-        .a-renew .top { display:flex; align-items:center; gap:2cqw; margin-right:0; padding-left:30cqw; }
-        .a-renew h3 { font-size:5.6cqw; font-weight:900; line-height:1.15; padding-left:30cqw; }
-        .a-renew h3 small { display:block; font-size:2.6cqw; color:#047857; margin-top:1cqw; }
-        .a-renew .steps { display:flex; gap:1.6cqw; padding-left:30cqw; }
-        .a-renew .steps span { flex:1; background:#fff; border-radius:1.6cqw; padding:1.4cqw; font-size:2.2cqw; font-weight:700; text-align:center; box-shadow:0 .6cqw 1.6cqw rgba(6,78,59,.12); }
-        .a-renew .steps b { display:block; width:4.6cqw; height:4.6cqw; line-height:4.6cqw; margin:0 auto .8cqw; border-radius:50%; background:#10b981; color:#fff; font-size:2.4cqw; }
+        /* رسيفر المجد: الجهاز فوق جدار مسلسلات ماسة */
+        .a-rcv { --k:#facc15; }
+        .a-rcv .wall { transform:rotate(6deg) scale(1.15); filter:saturate(.9); }
+        .a-rcv .shade { background:linear-gradient(90deg,rgba(3,12,40,.35) 0%,rgba(3,12,40,.8) 45%,rgba(3,12,40,.97) 72%),linear-gradient(0deg,rgba(3,12,40,.9),transparent 50%); }
+        .a-rcv .hero { position:absolute; left:3%; bottom:10%; width:46%; z-index:1; }
+        .a-rcv .hero img { width:100%; display:block; filter:drop-shadow(0 3cqw 3cqw rgba(0,0,0,.75)); }
+        .a-rcv .hero::before { content:''; position:absolute; inset:-25% -10%; background:radial-gradient(closest-side,rgba(56,189,248,.45),transparent); z-index:-1; }
+        .a-rcv .play { background:#facc15; }
 
-        /* 3) سين: لافتة سينمائية على جدار بوسترات */
-        .a-seen { background:#020617; }
-        .a-seen .wall { position:absolute; inset:-8%; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr; gap:1cqw; transform:rotate(-6deg) scale(1.15); }
-        .a-seen .wall span { border-radius:1cqw; background:linear-gradient(135deg,#1e3a8a,#0e7490); background-size:cover; background-position:center; }
-        .a-seen .shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(2,6,23,.15) 0%,rgba(2,6,23,.75) 45%,rgba(2,6,23,.97) 75%),linear-gradient(0deg,rgba(2,6,23,.9),transparent 45%); }
-        .a-seen .copy { position:absolute; right:5%; bottom:9%; width:58%; display:flex; flex-direction:column; gap:1.6cqw; }
-        .a-seen .brand { display:flex; align-items:center; gap:2cqw; }
-        .a-seen .brand img { width:9cqw; height:9cqw; border-radius:2.2cqw; background:#fff; object-fit:contain; padding:.6cqw; }
-        .a-seen .brand span { font-size:3cqw; font-weight:900; color:#7dd3fc; }
-        .a-seen h3 { font-size:6cqw; font-weight:900; line-height:1.15; }
-        .a-seen .row { display:flex; gap:1.6cqw; align-items:center; }
-        .a-seen .play { background:#fff; color:#020617; font-weight:900; font-size:2.6cqw; padding:1.2cqw 3cqw; border-radius:1.2cqw; display:flex; gap:1.2cqw; align-items:center; }
-        .a-seen .tag { font-size:2.2cqw; color:#cbd5e1; border:1px solid rgba(255,255,255,.3); padding:1cqw 2cqw; border-radius:1.2cqw; }
+        /* التجديد: خطوات البوابة الرسمية فوق جدار مسلسلات الأطفال */
+        .a-renew { --k:#6ee7b7; }
+        .a-renew .shade { background:linear-gradient(90deg,rgba(2,30,22,.3) 0%,rgba(2,30,22,.8) 42%,rgba(2,30,22,.97) 70%),linear-gradient(0deg,rgba(2,30,22,.92),transparent 50%); }
+        .a-renew .steps { display:flex; gap:1.2cqw; }
+        .a-renew .steps span { display:flex; align-items:center; gap:1cqw; font-size:2.2cqw; color:#d1fae5; }
+        .a-renew .steps b { width:4.4cqw; height:4.4cqw; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:2.2cqw; flex-shrink:0; }
+        .a-renew .steps i { color:#34d399; font-size:1.8cqw; }
+        .a-renew .play { background:#10b981; color:#fff; }
 
-        /* 4) معدودات: عدّاد بزخرفة ذهبية */
-        .a-num { background:#0f2a1f; background-image:radial-gradient(circle at 50% 120%,rgba(234,179,8,.35),transparent 55%),repeating-conic-gradient(from 22.5deg,rgba(234,179,8,.08) 0 12.5%,transparent 0 25%); background-size:auto,9cqw 9cqw; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.4cqw; text-align:center; }
-        .a-num .moon { position:absolute; top:5cqw; left:6cqw; width:10cqw; aspect-ratio:1; border-radius:50%; box-shadow:-2.2cqw 1.4cqw 0 0 #fde68a; transform:rotate(-20deg); }
-        .a-num .head { display:flex; align-items:center; gap:2cqw; font-size:3cqw; font-weight:900; color:#fde68a; }
-        .a-num .head img { width:7cqw; height:7cqw; border-radius:1.8cqw; background:#fff; object-fit:contain; }
-        .a-num .count { display:flex; gap:1.6cqw; direction:ltr; }
-        .a-num .count div { width:13cqw; padding:1.6cqw 0; border-radius:1.8cqw; background:linear-gradient(#fefce8,#fde68a); color:#14532d; box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.35); }
-        .a-num .count b { display:block; font-size:6.4cqw; line-height:1; font-variant-numeric:tabular-nums; }
-        .a-num .count small { font-size:2cqw; font-weight:700; }
-        .a-num p { font-size:2.5cqw; color:#d9f99d; opacity:.9; }
+        /* معدودات: سماء ليلية بزخرفة وهلال */
+        .a-num { --k:#fde68a; background:radial-gradient(circle at 18% 35%,#1f4d3a 0,#0a1f17 45%,#030b08 100%); }
+        .a-num .sky { position:absolute; inset:0; background-image:repeating-conic-gradient(from 22.5deg,rgba(234,179,8,.07) 0 12.5%,transparent 0 25%); background-size:9cqw 9cqw; -webkit-mask:linear-gradient(90deg,#000 10%,transparent 60%); mask:linear-gradient(90deg,#000 10%,transparent 60%); }
+        .a-num .moon { position:absolute; left:10%; top:16%; width:24cqw; aspect-ratio:1; border-radius:50%; box-shadow:-4.5cqw 2.8cqw 0 0 #fde68a; transform:rotate(-20deg); filter:drop-shadow(0 0 3cqw rgba(253,230,138,.45)); }
+        .a-num .shade { background:linear-gradient(90deg,transparent 0%,rgba(3,11,8,.7) 45%,rgba(3,11,8,.95) 70%),linear-gradient(0deg,rgba(3,11,8,.85),transparent 45%); }
+        .a-num .count { display:flex; gap:1.2cqw; direction:ltr; justify-content:flex-end; }
+        .a-num .count div { width:10.5cqw; padding:1.1cqw 0; border-radius:1.4cqw; background:rgba(253,230,138,.12); border:1px solid rgba(253,230,138,.35); text-align:center; }
+        .a-num .count b { display:block; font-size:4.8cqw; line-height:1; color:#fde68a; font-variant-numeric:tabular-nums; }
+        .a-num .count small { font-size:1.7cqw; color:#d9f99d; }
+        .a-num .play { background:#fde68a; }
 
-        /* 5) آهات صوتية: واجهة مشغل صوت */
-        .a-voc { background:linear-gradient(135deg,#1e0b3a 0%,#3b0764 55%,#164e63 100%); display:flex; align-items:center; padding:0 6cqw; gap:5cqw; }
-        .a-voc .disc { position:relative; width:30cqw; aspect-ratio:1; flex-shrink:0; border-radius:50%; background:repeating-radial-gradient(circle,#111 0 .6cqw,#1f1f1f .6cqw 1.2cqw); box-shadow:0 2cqw 5cqw rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; animation:padSpin 9s linear infinite; }
-        .a-voc .disc img { width:42%; height:42%; border-radius:50%; background:#fff; object-fit:contain; padding:1cqw; }
-        @keyframes padSpin { to { transform:rotate(360deg); } }
-        .a-voc .panel { flex:1; display:flex; flex-direction:column; gap:1.8cqw; }
-        .a-voc h3 { font-size:5.4cqw; font-weight:900; line-height:1.15; }
-        .a-voc h3 small { display:block; font-size:2.5cqw; color:#a5f3fc; font-weight:700; margin-top:.8cqw; }
-        .a-voc .wave { display:flex; align-items:center; gap:.6cqw; height:9cqw; }
-        .a-voc .wave span { flex:1; height:100%; border-radius:1cqw; background:linear-gradient(#67e8f9,#c084fc); animation:padEq 1.3s ease-in-out infinite; }
-        @keyframes padEq { 0%,100% { transform:scaleY(.35); } 50% { transform:scaleY(1); } }
-        .a-voc .ctrl { display:flex; align-items:center; gap:2.4cqw; font-size:3cqw; color:#e9d5ff; }
-        .a-voc .ctrl .pp { width:8cqw; height:8cqw; border-radius:50%; background:#fff; color:#3b0764; display:flex; align-items:center; justify-content:center; font-size:3.2cqw; }
-        .a-voc .bar { flex:1; height:.8cqw; border-radius:1cqw; background:rgba(255,255,255,.25); position:relative; overflow:hidden; }
-        .a-voc .bar::after { content:''; position:absolute; right:0; top:0; bottom:0; width:40%; background:#67e8f9; }
+        /* آهات صوتية: موجة صوت عملاقة */
+        .a-voc { --k:#67e8f9; background:radial-gradient(circle at 20% 50%,#4c1d95 0,#1e0b3a 50%,#0b0418 100%); }
+        .a-voc .wave { position:absolute; left:2%; right:30%; top:18%; bottom:28%; display:flex; align-items:center; gap:.8cqw; }
+        .a-voc .wave span { flex:1; height:100%; border-radius:1cqw; background:linear-gradient(#67e8f9,#c084fc); opacity:.85; animation:padEq 1.3s ease-in-out infinite; }
+        @keyframes padEq { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
+        .a-voc .shade { background:linear-gradient(90deg,transparent 0%,rgba(11,4,24,.55) 40%,rgba(11,4,24,.96) 68%),linear-gradient(0deg,rgba(11,4,24,.9),transparent 45%); }
+        .a-voc .play { background:#67e8f9; }
+
         @media (prefers-reduced-motion:reduce) { .pad, .pad * { animation:none !important; } }
 
         .section-title {
@@ -2744,33 +2729,37 @@ async function runSmartSearch() {
 
         const ads = [
             { id:'receiver', url:'https://store.almajdtv.com', domain:'store.almajdtv.com', logo:MAJD, light:false, cta:'اشترك الآن',
-              title:'رسيفر المجد 9 الجديد.. شاشة آمنة لكل العائلة', cls:'a-rcv',
-              art:`<span class="spot"></span><div class="stage slow"><img src="${RECEIVER}" alt="رسيفر المجد 9"></div>
-                   <div class="copy"><img class="logo" src="${MAJD}" alt="شبكة المجد"><h3><span>جديد</span>رسيفر<br>المجد 9</h3>
-                   <ul><li><i class="fa-solid fa-shield-halved"></i>14 قناة آمنة</li><li><i class="fa-solid fa-tv"></i>جميع قنوات المجد</li><li><i class="fa-solid fa-people-roof"></i>لجميع الأعمار</li></ul>
-                   <span class="btn">اشترك الآن</span></div>` },
+              title:'رسيفر المجد 9.. الأجاويد وجميع قنوات المجد', cls:'cin a-rcv',
+              art:`<div class="wall slow" data-ad-wall="massa"></div><span class="shade"></span>
+                   <div class="hero"><img src="${RECEIVER}" alt="رسيفر المجد 9"></div>
+                   <div class="copy"><div class="brand"><img class="wide" src="${MAJD}" alt="شبكة المجد"></div>
+                   <h3>رسيفر المجد 9<br>شاشة كل العائلة</h3>
+                   <div class="row"><span class="play"><i class="fa-solid fa-cart-shopping"></i> اشترك الآن</span><span class="tag">الرسيفر مشمول مع الاشتراك</span></div></div>` },
             { id:'renew', url:'https://portal.almajdtv.com/ords/f?p=109:3', domain:'portal.almajdtv.com', logo:MAJD, light:false, cta:'جدد الآن',
-              title:'جدد اشتراكك في المجد خلال ثوانٍ', cls:'a-renew',
-              art:`<div class="ring"><i class="fa-solid fa-arrows-rotate"></i></div>
-                   <h3>جدد اشتراكك<br>خلال ثوانٍ<small>لا توقف متعة العائلة</small></h3>
-                   <div class="steps"><span><b>1</b>رقم الاشتراك</span><span><b>2</b>اختر الباقة</span><span><b>3</b>ادفع واستمتع</span></div>` },
+              title:'جدد اشتراكك في المجد من بوابة المشتركين', cls:'cin a-renew',
+              art:`<div class="wall slow" data-ad-wall="kids"></div><span class="shade"></span>
+                   <div class="copy"><div class="brand"><img class="wide" src="${MAJD}" alt="شبكة المجد"><span>تجديد الاشتراك</span></div>
+                   <h3>جدد اشتراكك<br>واستمر مع العائلة</h3>
+                   <div class="steps"><span><b>1</b>سجّل دخولك</span><i class="fa-solid fa-chevron-left"></i><span><b>2</b>اختر المدة</span><i class="fa-solid fa-chevron-left"></i><span><b>3</b>ادفع وفعّل</span></div>
+                   <div class="row"><span class="play"><i class="fa-solid fa-arrows-rotate"></i> جدد الآن</span></div></div>` },
             { id:'seen', url:'https://seenshow.com', domain:'seenshow.com', logo:SEEN, light:true, cta:'شاهد الآن',
-              title:'شاهد مسلسلات المجد كاملة على منصة سين', cls:'a-seen',
+              title:'شاهد مسلسلات المجد كاملة على منصة سين', cls:'cin a-seen',
               art:`<div class="wall slow" data-ad-wall></div><span class="shade"></span>
                    <div class="copy"><div class="brand"><img src="${SEEN}" alt="سين"><span>منصة سين</span></div>
                    <h3>مسلسلاتك المفضلة<br>كاملة.. بدون انتظار</h3>
                    <div class="row"><span class="play"><i class="fa-solid fa-play"></i> شاهد الآن</span><span class="tag">للكبار والصغار</span></div></div>` },
             { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:true, cta:'زيارة الموقع',
-              title:'معدودات.. تلاوات وأذكار وعدادات المناسبات', cls:'a-num',
-              art:`<span class="moon"></span><div class="head"><img src="${NUM}" alt="معدودات"><span data-ad-event>عدّاد المناسبات</span></div>
+              title:'معدودات.. تلاوات وأذكار وعدادات المناسبات', cls:'cin a-num',
+              art:`<span class="sky"></span><span class="moon slow"></span><span class="shade"></span>
+                   <div class="copy"><div class="brand"><img src="${NUM}" alt="معدودات"><span data-ad-event>عدّاد المناسبات</span></div>
                    <div class="count" data-ad-count><div><b>00</b><small>يوم</small></div><div><b>00</b><small>ساعة</small></div><div><b>00</b><small>دقيقة</small></div><div><b>00</b><small>ثانية</small></div></div>
-                   <p>تلاوات · أذكار · بث الحرمين</p>` },
+                   <div class="row"><span class="play"><i class="fa-solid fa-moon"></i> زيارة الموقع</span><span class="tag">تلاوات · أذكار · بث الحرمين</span></div></div>` },
             { id:'vocal', url:'https://vocalagroans.ddnsgeek.com/', domain:'vocalagroans.ddnsgeek.com', logo:VOC, light:true, cta:'استمع الآن',
-              title:'آهات صوتية.. مؤثرات خالية من الموسيقى', cls:'a-voc',
-              art:`<div class="disc"><img src="${VOC}" alt="آهات صوتية"></div>
-                   <div class="panel"><h3>آهات صوتية<small>مؤثرات وآهات بدون موسيقى</small></h3>
-                   <div class="wave">${Array.from({length:22},(_, i)=>`<span style="animation-delay:-${((i*0.41)%1.3).toFixed(2)}s"></span>`).join('')}</div>
-                   <div class="ctrl"><span class="pp"><i class="fa-solid fa-play"></i></span><span class="bar"></span><span>0:42</span></div></div>` }
+              title:'آهات صوتية.. مؤثرات خالية من الموسيقى', cls:'cin a-voc',
+              art:`<div class="wave">${Array.from({length:26},(_, i)=>`<span style="animation-delay:-${((i*0.41)%1.3).toFixed(2)}s"></span>`).join('')}</div><span class="shade"></span>
+                   <div class="copy"><div class="brand"><img src="${VOC}" alt="آهات صوتية"><span>آهات صوتية</span></div>
+                   <h3>آهات ومؤثرات<br>بدون موسيقى</h3>
+                   <div class="row"><span class="play"><i class="fa-solid fa-headphones"></i> استمع الآن</span><span class="tag">احفظ المفضلة عندك</span></div></div>` }
         ];
 
         const box = document.getElementById('marketingContainer');
@@ -2794,6 +2783,8 @@ async function runSmartSearch() {
                     <a class="pad-cta" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.cta} <i class="fa-solid fa-arrow-left"></i></a>
                 </div>
             </div>`).join('');
+
+        box.querySelectorAll('[data-ad-wall]').forEach(w => w.innerHTML = '<span></span>'.repeat(16));
 
         // عدّاد حقيقي حتى أول رمضان القادم (تقويم أم القرى)
         const c = box.querySelector('[data-ad-count]');
@@ -2820,17 +2811,19 @@ async function runSmartSearch() {
 
         // جدار بوسترات من مسلسلات الموقع لإعلان سين
         window.fillAdPosters = function () {
-            const wall = box.querySelector('[data-ad-wall]');
-            if (!wall || wall.querySelector('[style]')) return;
-            let all = [];
-            try { Object.values(allDataMap || {}).forEach(l => all = all.concat(l || [])); } catch (e) {}
-            const imgs = [...new Set(all.map(x => x && x.imgLink).filter(u => u && u !== '-' && /^https?:/.test(u)))].sort(() => Math.random() - .5).slice(0, 16);
-            const cells = Array.from({ length: 16 }, (_, i) => imgs[i] ? `<span style="background-image:url('${imgs[i].replace(/['"()\\]/g, encodeURIComponent)}')"></span>` : '<span></span>');
-            wall.innerHTML = cells.join('');
+            box.querySelectorAll('[data-ad-wall]').forEach(wall => {
+                if (wall.querySelector('[style]')) return;
+                const key = wall.dataset.adWall;
+                let all = [];
+                try { Object.entries(allDataMap || {}).forEach(([k, l]) => { if (!key || k === key) all = all.concat(l || []); }); } catch (e) {}
+                const imgs = [...new Set(all.map(x => x && x.imgLink).filter(u => u && u !== '-' && /^https?:/.test(u)))].sort(() => Math.random() - .5).slice(0, 16);
+                if (!imgs.length) return;
+                wall.innerHTML = Array.from({ length: 16 }, (_, i) => `<span style="background-image:url('${imgs[i % imgs.length].replace(/['"()\\]/g, encodeURIComponent)}')"></span>`).join('');
+            });
         };
         window.fillAdPosters();
         let tries = 0;
-        (function retry() { const w = box.querySelector('[data-ad-wall]'); if (!w) return; window.fillAdPosters(); if (!w.querySelector('[style]') && ++tries < 20) setTimeout(retry, 700); })();
+        (function retry() { if (!box.querySelector('[data-ad-wall]')) return; window.fillAdPosters(); if (box.querySelector('[data-ad-wall]:not(:has([style]))') && ++tries < 20) setTimeout(retry, 700); })();
     })();
     </script>
 </body>
