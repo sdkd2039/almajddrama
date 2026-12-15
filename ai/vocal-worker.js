@@ -14,6 +14,10 @@ ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/di
 ort.env.wasm.numThreads = 1;
 
 const post = (m) => self.postMessage(m);
+// وضع خفيف للجوالات والأجهزة الضعيفة: بدون كرت الشاشة، واستراحة بين كل جزء حتى ما يعلق الجهاز
+const LITE = (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+const rest = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- FFT مركّب بأي طول مكوّن من 2 و3 و5 (7680 = 2^9·3·5) ---------- */
 function makeFFT(n) {
@@ -162,7 +166,8 @@ async function loadModel() {
     if (cache) await cache.put(MODEL_URL, new Response(blob)).catch(() => {});
   }
   const tryEP = async (ep) => ort.InferenceSession.create(buf, { executionProviders: [ep], graphOptimizationLevel: "all" });
-  if ("gpu" in navigator) { try { return { session: await tryEP("webgpu"), ep: "webgpu" }; } catch (e) {} }
+  // في الجوال نستخدم المعالج بدل كرت الشاشة: WebGPU يزاحم رسم الشاشة ويعلّق الجهاز
+  if ("gpu" in navigator && !LITE) { try { return { session: await tryEP("webgpu"), ep: "webgpu" }; } catch (e) {} }
   return { session: await tryEP("wasm"), ep: "wasm" };
 }
 
@@ -184,13 +189,15 @@ self.onmessage = async (e) => {
       const segL = pL.subarray(s, s + CHUNK), segR = pR.subarray(s, s + CHUNK);
       stft(segL, segR, spec);
       const res = await session.run({ [inputName]: new ort.Tensor("float32", spec, [1, 4, DIM_F, DIM_T]) });
-      const pred = res[outputName].data;
-      istft(pred, cL, cR);
+      const out = res[outputName];
+      istft(out.data, cL, cR);
+      try { out.dispose && out.dispose(); } catch (e) {}
       for (let i = 0; i < GEN; i++) {
         const o = s + i; if (o >= n) break;
         outV[o] = (cL[TRIM + i] + cR[TRIM + i]) * 0.5 * COMPENSATE;
       }
       post({ type: "status", stage: "separate", progress: (c + 1) / chunks, ep });
+      await rest(LITE ? 400 : 40);
     }
     post({ type: "done", vocals: outV }, [outV.buffer]);
   } catch (err) {

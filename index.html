@@ -3086,20 +3086,22 @@ async function runSmartSearch() {
                         const r = await fetch(URL_, { headers: { Range: `bytes=${from}-${to}` } });
                         if (r.status === 200) { // الخادم ما يدعم الدفعات: نحمّله دفعة وحدة
                             const reader = r.body.getReader(), all = []; let got = 0;
-                            for (;;) { const { done, value } = await reader.read(); if (done) break; all.push(value); got += value.length;
+                            for (;;) { const { done, value } = await reader.read(); if (done) break; all.push(new Blob([value])); got += value.length;
                                 const pct = Math.min(99, Math.round(got / SIZE * 100)); show(pct, `جاري التحميل ${pct}%`, `${pct}%`);
                                 if (stop) { reader.cancel(); await refresh(); return; } }
                             await finish(all); return refresh();
                         }
                         if (r.status !== 206) throw new Error('HTTP ' + r.status);
-                        const buf = await r.arrayBuffer();
-                        if (buf.byteLength !== to - from + 1) throw new Error('size');
-                        await c.put(partKey(i), new Response(buf));
+                        const part = await r.blob();
+                        if (part.size !== to - from + 1) throw new Error('size');
+                        await c.put(partKey(i), new Response(part));
+                        await new Promise((ok) => setTimeout(ok, 60)); // نفَس للصفحة بين الدفعات
                         const pct = Math.round((i + 1) / N * 100);
                         show(pct, `جاري التحميل ${pct}%، اضغط للإيقاف المؤقت`, `${pct}%`);
                     }
+                    // نجمع الدفعات كملفات بدون ما نحمّلها في الذاكرة، حتى ما يثقل الجهاز
                     const parts = [];
-                    for (let i = 0; i < N; i++) parts.push(await (await c.match(partKey(i))).arrayBuffer());
+                    for (let i = 0; i < N; i++) parts.push(await (await c.match(partKey(i))).blob());
                     await finish(parts);
                     await refresh();
                 } catch (e) {
