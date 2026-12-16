@@ -17,7 +17,7 @@
   --bg:light-dark(#f4f7fb,#0d1117);--panel:light-dark(#fff,#161b22);--panel-2:light-dark(#f7f9fc,#1c222b);
   --line:light-dark(#e3e9f1,#262d38);--text:light-dark(#12304d,#eef2f7);--muted:light-dark(#6b7f95,#8b97a6);
   --shadow:light-dark(0 6px 18px rgba(18,48,77,.07),0 6px 18px rgba(0,0,0,.35));
-  --plate:light-dark(transparent,rgba(255,255,255,.94));--green:#18a558;--c:#18a558}
+  --green:#18a558;--c:#18a558}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -27,7 +27,10 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:900px;margin:0 auto;padding:0 14px 130px}
 [hidden]{display:none!important}
 .icon-btn{width:42px;height:42px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:1.05rem;display:grid;place-items:center}
-.plate{background:var(--plate);border-radius:16px}
+.ld-dark{display:none!important}
+:root[data-theme=dark] .ld-dark{display:block!important}:root[data-theme=dark] .ld-light{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ld-dark{display:block!important}:root:not([data-theme=light]) .ld-light{display:none!important}}
+html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -36,17 +39,15 @@ a{color:inherit;text-decoration:none}
 <style>
 .top{position:relative;text-align:center;padding:22px 0 18px}
 .top .theme{position:absolute;top:18px;left:0}
-.top .plate{display:inline-block;padding:6px 14px}
-.top img{width:min(280px,70vw);height:auto;display:block}
+.top img{width:min(300px,78%);height:auto;margin:0 auto}
 .top p{color:var(--muted);margin-top:8px;font-size:.92rem}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:620px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;aspect-ratio:1;padding:16px 10px 12px;border-radius:24px;
   background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--panel)) 0%,var(--panel) 75%);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .15s}
 .tile:active{transform:scale(.96)}
-.tile .lg{flex:1;width:100%;display:grid;place-items:center;font-size:2.6rem;color:var(--c)}
-.tile .lg .plate{padding:8px 10px;max-width:88%;display:grid;place-items:center}
-.tile .lg img{max-width:100%;max-height:92px;object-fit:contain}
+.tile .lg{flex:1;width:100%;display:grid;place-items:center;font-size:2.6rem;color:var(--c);overflow:hidden}
+.tile .lg img{width:86%;height:min(96px,24vw);object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.18))}
 .tile b{font-size:1.05rem}
 .tile small{position:absolute;top:10px;left:12px;font-size:.72rem;color:var(--c);background:var(--panel);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
 .tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
@@ -58,8 +59,8 @@ a{color:inherit;text-decoration:none}
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
-    <span class="plate"><img src="logos/site.webp" alt="صوتيات المجد"></span>
-    <p>شارات البرامج والمسلسلات الكرتونية — اختر القناة</p>
+    <img class="ld-light" src="logos/site.webp" alt="صوتيات المجد"><img class="ld-dark" src="logos/site-dark.webp" alt="صوتيات المجد">
+    <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
   </div>
   <div class="tiles" id="tiles"></div>
   <a class="back-drama" href="../">تبحث عن شارات المسلسلات؟ <span>شارات دراما المجد</span></a>
@@ -69,8 +70,12 @@ a{color:inherit;text-decoration:none}
 <style>
 .ch-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 -14px;
   background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,var(--panel)),var(--panel) 85%);border-bottom:1px solid var(--line)}
-.ch-head .lg{height:48px;width:90px;display:grid;place-items:center;color:var(--c);font-size:1.4rem;padding:4px 8px}
-.ch-head .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.ch-head .lg{flex:none;height:48px;width:90px;display:grid;place-items:center;color:var(--c);font-size:1.4rem}
+.ch-head .lg img{width:100%;height:48px;object-fit:contain}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:.88rem}
+.cats button.active{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--panel))}
 .ch-head h2{font-size:1.2rem;flex:1}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0 12px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
 .tabs button{padding:11px;border-radius:12px;font-size:.95rem;color:var(--muted)}
@@ -95,26 +100,27 @@ a{color:inherit;text-decoration:none}
 <section id="channel" hidden>
   <div class="ch-head">
     <button class="icon-btn" id="back" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
-    <span class="lg plate" id="chLogo"></span><h2 id="chName"></h2>
+    <span class="lg" id="chLogo"></span><h2 id="chName"></h2>
     <button class="icon-btn" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
   </div>
   <div class="tabs" id="tabs">
     <button data-view="all" class="active"><i class="fa-solid fa-list"></i> الكل</button>
     <button data-view="fav"><i class="fa-solid fa-heart"></i> المفضلة</button>
   </div>
+  <div class="cats" id="cats"></div>
   <div class="field"><input id="q" type="search" placeholder="ابحث في شارات القناة..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
   <div class="list" id="list"></div>
 </section>
 
 </div>
 
-<script src="player.js?v=3"></script>
+<script src="player.js?v=4"></script>
 
 <script>
 {
 // القنوات: c = لون القناة المأخوذ من شعارها
 const CHANNELS=[
-  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp'},
+  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp', dark:'logos/general-dark.webp'},
   {id:'majd',     name:'المجد',     c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp'},
   {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp'},
   {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp'},
@@ -122,19 +128,22 @@ const CHANNELS=[
   {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp'},
   {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp'}
 ];
-// بيانات تجريبية — ستأتي من الجدول: الاسم، القناة، النوع، رابط MP3، رابط MP4
+// الفئات الثلاث
+const CATS=['برامج','كرتون','أناشيد'];
+// بيانات تجريبية — ستأتي من الجدول: الاسم، القناة، الفئة، يوتيوب، الملف
 const DEMO_MP3='demo/demo.mp3', DEMO_MP4='demo/demo.mp4';
 // video = رابط يوتيوب (اختياري) · file = ملف MP4 أو MP3
 const DATA=[];
-CHANNELS.forEach(ch=>{for(let n=1;n<=6;n++){const type=ch.id==='dal'||n%2===0?'برنامج':'كرتون';
-  DATA.push({id:ch.id+'-'+n,title:type+' تجريبي '+n,channel:ch.id,type,video:'',file:ch.id==='dal'?DEMO_MP3:DEMO_MP4})}});
+const ONE={'برامج':'برنامج','كرتون':'كرتون','أناشيد':'نشيد'};
+CHANNELS.forEach(ch=>{for(let n=1;n<=6;n++){const type=ch.id==='dal'?(n%2?'برامج':'أناشيد'):CATS[n%3];
+  DATA.push({id:ch.id+'-'+n,title:ONE[type]+' تجريبي '+n,channel:ch.id,type,video:'',file:ch.id==='dal'||type==='أناشيد'?DEMO_MP3:DEMO_MP4})}});
 
 const $=s=>document.querySelector(s);
 const chOf=id=>CHANNELS.find(c=>c.id===id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(store.get('sounds-favs',[]));
-const st={ch:null,view:'all',q:''};
+const st={ch:null,view:'all',cat:'',q:''};
 
 /* الوضع الليلي والفاتح */
 const root=document.documentElement;
@@ -144,17 +153,17 @@ function toggleTheme(){const t=isDark()?'light':'dark';root.dataset.theme=t;try{
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtns);
 
 /* الرئيسية */
-const logo=ch=>`<img src="${ch.logo}" alt="${ch.name}" onerror="this.outerHTML='<i class=&quot;fa-solid ${ch.icon}&quot;></i>'">`;
+const logo=ch=>{const ic=`onerror="this.outerHTML='<i class=&quot;fa-solid ${ch.icon}&quot;></i>'"`;return ch.dark?`<img class="ld-light" src="${ch.logo}" alt="${ch.name}" ${ic}><img class="ld-dark" src="${ch.dark}" alt="${ch.name}">`:`<img src="${ch.logo}" alt="${ch.name}" ${ic}>`};
 $('#tiles').innerHTML=CHANNELS.map(ch=>`
   <button class="tile" style="--c:${ch.c}" data-ch="${ch.id}">
     <small>${DATA.filter(d=>d.channel===ch.id).length} شارة</small>
-    <span class="lg"><span class="plate">${logo(ch)}</span></span><b>${ch.name}</b>
+    <span class="lg">${logo(ch)}</span><b>${ch.name}</b>
   </button>`).join('');
 
 /* صفحة القناة */
 function openCh(id){
   const ch=chOf(id); if(!ch){showHome();return}
-  st.ch=id; st.q=''; $('#q').value='';
+  st.ch=id; st.q=''; st.cat=''; $('#q').value='';
   root.style.setProperty('--c',ch.c);
   $('#chName').textContent=ch.name; $('#chLogo').innerHTML=logo(ch);
   $('#home').hidden=true; $('#channel').hidden=false; scrollTo(0,0);
@@ -164,7 +173,11 @@ function showHome(){st.ch=null;$('#channel').hidden=true;$('#home').hidden=false
 function renderList(){
   if(!st.ch)return;
   const q=st.q.trim();
-  const rows=DATA.filter(d=>d.channel===st.ch&&(st.view==='all'||favs.has(d.id))&&(!q||d.title.includes(q)));
+  const inCh=DATA.filter(d=>d.channel===st.ch&&(st.view==='all'||favs.has(d.id)));
+  const cats=CATS.filter(c=>DATA.some(d=>d.channel===st.ch&&d.type===c));
+  if(st.cat&&!cats.includes(st.cat))st.cat='';
+  $('#cats').innerHTML=cats.length>1?[['','الكل']].concat(cats.map(c=>[c,c])).map(([v,t])=>`<button data-cat="${v}" class="${st.cat===v?'active':''}">${t} <small>${inCh.filter(d=>!v||d.type===v).length}</small></button>`).join(''):'';
+  const rows=inCh.filter(d=>(!st.cat||d.type===st.cat)&&(!q||d.title.includes(q)));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===st.view));
   $('#list').innerHTML=rows.length?rows.map(d=>{const on=favs.has(d.id);return `
     <div class="item ${P.current()===d?'now':''}" data-open="${d.id}">
@@ -188,6 +201,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-theme-toggle]')){toggleTheme();return}
   const t=e.target.closest('[data-ch]');if(t){location.hash=t.dataset.ch;return}
   const v=e.target.closest('[data-view]');if(v){st.view=v.dataset.view;renderList();return}
+  const k=e.target.closest('[data-cat]');if(k){st.cat=k.dataset.cat;renderList();return}
   const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);return}
   const o=e.target.closest('[data-open]');if(o){const d=DATA.find(x=>x.id===o.dataset.open);P.open(d,chOf(d.channel));return}
 });

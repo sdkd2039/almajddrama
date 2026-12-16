@@ -64,7 +64,7 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
     <input id="fTitle" placeholder="مثال: اسم الكرتون">
     <div class="row2">
       <div><label for="fCh">القناة</label><select id="fCh"></select></div>
-      <div><label for="fType">النوع</label><select id="fType"><option>كرتون</option><option>برنامج</option></select></div>
+      <div><label for="fType">الفئة</label><select id="fType"><option>برامج</option><option>كرتون</option><option>أناشيد</option></select></div>
     </div>
     <label for="fVideo">رابط يوتيوب (اختياري)</label>
     <input id="fVideo" dir="ltr" inputmode="url" placeholder="https://youtu.be/...">
@@ -80,7 +80,7 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
 
   <section class="card">
     <h2><i class="fa-solid fa-table"></i> صفوف جاهزة للصق في قوقل شيت</h2>
-    <div class="scroll"><table><thead><tr><th>الاسم</th><th>القناة</th><th>النوع</th><th>يوتيوب</th><th>الملف</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>الاسم</th><th>القناة</th><th>الفئة</th><th>يوتيوب</th><th>الملف</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="btns">
       <button class="btn main" id="copyRows"><i class="fa-regular fa-copy"></i> نسخ الصفوف</button>
       <button class="btn" id="copyHead"><i class="fa-solid fa-heading"></i> نسخ صف العناوين</button>
@@ -90,7 +90,8 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
   <section class="card guide">
     <h2><i class="fa-solid fa-circle-info"></i> طريقة ترتيب الجدول</h2>
     <ol>
-      <li>الصف الأول في الجدول هو العناوين: <code>الاسم | القناة | النوع | يوتيوب | الملف</code> (زر "نسخ صف العناوين" ينسخها لك).</li>
+      <li>الصف الأول في الجدول هو العناوين: <code>الاسم | القناة | الفئة | يوتيوب | الملف</code> (زر "نسخ صف العناوين" ينسخها لك).</li>
+      <li>عمود "الفئة" يكون واحدًا من: <code>برامج</code> أو <code>كرتون</code> أو <code>أناشيد</code>.</li>
       <li>انسخ الصفوف من هنا، ثم اضغط على أول خانة فاضية في عمود "الاسم" والصق؛ كل قيمة تنزل في عمودها.</li>
       <li>عمود "الملف" فيه رابط واحد فقط: إذا كان MP4 يظهر للزائر تحميل MP4 و MP3 (يُستخرج الصوت تلقائيًا)، وإذا كان MP3 يظهر تحميل MP3 فقط.</li>
       <li>عمود "يوتيوب" اختياري: إذا وُضع يُعرض الفيديو من يوتيوب، والتحميل يبقى من عمود "الملف".</li>
@@ -99,14 +100,14 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
   </section>
 </div>
 
-<script src="player.js?v=3"></script>
+<script src="player.js?v=4"></script>
 <script>
 {
 const CHANNELS=[
   {id:'general',name:'العامة',c:'#1f6fd1'},{id:'majd',name:'المجد',c:'#16a34a'},{id:'masah',name:'ماسة',c:'#f2711c'},
   {id:'basma',name:'بسمة',c:'#2f8fe8'},{id:'rawda',name:'روضة',c:'#ec5fa0'},{id:'taghareed',name:'تغاريد',c:'#8b45e8'},{id:'dal',name:'راديو دال',c:'#e8364f'}
 ];
-const HEAD=['الاسم','القناة','النوع','يوتيوب','الملف'];
+const HEAD=['الاسم','القناة','الفئة','يوتيوب','الملف'];
 const $=s=>document.querySelector(s);
 const P=window.MajdPlayer;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
