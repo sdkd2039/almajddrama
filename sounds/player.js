@@ -330,9 +330,26 @@
     if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
     const yt = ytId(item.video), dId = driveId(item.file);
     if (yt) {
-      showFrame(`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
-      screen.querySelector('iframe').title = item.title || 'فيديو';
-      setButtons(kindOf(item.file || '') || 'unknown');
+      // يوتيوب يُدار بنفس أزرار المشغل (تشغيل/إيقاف، التقديم، السرعة، المشغل المصغّر)
+      setButtons(kindOf(item.file || '') || (item.file ? 'audio' : null));
+      screen.className = 'mp-screen loading paused'; screen.innerHTML = '<div id="mpYT"></div><div class="mp-spin"></div>'; ctrl.hidden = false;
+      media = null; paintTime(); paintPlay();
+      try { await loadYT(); } catch (e) { if (tk === token) showFrame('<div class="mp-msg">تعذر تحميل مشغل يوتيوب، تحقق من الاتصال</div>'); return; }
+      if (tk !== token) return;
+      const player = new YT.Player('mpYT', {
+        videoId: yt, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: () => { if (tk !== token) return; media = ytAdapter(player); media.playbackRate = rates[rateIdx]; media.loop = $('mpLoop').classList.contains('on'); screen.classList.remove('loading'); player.playVideo(); paintTime(); paintPlay(); },
+          onStateChange: e => {
+            if (tk !== token) return;
+            screen.classList.toggle('loading', e.data === 3);
+            if (e.data === 0 && media && media.loop) { player.seekTo(0, true); player.playVideo(); }
+            paintTime(); paintPlay();
+          },
+          onError: () => { if (tk === token) { screen.classList.remove('loading'); toast('هذا الفيديو لا يسمح صاحبه بتشغيله خارج يوتيوب'); } }
+        }
+      });
       return;
     }
     if (!item.file) { showFrame('<div class="mp-msg">لا يوجد رابط لهذه الشارة بعد</div>'); setButtons(null); return; }
@@ -358,9 +375,41 @@
   }
 
   function stopMedia() {
+    if (media && media.isYT) { media.destroy(); media = null; screen.innerHTML = ''; return; }
     if (media) { media.pause(); media.removeAttribute('src'); try { media.load(); } catch (e) {} }
     const f = screen.querySelector('iframe'); if (f) f.src = 'about:blank';
     media = null;
+  }
+
+  /* ---------- يوتيوب ---------- */
+  function loadYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    return loadYT.p || (loadYT.p = new Promise((ok, no) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); ok(); };
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = () => { loadYT.p = null; no(new Error('yt')); };
+      document.head.appendChild(s);
+      setTimeout(() => no(new Error('timeout')), 15000);
+    }));
+  }
+  function ytAdapter(p) {
+    let loopOn = false; const timer = setInterval(paintTime, 500);
+    const st = () => (p.getPlayerState ? p.getPlayerState() : -1);
+    return {
+      isYT: true,
+      get paused() { const x = st(); return !(x === 1 || x === 3); },
+      get currentTime() { return p.getCurrentTime ? p.getCurrentTime() : 0; },
+      set currentTime(t) { p.seekTo(t, true); },
+      get duration() { const d = p.getDuration ? p.getDuration() : 0; return d || NaN; },
+      get buffered() { const d = this.duration, f = p.getVideoLoadedFraction ? p.getVideoLoadedFraction() : 0; return { length: 1, end: () => f * d }; },
+      set playbackRate(r) { try { p.setPlaybackRate(r); } catch (e) {} },
+      get loop() { return loopOn; }, set loop(v) { loopOn = v; },
+      get muted() { return p.isMuted ? p.isMuted() : false; }, set muted(v) { v ? p.mute() : p.unMute(); },
+      play() { p.playVideo(); return Promise.resolve(); },
+      pause() { p.pauseVideo(); },
+      destroy() { clearInterval(timer); try { p.destroy(); } catch (e) {} }
+    };
   }
 
   /* ---------- شريط التقدم ---------- */
