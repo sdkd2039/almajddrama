@@ -42,9 +42,6 @@
 .mp-art .disc{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f1f3f6 70%);display:grid;place-items:center;box-shadow:0 22px 50px rgba(0,0,0,.4),inset 0 -6px 14px rgba(0,0,0,.08);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .mp-art .disc img{width:68%;height:68%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12))}
 .mp-screen.paused .mp-art .disc{transform:scale(.92)}
-.mp-art .cap{position:relative;color:#fff;text-align:center;line-height:1.4;text-shadow:0 2px 10px rgba(0,0,0,.35)}
-.mp-art .cap b{display:block;font-size:1.05rem;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp-art .cap small{opacity:.85;font-size:.8rem}
 .mp-eq{position:relative;display:flex;gap:4px;align-items:flex-end;height:26px}
 .mp-eq i{width:4px;border-radius:3px;background:rgba(255,255,255,.95);animation:mpEq 1s ease-in-out infinite}
 .mp-eq i:nth-child(2){animation-delay:.15s}.mp-eq i:nth-child(3){animation-delay:.3s}.mp-eq i:nth-child(4){animation-delay:.45s}.mp-eq i:nth-child(5){animation-delay:.6s}.mp-eq i:nth-child(6){animation-delay:.75s}.mp-eq i:nth-child(7){animation-delay:.9s}
@@ -281,13 +278,12 @@
     const tk = token;
     screen.className = 'mp-screen loading paused' + (kind === 'audio' ? ' audio' : '');
     screen.innerHTML = `<video playsinline preload="metadata"></video>
-      <div class="mp-art"><div class="glow"></div><div class="grain"></div><div class="stage"><span class="ring"></span><span class="ring r2"></span><span class="halo"></span><div class="disc"><img alt=""></div></div><div class="cap"><b class="t"></b><small class="c"></small></div><div class="mp-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="mp-art"><div class="glow"></div><div class="grain"></div><div class="stage"><span class="ring"></span><span class="ring r2"></span><span class="halo"></span><div class="disc"><img alt=""></div></div><div class="mp-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="mp-big"><i class="fa-solid fa-play"></i></div><div class="mp-spin"></div>
       <div class="mp-flash l"></div><div class="mp-flash r"></div>
       <div class="mp-corner"><button id="mpMute" aria-label="كتم الصوت"><i class="fa-solid fa-volume-high"></i></button>${kind !== 'audio' ? '<button id="mpFull" aria-label="ملء الشاشة"><i class="fa-solid fa-expand"></i></button>' : ''}</div>`;
     if (curCh && curCh.logo) { screen.querySelector('.disc img').src = curCh.logo; screen.querySelector('.glow').style.backgroundImage = `url("${curCh.logo}")`; }
-    screen.querySelector('.cap .t').textContent = (cur && cur.title) || '';
-    screen.querySelector('.cap .c').textContent = (curCh && curCh.name) || '';
+
     media = screen.querySelector('video');
     media.src = src;
     media.playbackRate = rates[rateIdx]; media.loop = $('mpLoop').classList.contains('on');
