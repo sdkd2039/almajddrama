@@ -8,7 +8,7 @@
 <meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
 <script>
 // تطبيق الوضع المحفوظ قبل رسم الصفحة لتجنب الوميض
-(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('sounds-reduce')==='1')document.documentElement.dataset.reduce='1'}catch(e){}})();
+(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('majd_reduce_motion')==='1')document.documentElement.dataset.reduce='1'}catch(e){}})();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -20,7 +20,8 @@
   --green:#18a558;--c:#18a558}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-:root[data-reduce='1'] *,:root[data-reduce='1'] *::before,:root[data-reduce='1'] *::after{animation:none!important;transition:none!important}
+:root[data-reduce='1'] *,:root[data-reduce='1'] *::before,:root[data-reduce='1'] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root[data-reduce='1'] .mp-art .glow{filter:none;opacity:.25}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{font-family:'MajdCustomFont',Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:clip;transition:background .25s,color .25s}
 button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -217,7 +218,7 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
 
     <div class="set-label">العرض</div>
     <div class="set-list">
-      <button class="set-row" id="reduceBtn" role="switch" aria-checked="false"><span class="set-ic" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات ويخفف استهلاك البطارية</small></span><span class="sw"></span></button>
+      <button class="set-row" id="reduceBtn" role="switch" aria-checked="false"><span class="set-ic" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات ويخفف استهلاك البطارية — ويتفعّل معه في شارات دراما المجد</small></span><span class="sw"></span></button>
     </div>
 
     <div class="set-label">التطبيق</div>
@@ -342,7 +343,10 @@ function openSettings(){paintSettings();faqView(false);setSheet.classList.add('o
 function closeSettings(){setSheet.classList.remove('open');setSheet.setAttribute('aria-hidden','true')}
 $('#setClose').onclick=closeSettings;
 setSheet.addEventListener('click',e=>{if(e.target===setSheet)closeSettings();const b=e.target.closest('[data-set-theme]');if(b)setTheme(b.dataset.setTheme)});
-$('#reduceBtn').onclick=()=>{const on=root.dataset.reduce!=='1';if(on)root.dataset.reduce='1';else delete root.dataset.reduce;try{localStorage.setItem('sounds-reduce',on?'1':'0')}catch(e){}paintSettings()};
+// نفس إعداد «تقليل الحركة» في شارات دراما المجد (نفس الموقع ونفس المفتاح): تفعيله هنا يفعّله هناك والعكس
+const applyReduce=()=>{let on=false;try{on=localStorage.getItem('majd_reduce_motion')==='1'}catch(e){}if(on)root.dataset.reduce='1';else delete root.dataset.reduce;paintSettings()};
+$('#reduceBtn').onclick=()=>{const on=root.dataset.reduce!=='1';try{on?localStorage.setItem('majd_reduce_motion','1'):localStorage.removeItem('majd_reduce_motion')}catch(e){}applyReduce()};
+addEventListener('storage',e=>{if(e.key==='majd_reduce_motion')applyReduce()});
 $('#shareBtn').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'صوتيات المجد',text:'شارات البرامج والمسلسلات الكرتونية والأناشيد لقنوات المجد',url});return}await navigator.clipboard.writeText(url);P.toast('تم نسخ رابط الموقع')}catch(e){}};
 $('#clearFav').onclick=()=>{if(!favs.size){P.toast('المفضلة فارغة');return}if(!confirm('متأكد تبي تمسح كل المفضلة؟ ما تقدر ترجعها بعدين.'))return;favs.clear();store.set('sounds-favs',[]);renderList();P.toast('تم مسح المفضلة')};
 function faqView(on){$('#setFaq').hidden=!on;$('#setMain').hidden=on;setSheet.querySelector('.set-box').scrollTop=0}
