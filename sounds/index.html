@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صوتيات المجد</title>
+<meta name="claude:search" content="Arabic site prototype for an archive of channel theme songs for programs and cartoons, with light and dark modes. The home screen is a grid of channel tiles with logos; a channel opens All and Favorites tabs, and each theme opens a video player sheet (YouTube or MP4) with video and audio download buttons and a mini player. Sample titles only.">
+<meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
+<script>
+// تطبيق الوضع المحفوظ قبل رسم الصفحة لتجنب الوميض
+(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@font-face{font-family:'MajdCustomFont';src:url('https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Majd2-Bold.ttf') format('truetype');font-weight:bold;font-display:swap}
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7fb,#0d1117);--panel:light-dark(#fff,#161b22);--panel-2:light-dark(#f7f9fc,#1c222b);
+  --line:light-dark(#e3e9f1,#262d38);--text:light-dark(#12304d,#eef2f7);--muted:light-dark(#6b7f95,#8b97a6);
+  --shadow:light-dark(0 6px 18px rgba(18,48,77,.07),0 6px 18px rgba(0,0,0,.35));
+  --plate:light-dark(transparent,rgba(255,255,255,.94));--green:#18a558;--c:#18a558}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'MajdCustomFont',Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:clip;transition:background .25s,color .25s}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px 130px}
+[hidden]{display:none!important}
+.icon-btn{width:42px;height:42px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:1.05rem;display:grid;place-items:center}
+.plate{background:var(--plate);border-radius:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{position:relative;text-align:center;padding:22px 0 18px}
+.top .theme{position:absolute;top:18px;left:0}
+.top .plate{display:inline-block;padding:6px 14px}
+.top img{width:min(280px,70vw);height:auto;display:block}
+.top p{color:var(--muted);margin-top:8px;font-size:.92rem}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;aspect-ratio:1;padding:16px 10px 12px;border-radius:24px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--panel)) 0%,var(--panel) 75%);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .15s}
+.tile:active{transform:scale(.96)}
+.tile .lg{flex:1;width:100%;display:grid;place-items:center;font-size:2.6rem;color:var(--c)}
+.tile .lg .plate{padding:8px 10px;max-width:88%;display:grid;place-items:center}
+.tile .lg img{max-width:100%;max-height:92px;object-fit:contain}
+.tile b{font-size:1.05rem}
+.tile small{position:absolute;top:10px;left:12px;font-size:.72rem;color:var(--c);background:var(--panel);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
+.tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
+.back-drama{display:block;text-align:center;margin-top:24px;color:var(--muted);font-size:.85rem}
+.back-drama span{color:var(--text);border-bottom:2px solid var(--green)}
+.note{color:var(--muted);font-size:.75rem;margin-top:12px;text-align:center}
+</style>
+<section id="home">
+  <div class="top">
+    <button class="icon-btn theme" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+    <span class="plate"><img src="logos/site.webp" alt="صوتيات المجد"></span>
+    <p>شارات البرامج والمسلسلات الكرتونية — اختر القناة</p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <a class="back-drama" href="../">تبحث عن شارات المسلسلات؟ <span>شارات دراما المجد</span></a>
+  <p class="note">العناوين والملفات داخل القنوات أمثلة للمعاينة فقط. · <a href="test.html" style="color:var(--text);border-bottom:1px dashed">صفحة تجربة الروابط</a></p>
+</section>
+
+<style>
+.ch-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 -14px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,var(--panel)),var(--panel) 85%);border-bottom:1px solid var(--line)}
+.ch-head .lg{height:48px;width:90px;display:grid;place-items:center;color:var(--c);font-size:1.4rem;padding:4px 8px}
+.ch-head .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.ch-head h2{font-size:1.2rem;flex:1}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0 12px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.tabs button{padding:11px;border-radius:12px;font-size:.95rem;color:var(--muted)}
+.tabs button.active{background:var(--c);color:#fff}
+.field{position:relative;margin-bottom:14px}
+.field input{width:100%;padding:13px 16px 13px 44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:inherit;font-size:16px;outline:none}
+.field input:focus{border-color:var(--c)}
+.field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer}
+.item.now{border-color:var(--c)}
+.item .pl{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;font-size:1rem}
+.item .info{flex:1}
+.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--muted);font-size:.78rem}
+.item small i{margin-inline-start:6px}
+.item .hr{flex:none;width:42px;height:42px;font-size:1.15rem;color:var(--muted)}
+.hr.on{color:#f43f5e!important}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty i{display:block;font-size:2rem;margin-bottom:10px;color:var(--c)}
+</style>
+<section id="channel" hidden>
+  <div class="ch-head">
+    <button class="icon-btn" id="back" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+    <span class="lg plate" id="chLogo"></span><h2 id="chName"></h2>
+    <button class="icon-btn" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-view="all" class="active"><i class="fa-solid fa-list"></i> الكل</button>
+    <button data-view="fav"><i class="fa-solid fa-heart"></i> المفضلة</button>
+  </div>
+  <div class="field"><input id="q" type="search" placeholder="ابحث في شارات القناة..." autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
+  <div class="list" id="list"></div>
+</section>
+
+</div>
+
+<script src="player.js"></script>
+
+<script>
+{
+// القنوات: c = لون القناة المأخوذ من شعارها
+const CHANNELS=[
+  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp'},
+  {id:'majd',     name:'المجد',     c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp'},
+  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp'},
+  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp'},
+  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp'},
+  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp'},
+  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp'}
+];
+// بيانات تجريبية — ستأتي من الجدول: الاسم، القناة، النوع، رابط MP3، رابط MP4
+const DEMO_MP3='demo/demo.mp3', DEMO_MP4='demo/demo.mp4';
+// video = رابط يوتيوب أو ملف MP4 للعرض، mp4/mp3 = روابط التحميل
+const DATA=[];
+CHANNELS.forEach(ch=>{for(let n=1;n<=6;n++){const type=ch.id==='dal'||n%2===0?'برنامج':'كرتون';
+  DATA.push({id:ch.id+'-'+n,title:type+' تجريبي '+n,channel:ch.id,type,video:DEMO_MP4,mp3:DEMO_MP3,mp4:DEMO_MP4})}});
+
+const $=s=>document.querySelector(s);
+const chOf=id=>CHANNELS.find(c=>c.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get('sounds-favs',[]));
+const st={ch:null,view:'all',q:''};
+
+/* الوضع الليلي والفاتح */
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function paintThemeBtns(){document.querySelectorAll('[data-theme-toggle] i').forEach(i=>i.className='fa-solid '+(isDark()?'fa-sun':'fa-moon'))}
+function toggleTheme(){const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('sounds-theme',t)}catch(e){}paintThemeBtns()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtns);
+
+/* الرئيسية */
+const logo=ch=>`<img src="${ch.logo}" alt="${ch.name}" onerror="this.outerHTML='<i class=&quot;fa-solid ${ch.icon}&quot;></i>'">`;
+$('#tiles').innerHTML=CHANNELS.map(ch=>`
+  <button class="tile" style="--c:${ch.c}" data-ch="${ch.id}">
+    <small>${DATA.filter(d=>d.channel===ch.id).length} شارة</small>
+    <span class="lg"><span class="plate">${logo(ch)}</span></span><b>${ch.name}</b>
+  </button>`).join('');
+
+/* صفحة القناة */
+function openCh(id){
+  const ch=chOf(id); if(!ch){showHome();return}
+  st.ch=id; st.q=''; $('#q').value='';
+  root.style.setProperty('--c',ch.c);
+  $('#chName').textContent=ch.name; $('#chLogo').innerHTML=logo(ch);
+  $('#home').hidden=true; $('#channel').hidden=false; scrollTo(0,0);
+  renderList();
+}
+function showHome(){st.ch=null;$('#channel').hidden=true;$('#home').hidden=false;root.style.removeProperty('--c')}
+function renderList(){
+  if(!st.ch)return;
+  const q=st.q.trim();
+  const rows=DATA.filter(d=>d.channel===st.ch&&(st.view==='all'||favs.has(d.id))&&(!q||d.title.includes(q)));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===st.view));
+  $('#list').innerHTML=rows.length?rows.map(d=>{const on=favs.has(d.id);return `
+    <div class="item ${P.current()===d?'now':''}" data-open="${d.id}">
+      <button class="pl" aria-label="تشغيل"><i class="fa-solid fa-${P.current()===d?'chart-simple':'play'}"></i></button>
+      <div class="info"><b>${esc(d.title)}</b><small>${esc(d.type)}</small></div>
+      <button class="hr ${on?'on':''}" data-fav="${d.id}" aria-label="المفضلة"><i class="fa-${on?'solid':'regular'} fa-heart"></i></button>
+    </div>`}).join('')
+    :`<div class="empty"><i class="fa-regular fa-heart"></i>${st.view==='fav'?'لم تضف شارات لهذه القناة إلى المفضلة بعد':'لا توجد نتائج'}</div>`;
+}
+
+/* المشغل */
+const P=window.MajdPlayer;
+P.isFav=d=>favs.has(d.id);
+P.onFav=d=>toggleFav(d.id);
+P.onChange=()=>renderList();
+function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);store.set('sounds-favs',[...favs]);P.refreshFav();renderList();P.toast(favs.has(id)?'أُضيفت إلى المفضلة':'أُزيلت من المفضلة')}
+
+/* الأحداث */
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);h?openCh(h):showHome()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-theme-toggle]')){toggleTheme();return}
+  const t=e.target.closest('[data-ch]');if(t){location.hash=t.dataset.ch;return}
+  const v=e.target.closest('[data-view]');if(v){st.view=v.dataset.view;renderList();return}
+  const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);return}
+  const o=e.target.closest('[data-open]');if(o){const d=DATA.find(x=>x.id===o.dataset.open);P.open(d,chOf(d.channel));return}
+});
+$('#back').onclick=()=>{location.hash=''};
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+
+paintThemeBtns();
+if(location.hash.slice(1))openCh(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
