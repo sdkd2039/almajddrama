@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تجربة روابط صوتيات المجد</title>
-<meta name="claude:search" content="Arabic helper page for testing theme-song links before adding them to a Google Sheet. Enter a title, channel, type, a YouTube or MP4 video link and MP4/MP3 download links, preview them in the site's video player, then copy ready rows to paste into the sheet. Light and dark modes.">
+<meta name="claude:search" content="Arabic helper page for testing theme-song links before adding them to a Google Sheet. Enter a title, channel, type, an optional YouTube link and one MP4 or MP3 file link, preview them in the site's video player, then copy ready rows to paste into the sheet. Light and dark modes.">
 <meta name="robots" content="noindex">
 <script>(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -66,15 +66,12 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
       <div><label for="fCh">القناة</label><select id="fCh"></select></div>
       <div><label for="fType">النوع</label><select id="fType"><option>كرتون</option><option>برنامج</option></select></div>
     </div>
-    <label for="fVideo">رابط الفيديو (يوتيوب أو MP4)</label>
+    <label for="fVideo">رابط يوتيوب (اختياري)</label>
     <input id="fVideo" dir="ltr" inputmode="url" placeholder="https://youtu.be/...">
     <div class="hint" id="hVideo"></div>
-    <label for="fMp4">رابط تحميل الفيديو MP4</label>
-    <input id="fMp4" dir="ltr" inputmode="url" placeholder="https://...mp4">
-    <div class="hint" id="hMp4"></div>
-    <label for="fMp3">رابط تحميل الصوت MP3</label>
-    <input id="fMp3" dir="ltr" inputmode="url" placeholder="https://...mp3">
-    <div class="hint" id="hMp3"></div>
+    <label for="fFile">رابط الملف (MP4 أو MP3)</label>
+    <input id="fFile" dir="ltr" inputmode="url" placeholder="https://...mp4">
+    <div class="hint" id="hFile"></div>
     <div class="btns">
       <button class="btn main" id="tryBtn"><i class="fa-solid fa-play"></i> جرّب في المشغل</button>
       <button class="btn" id="addBtn"><i class="fa-solid fa-plus"></i> أضف للقائمة</button>
@@ -83,7 +80,7 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
 
   <section class="card">
     <h2><i class="fa-solid fa-table"></i> صفوف جاهزة للصق في قوقل شيت</h2>
-    <div class="scroll"><table><thead><tr><th>الاسم</th><th>القناة</th><th>النوع</th><th>الفيديو</th><th>MP4</th><th>MP3</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>الاسم</th><th>القناة</th><th>النوع</th><th>يوتيوب</th><th>الملف</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="btns">
       <button class="btn main" id="copyRows"><i class="fa-regular fa-copy"></i> نسخ الصفوف</button>
       <button class="btn" id="copyHead"><i class="fa-solid fa-heading"></i> نسخ صف العناوين</button>
@@ -93,10 +90,11 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
   <section class="card guide">
     <h2><i class="fa-solid fa-circle-info"></i> طريقة ترتيب الجدول</h2>
     <ol>
-      <li>الصف الأول في ورقة الجدول يكون العناوين: <code>الاسم | القناة | النوع | الفيديو | MP4 | MP3</code> (زر "نسخ صف العناوين" ينسخها لك).</li>
+      <li>الصف الأول في الجدول هو العناوين: <code>الاسم | القناة | النوع | يوتيوب | الملف</code> (زر "نسخ صف العناوين" ينسخها لك).</li>
       <li>انسخ الصفوف من هنا، ثم اضغط على أول خانة فاضية في عمود "الاسم" والصق؛ كل قيمة تنزل في عمودها.</li>
-      <li>الفيديو: رابط يوتيوب أو ملف MP4. إذا تركت خانة MP4 فاضية وكان الفيديو ملف MP4، يُستخدم نفسه للتحميل.</li>
-      <li>روابط Google Drive تتحول تلقائيًا إلى روابط تحميل مباشر، بشرط أن تكون مشاركتها "أي شخص لديه الرابط".</li>
+      <li>عمود "الملف" فيه رابط واحد فقط: إذا كان MP4 يظهر للزائر تحميل MP4 و MP3 (يُستخرج الصوت تلقائيًا)، وإذا كان MP3 يظهر تحميل MP3 فقط.</li>
+      <li>عمود "يوتيوب" اختياري: إذا وُضع يُعرض الفيديو من يوتيوب، والتحميل يبقى من عمود "الملف".</li>
+      <li>روابط Google Drive تتحول تلقائيًا إلى روابط تحميل مباشر، بشرط أن تكون مشاركتها "أي شخص لديه الرابط". استخراج MP3 يعمل أفضل مع الملفات المرفوعة في GitHub.</li>
     </ol>
   </section>
 </div>
@@ -108,11 +106,11 @@ const CHANNELS=[
   {id:'general',name:'العامة',c:'#1f6fd1'},{id:'majd',name:'المجد',c:'#16a34a'},{id:'masah',name:'ماسة',c:'#f2711c'},
   {id:'basma',name:'بسمة',c:'#2f8fe8'},{id:'rawda',name:'روضة',c:'#ec5fa0'},{id:'taghareed',name:'تغاريد',c:'#8b45e8'},{id:'dal',name:'راديو دال',c:'#e8364f'}
 ];
-const HEAD=['الاسم','القناة','النوع','الفيديو','MP4','MP3'];
+const HEAD=['الاسم','القناة','النوع','يوتيوب','الملف'];
 const $=s=>document.querySelector(s);
 const P=window.MajdPlayer;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let rows=store.get('sounds-test-rows',[]);
+let rows=store.get('sounds-test-rows2',[]);
 
 /* الوضع */
 const root=document.documentElement;
@@ -130,41 +128,41 @@ root.style.setProperty('--c',ch().c);
 function check(v,kind){
   v=v.trim(); if(!v)return['',''];
   if(!/^https?:\/\//i.test(v))return['bad','الرابط لازم يبدأ بـ https://'];
-  if(kind==='video'&&P.ytId(v))return['ok','✓ رابط يوتيوب — سيظهر في مشغل يوتيوب'];
-  if(/drive\.google\.com/.test(v))return['ok','✓ رابط Google Drive — سيتحول لرابط تحميل مباشر'];
-  if(/youtu/.test(v))return['bad',kind==='video'?'لم أتعرف على رقم الفيديو في رابط يوتيوب':'روابط يوتيوب لا تصلح للتحميل، ضع رابط ملف'];
-  const ext=(v.split(/[?#]/)[0].match(/\.(\w+)$/)||[])[1]||'';
-  if(kind==='mp3'&&ext&&!/^(mp3|m4a|aac|wav|ogg)$/i.test(ext))return['bad','هذا لا يبدو ملف صوت (.'+ext+')'];
-  if(kind!=='mp3'&&ext&&!/^(mp4|webm|mov|m4v)$/i.test(ext))return['bad','هذا لا يبدو ملف فيديو (.'+ext+')'];
-  return['ok','✓ رابط ملف'];
+  if(kind==='yt')return P.ytId(v)?['ok','✓ رابط يوتيوب — سيُعرض في مشغل يوتيوب']:['bad','لم أتعرف على رابط يوتيوب'];
+  if(P.ytId(v))return['bad','هذا رابط يوتيوب — ضعه في الخانة الأعلى، وهنا رابط ملف'];
+  const k=P.kindOf(v);
+  if(k==='video')return['ok','✓ ملف فيديو — سيظهر تحميل MP4 و MP3'];
+  if(k==='audio')return['ok','✓ ملف صوت — سيظهر تحميل MP3 فقط'];
+  if(/drive\.google\.com/.test(v))return['ok','✓ رابط Google Drive — نوعه (فيديو أو صوت) يُكتشف عند التشغيل'];
+  return['ok','نوع الملف يُكتشف عند التشغيل'];
 }
-[['#fVideo','#hVideo','video'],['#fMp4','#hMp4','mp4'],['#fMp3','#hMp3','mp3']].forEach(([i,h,k])=>{
+[['#fVideo','#hVideo','yt'],['#fFile','#hFile','file']].forEach(([i,h,k])=>{
   $(i).addEventListener('input',()=>{const[c,t]=check($(i).value,k);$(h).className='hint '+c;$(h).textContent=t});
 });
-const item=()=>({title:$('#fTitle').value.trim()||'شارة تجريبية',channel:ch().name,type:$('#fType').value,video:$('#fVideo').value.trim(),mp4:$('#fMp4').value.trim(),mp3:$('#fMp3').value.trim()});
+const item=()=>({title:$('#fTitle').value.trim()||'شارة تجريبية',channel:ch().name,type:$('#fType').value,video:$('#fVideo').value.trim(),file:$('#fFile').value.trim()});
 
-$('#tryBtn').onclick=()=>{const it=item();if(!it.video&&!it.mp4&&!it.mp3){P.toast('أدخل رابطًا واحدًا على الأقل');return}P.open(it,ch())};
+$('#tryBtn').onclick=()=>{const it=item();if(!it.video&&!it.file){P.toast('أدخل رابطًا واحدًا على الأقل');return}P.open(it,ch())};
 $('#addBtn').onclick=()=>{
   const it=item();if(!$('#fTitle').value.trim()){P.toast('اكتب اسم الشارة أولًا');$('#fTitle').focus();return}
-  rows.push(it);store.set('sounds-test-rows',rows);renderRows();
-  ['#fTitle','#fVideo','#fMp4','#fMp3'].forEach(s=>$(s).value='');['#hVideo','#hMp4','#hMp3'].forEach(s=>{$(s).textContent=''});
+  rows.push(it);store.set('sounds-test-rows2',rows);renderRows();
+  ['#fTitle','#fVideo','#fFile'].forEach(s=>$(s).value='');['#hVideo','#hFile'].forEach(s=>{$(s).textContent=''});
   P.toast('أُضيفت — '+rows.length+' صف');
 };
 function renderRows(){
   const tb=$('#rows');tb.innerHTML='';
-  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty">لا توجد صفوف بعد — أضف شارة من الأعلى</td></tr>';return}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty">لا توجد صفوف بعد — أضف شارة من الأعلى</td></tr>';return}
   rows.forEach((r,i)=>{
     const tr=document.createElement('tr');
     [r.title,r.channel,r.type].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-    [r.video,r.mp4,r.mp3].forEach(v=>{const td=document.createElement('td');td.className='url';td.textContent=v||'—';td.title=v;tr.appendChild(td)});
+    [r.video,r.file].forEach(v=>{const td=document.createElement('td');td.className='url';td.textContent=v||'—';td.title=v;tr.appendChild(td)});
     const td=document.createElement('td');td.innerHTML='<button class="rm" aria-label="حذف"><i class="fa-solid fa-trash"></i></button>';
-    td.firstChild.onclick=()=>{rows.splice(i,1);store.set('sounds-test-rows',rows);renderRows()};
+    td.firstChild.onclick=()=>{rows.splice(i,1);store.set('sounds-test-rows2',rows);renderRows()};
     tr.appendChild(td);tb.appendChild(tr);
   });
 }
 function copy(text,msg){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>P.toast(msg),()=>P.toast('تعذر النسخ'))}
 const clean=v=>String(v||'').replace(/[\t\n]+/g,' ');
-$('#copyRows').onclick=()=>{if(!rows.length){P.toast('لا توجد صفوف');return}copy(rows.map(r=>[r.title,r.channel,r.type,r.video,r.mp4,r.mp3].map(clean).join('\t')).join('\n'),'نُسخت '+rows.length+' صفوف — الصقها في الجدول')};
+$('#copyRows').onclick=()=>{if(!rows.length){P.toast('لا توجد صفوف');return}copy(rows.map(r=>[r.title,r.channel,r.type,r.video,r.file].map(clean).join('\t')).join('\n'),'نُسخت '+rows.length+' صفوف — الصقها في الجدول')};
 $('#copyHead').onclick=()=>copy(HEAD.join('\t'),'نُسخ صف العناوين');
 renderRows();
 }

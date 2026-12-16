@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>صوتيات المجد</title>
-<meta name="claude:search" content="Arabic site prototype for an archive of channel theme songs for programs and cartoons, with light and dark modes. The home screen is a grid of channel tiles with logos; a channel opens All and Favorites tabs, and each theme opens a video player sheet (YouTube or MP4) with video and audio download buttons and a mini player. Sample titles only.">
+<meta name="claude:search" content="Arabic site prototype for an archive of channel theme songs for programs and cartoons, with light and dark modes. The home screen is a grid of channel tiles with logos; a channel opens All and Favorites tabs, and each theme opens a video player sheet (YouTube or MP4) with MP4 and MP3 downloads (MP3 extracted from MP4 when needed) and a mini player. Sample titles only.">
 <meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
 <script>
 // تطبيق الوضع المحفوظ قبل رسم الصفحة لتجنب الوميض
@@ -124,10 +124,10 @@ const CHANNELS=[
 ];
 // بيانات تجريبية — ستأتي من الجدول: الاسم، القناة، النوع، رابط MP3، رابط MP4
 const DEMO_MP3='demo/demo.mp3', DEMO_MP4='demo/demo.mp4';
-// video = رابط يوتيوب أو ملف MP4 للعرض، mp4/mp3 = روابط التحميل
+// video = رابط يوتيوب (اختياري) · file = ملف MP4 أو MP3
 const DATA=[];
 CHANNELS.forEach(ch=>{for(let n=1;n<=6;n++){const type=ch.id==='dal'||n%2===0?'برنامج':'كرتون';
-  DATA.push({id:ch.id+'-'+n,title:type+' تجريبي '+n,channel:ch.id,type,video:DEMO_MP4,mp3:DEMO_MP3,mp4:DEMO_MP4})}});
+  DATA.push({id:ch.id+'-'+n,title:type+' تجريبي '+n,channel:ch.id,type,video:'',file:ch.id==='dal'?DEMO_MP3:DEMO_MP4})}});
 
 const $=s=>document.querySelector(s);
 const chOf=id=>CHANNELS.find(c=>c.id===id);
