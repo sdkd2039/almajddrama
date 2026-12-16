@@ -4,8 +4,8 @@
    ملف MP4 ← تحميل MP4 + MP3 (يُستخرج الصوت داخل المتصفح) · ملف MP3 ← تحميل MP3 فقط
    ملفات Google Drive تُجلب عبر سكربت Google Apps (ملف ai/google-script/sounds.gs) حتى تشتغل في المشغل نفسه */
 (function () {
-  // نفس سكربت «دراما المجد» بعد إضافة ملف sounds.gs إليه
-  const DRIVE_PROXY = 'https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec';
+  // سكربت «صوتيات المجد» المربوط بجدول صوتيات المجد (ai/google-script/sounds.gs)
+  const DRIVE_PROXY = 'https://script.google.com/macros/s/AKfycbyE194rW-U1sCO0LiEo7_cAru_fJZD4GGchUSIlTPpw8Uv0ZLRc72Ut8W_W6RsX8Pi7/exec';
 
   const css = `
 .mp-sheet{position:fixed;inset:0;height:100dvh;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
