@@ -341,6 +341,7 @@
             var label = text.textContent;
             slide.setAttribute('draggable', 'false');
             slide.addEventListener('dragstart', function (e) { e.preventDefault(); });
+            slide.addEventListener('contextmenu', function (e) { e.preventDefault(); });
             var startX = 0, dx = 0, max = 0, dragging = false, locked = false;
 
             function measure() {
