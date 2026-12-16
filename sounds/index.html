@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>صوتيات المجد</title>
 <meta name="claude:search" content="Arabic site prototype for an archive of channel theme songs for programs and cartoons, with light and dark modes. The home screen is a grid of channel tiles with logos; a channel opens All and Favorites tabs, and each theme opens a video player sheet (YouTube or MP4) with MP4 and MP3 downloads (MP3 extracted from MP4 when needed) and a mini player. Sample titles only.">
 <meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
@@ -52,39 +52,60 @@ html,body{overflow-x:hidden}
 .tile b{font-size:1.05rem}
 .tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
 .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
-.switcher{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(320px,92%);margin:16px auto 0;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
-.switcher button{position:relative;z-index:1;padding:10px 6px;border-radius:999px;font-size:.9rem;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:center;transition:color .3s}
-.switcher button.on{color:#fff}
-.switcher .knob{position:absolute;top:5px;bottom:5px;right:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(135deg,#18a558,#0f7a8a);transition:right .45s cubic-bezier(.7,0,.2,1),background .45s}
-.switcher.go .knob{right:50%;background:linear-gradient(135deg,#0798CE,#101B35)}
-.switcher.go button{color:var(--muted)}.switcher.go #toDrama{color:#fff}
+/* السحب لليمين ← شارات دراما المجد */
+#home{position:relative;z-index:1;background:var(--bg);min-height:100dvh;will-change:transform}
+.portal{position:fixed;inset:0;z-index:0;visibility:hidden;background:radial-gradient(120% 80% at 0% 50%,#1b3a6b,#101B35 60%);color:#fff;overflow:hidden}
+.portal .stage{position:absolute;inset:0 auto 0 0;width:max(150px,var(--w,0px));padding:0 10px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+.portal img{width:86px;height:86px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:scale(calc(.7 + var(--p,0) * .3))}
+.portal b{font-size:1.05rem;white-space:nowrap}
+.portal small{color:#9fb6d8;font-size:.82rem}
+.portal .ring{position:relative;width:54px;height:54px;border-radius:50%;background:conic-gradient(#79d7f3 calc(var(--p,0) * 360deg),rgba(255,255,255,.12) 0);display:grid;place-items:center}
+.portal .ring::after{content:'';width:44px;height:44px;border-radius:50%;background:#132849}
+.portal .ring i{position:absolute;font-size:1.1rem;color:#79d7f3;z-index:1}
+.portal.ready .ring,.portal.ready .ring::after{background:#79d7f3}
+.portal.ready .ring i{color:#101B35}
+.edge{position:fixed;left:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:6px;padding:10px 10px 10px 8px;border-radius:0 18px 18px 0;background:linear-gradient(160deg,#0798CE,#101B35);color:#fff;box-shadow:0 6px 18px rgba(7,152,206,.35);animation:nudge 3.2s ease-in-out 1.2s 3}
+.edge img{width:30px;height:30px;border-radius:9px}
+.edge i{font-size:.85rem;animation:arrow 1.4s ease-in-out infinite}
+@keyframes nudge{0%,80%,100%{transform:none}86%{transform:translateX(12px)}92%{transform:none}}
+@keyframes arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.portal.show{visibility:visible}
+body.swiping .edge{opacity:0;pointer-events:none}
+body.in-channel .edge,body.in-channel .portal{display:none}
 footer{margin-top:28px;padding:18px 0 6px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
-/* ستارة الانتقال إلى دراما المجد */
-.warp{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;background:#101B35;clip-path:circle(0% at var(--x,50%) var(--y,30%));transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
-.warp.on{clip-path:circle(150% at var(--x,50%) var(--y,30%))}
-.warp .in{display:grid;justify-items:center;gap:14px;color:#fff;opacity:0;transform:scale(.9);transition:.4s .35s}
-.warp.on .in{opacity:1;transform:none}
-.warp img{width:96px;height:96px;border-radius:24px}
-.warp .bars{display:flex;gap:5px;align-items:flex-end;height:34px}
-.warp .bars i{width:6px;border-radius:3px;background:#79d7f3;animation:wb 1s ease-in-out infinite}
-.warp .bars i:nth-child(even){background:#ffd700}
-@keyframes wb{0%,100%{height:8px}50%{height:34px}}
 </style>
+<div class="portal" id="portal" aria-hidden="true"><div class="stage"><img src="../favicon-192.png" alt=""><b>شارات دراما المجد</b><small id="portalHint">اسحب لليمين للانتقال</small><div class="ring"><i class="fa-solid fa-arrow-right"></i></div></div></div>
+<button class="edge" id="edge" aria-label="الانتقال إلى شارات دراما المجد"><img src="../favicon-192.png" alt=""><i class="fa-solid fa-chevron-right"></i></button>
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-settings aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     <img class="ld-light" width="1100" height="505" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" width="1100" height="505" loading="eager" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
     <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
-    <div class="switcher" role="tablist" aria-label="التنقل بين المواقع">
-      <span class="knob"></span>
-      <button role="tab" aria-selected="true" class="on"><i class="fa-solid fa-music"></i> صوتيات المجد</button>
-      <button role="tab" aria-selected="false" id="toDrama"><i class="fa-solid fa-film"></i> دراما المجد</button>
-    </div>
   </div>
   <div class="tiles" id="tiles"></div>
 
   <style>
-  footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
+  /* السحب لليمين ← شارات دراما المجد */
+#home{position:relative;z-index:1;background:var(--bg);min-height:100dvh;will-change:transform}
+.portal{position:fixed;inset:0;z-index:0;visibility:hidden;background:radial-gradient(120% 80% at 0% 50%,#1b3a6b,#101B35 60%);color:#fff;overflow:hidden}
+.portal .stage{position:absolute;inset:0 auto 0 0;width:max(150px,var(--w,0px));padding:0 10px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+.portal img{width:86px;height:86px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:scale(calc(.7 + var(--p,0) * .3))}
+.portal b{font-size:1.05rem;white-space:nowrap}
+.portal small{color:#9fb6d8;font-size:.82rem}
+.portal .ring{position:relative;width:54px;height:54px;border-radius:50%;background:conic-gradient(#79d7f3 calc(var(--p,0) * 360deg),rgba(255,255,255,.12) 0);display:grid;place-items:center}
+.portal .ring::after{content:'';width:44px;height:44px;border-radius:50%;background:#132849}
+.portal .ring i{position:absolute;font-size:1.1rem;color:#79d7f3;z-index:1}
+.portal.ready .ring,.portal.ready .ring::after{background:#79d7f3}
+.portal.ready .ring i{color:#101B35}
+.edge{position:fixed;left:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:6px;padding:10px 10px 10px 8px;border-radius:0 18px 18px 0;background:linear-gradient(160deg,#0798CE,#101B35);color:#fff;box-shadow:0 6px 18px rgba(7,152,206,.35);animation:nudge 3.2s ease-in-out 1.2s 3}
+.edge img{width:30px;height:30px;border-radius:9px}
+.edge i{font-size:.85rem;animation:arrow 1.4s ease-in-out infinite}
+@keyframes nudge{0%,80%,100%{transform:none}86%{transform:translateX(12px)}92%{transform:none}}
+@keyframes arrow{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.portal.show{visibility:visible}
+body.swiping .edge{opacity:0;pointer-events:none}
+body.in-channel .edge,body.in-channel .portal{display:none}
+footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
   </style>
   <footer>جميع الحقوق محفوظة 2026 م - 1448 هـ ©</footer>
 </section>
@@ -136,13 +157,12 @@ footer{margin-top:28px;padding:18px 0 6px;border-top:1px solid var(--line);text-
 
 </div>
 
-<div class="warp" id="warp" aria-hidden="true"><div class="in"><img src="../favicon-192.png" alt=""><b>شارات دراما المجد</b><div class="bars"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i></div></div></div>
 <style>
-.set-sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.set-sheet{position:fixed;inset:0;height:100dvh;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .set-sheet.open{opacity:1;pointer-events:auto}
-.set-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:12px 14px 24px;transform:translateY(40px);transition:transform .25s}
+.set-box{width:100%;max-width:560px;height:100%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:0;padding:max(14px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));transform:translateX(-30px);transition:transform .25s}
 .set-sheet.open .set-box{transform:none}
-@media(min-width:700px){.set-sheet{align-items:center}.set-box{border-radius:24px}}
+@media(min-width:700px){.set-sheet{align-items:center}.set-box{height:auto;max-height:88vh;border-radius:24px;transform:translateY(30px)}}
 .set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .set-head h2{font-size:1.15rem}
 .set-label{font-size:.8rem;color:var(--muted);margin:16px 4px 8px}
@@ -259,10 +279,10 @@ function openCh(id){
   st.ch=id; st.q=''; st.cat=''; $('#q').value='';
   root.style.setProperty('--c',ch.c);
   $('#chName').textContent=ch.name; $('#chLogo').innerHTML=logo(ch);
-  $('#home').hidden=true; $('#channel').hidden=false; scrollTo(0,0);
+  $('#home').hidden=true; $('#channel').hidden=false; document.body.classList.add('in-channel'); scrollTo(0,0);
   renderList();
 }
-function showHome(){st.ch=null;$('#channel').hidden=true;$('#home').hidden=false;root.style.removeProperty('--c')}
+function showHome(){st.ch=null;document.body.classList.remove('in-channel');$('#channel').hidden=true;$('#home').hidden=false;root.style.removeProperty('--c')}
 function renderList(){
   if(!st.ch)return;
   const q=st.q.trim();
@@ -299,17 +319,45 @@ function faqView(on){$('#setFaq').hidden=!on;$('#setMain').hidden=on;setSheet.qu
 $('#faqLink').onclick=()=>faqView(true);
 $('#faqBack').onclick=()=>faqView(false);
 
-/* الانتقال إلى دراما المجد */
-$('#toDrama').onclick=e=>{
-  const sw=e.currentTarget.parentElement, w=$('#warp'), r=e.currentTarget.getBoundingClientRect();
-  w.style.setProperty('--x',(r.left+r.width/2)+'px'); w.style.setProperty('--y',(r.top+r.height/2)+'px');
-  sw.classList.add('go');
-  const fast=root.dataset.reduce==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>w.classList.add('on'),fast?0:250);
-  setTimeout(()=>{location.href='../'},fast?50:1150);
-};
-addEventListener('pageshow',e=>{if(e.persisted){$('#warp').classList.remove('on');document.querySelector('.switcher').classList.remove('go')}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&setSheet.classList.contains('open'))closeSettings()});
+
+/* السحب لليمين ← شارات دراما المجد */
+{
+  const home=$('#home'), portal=$('#portal'), hint=$('#portalHint');
+  const LIMIT=()=>Math.min(innerWidth*.78,340), GO=()=>LIMIT()*.6;
+  let x0=0,y0=0,dx=0,drag=false,lock=null,busy=false;
+  const fast=()=>root.dataset.reduce==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function set(px,anim){
+    home.style.transition=anim?'transform .45s cubic-bezier(.2,.8,.2,1)':'none';
+    home.style.transform=px?`translateX(${px}px)`:'';
+    portal.classList.toggle('show',px>0); document.body.classList.toggle('swiping',px>0); portal.style.setProperty('--w',px+'px');
+    const p=Math.min(1,px/GO()); portal.style.setProperty('--p',p.toFixed(3));
+    portal.classList.toggle('ready',p>=1); hint.textContent=p>=1?'أفلت للانتقال':'اسحب لليمين للانتقال';
+  }
+  function go(){
+    if(busy)return; busy=true;
+    if(fast()){location.href='../';return}
+    set(LIMIT(),true); portal.classList.add('ready'); hint.textContent='جاري الانتقال...';
+    setTimeout(()=>{home.style.transition='transform .35s ease-in';home.style.transform='translateX(110vw)'},420);
+    setTimeout(()=>{location.href='../'},760);
+  }
+  $('#edge').onclick=go;
+  addEventListener('touchstart',e=>{
+    if(busy||!$('#channel').hidden||setSheet.classList.contains('open')||document.querySelector('.mp-sheet.open'))return;
+    const t=e.touches[0]; x0=t.clientX; y0=t.clientY; dx=0; drag=true; lock=null;
+  },{passive:true});
+  addEventListener('touchmove',e=>{
+    if(!drag)return; const t=e.touches[0], mx=t.clientX-x0, my=t.clientY-y0;
+    if(lock===null&&(Math.abs(mx)>10||Math.abs(my)>10)) lock=Math.abs(mx)>Math.abs(my)*1.3&&mx>0?'x':'y';
+    if(lock!=='x')return;
+    dx=Math.max(0,mx); const L=LIMIT(); set(dx<L?dx:L+(dx-L)*.2,false);
+  },{passive:true});
+  addEventListener('touchend',()=>{
+    if(!drag)return; drag=false;
+    if(lock==='x'&&dx>=GO()) go(); else if(lock==='x') set(0,true);
+  });
+  addEventListener('pageshow',e=>{if(e.persisted){busy=false;set(0,false)}});
+}
 
 /* المشغل */
 const P=window.MajdPlayer;
