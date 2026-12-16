@@ -1630,6 +1630,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     .update-notice .notice-text { color: #bbb; }
 }
 </style>
+<script src="/assets/series/list.js?v=1"></script>
 </head>
 <body>
     <header>
@@ -2389,8 +2390,8 @@ async function runSmartSearch() {
                     const parsedRows = await fetchSheetCsv(channels[key]);
                     const rows = parsedRows.map(row => ({
                         name: row[0] ? row[0].trim() : '',
-                        watchLink: row[1] ? row[1].trim() : '#',
-                        imgLink: row[2] ? row[2].trim() : '',
+                        watchLink: row[1] ? (window.majdFixLink ? majdFixLink(row[1]) : row[1].trim()) : '#',
+                        imgLink: row[2] ? (window.majdFixImg ? majdFixImg(row[2]) : row[2].trim()) : '',
                         origin: key
                     })).filter(item => item.name !== '' && item.name !== 'اسم المسلسل');
 

@@ -1095,6 +1095,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
   .mj-share-lines{max-height:30dvh;flex:none}
 }
 </style>
+<script src="/assets/series/list.js?v=1"></script>
 </head>
 
 <body>
@@ -3689,7 +3690,7 @@ async function loadAllPlayers() {
 
     const records = rows.map((row,index) => ({
       id:getCell(row,0),
-      image:getCell(row,1),
+      image:(window.majdFixImg ? majdFixImg(getCell(row,1)) : getCell(row,1)),
       name:getCell(row,2),
       channel:getCell(row,3),
       audio:getCell(row,4),
