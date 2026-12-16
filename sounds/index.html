@@ -54,17 +54,15 @@ html,body{overflow-x:hidden}
 .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
 .back-drama{display:block;text-align:center;margin-top:24px;color:var(--muted);font-size:.85rem}
 .back-drama span{color:var(--text);border-bottom:2px solid var(--green)}
-.note{color:var(--muted);font-size:.75rem;margin-top:12px;text-align:center}
 </style>
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
-    <img class="ld-light" src="logos/site.webp" alt="صوتيات المجد"><img class="ld-dark" src="logos/site-dark.webp" alt="صوتيات المجد">
+    <img class="ld-light" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
     <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
   </div>
   <div class="tiles" id="tiles"></div>
   <a class="back-drama" href="../">تبحث عن شارات المسلسلات؟ <span>شارات دراما المجد</span></a>
-  <p class="note">العناوين والملفات داخل القنوات أمثلة للمعاينة فقط. · <a href="test.html" style="color:var(--text);border-bottom:1px dashed">صفحة تجربة الروابط</a></p>
 </section>
 
 <style>
@@ -120,13 +118,13 @@ html,body{overflow-x:hidden}
 {
 // القنوات: c = لون القناة المأخوذ من شعارها
 const CHANNELS=[
-  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp', dark:'logos/general-dark.webp'},
-  {id:'majd',     name:'المجد',     c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp'},
-  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp'},
-  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp'},
-  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp'},
-  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp'},
-  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp'}
+  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp?v=2'},
+  {id:'majd',     name:'المجد',     c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp?v=2'},
+  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp?v=2'},
+  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp?v=2'},
+  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp?v=2'},
+  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp?v=2'},
+  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp?v=2'}
 ];
 // الفئات الثلاث
 const CATS=['برامج','كرتون','أناشيد'];
