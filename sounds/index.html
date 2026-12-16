@@ -237,7 +237,7 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
     </div>
   </div>
 </div>
-<script src="player.js?v=9"></script>
+<script src="player.js?v=10"></script>
 
 <script>
 {
@@ -324,7 +324,7 @@ function renderList(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===st.view));
   $('#list').innerHTML=rows.length?rows.map(d=>{const on=favs.has(d.id);return `
     <div class="item ${P.current()===d?'now':''}" data-open="${d.id}">
-      <button class="pl" aria-label="تشغيل"><i class="fa-solid fa-${P.current()===d?'chart-simple':'play'}"></i></button>
+      <button class="pl" aria-label="تشغيل"><i class="fa-solid fa-${P.current()===d&&P.isPlaying()?'chart-simple':'play'}"></i></button>
       <div class="info"><b>${esc(d.title)}</b><small>${esc(d.type)}</small></div>
       <button class="hr ${on?'on':''}" data-fav="${d.id}" aria-label="المفضلة"><i class="fa-${on?'solid':'regular'} fa-heart"></i></button>
     </div>`}).join('')
