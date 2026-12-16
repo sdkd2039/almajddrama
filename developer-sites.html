@@ -289,11 +289,11 @@
                         </div>
                     </div>
                     <p class="app-desc">موقع يجمع بين التلاوات والأذكار، مع عدادات للمناسبات كرمضان وغيره، بالإضافة إلى مشاهدة منشورات نبض العدة والبث المباشر للحرمين.</p>
-                    <a class="slide" href="https://numbered.casacam.net/" target="_blank" rel="noopener noreferrer" aria-label="زيارة الموقع">
+                    <div class="slide" role="link" tabindex="0" data-href="https://numbered.casacam.net/" aria-label="زيارة الموقع">
                         <span class="slide-fill" aria-hidden="true"></span>
                         <span class="slide-text" aria-hidden="true">اسحب لزيارة الموقع</span>
                         <span class="slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-left"></i></span>
-                    </a>
+                    </div>
                 </div>
             </article>
 
@@ -309,11 +309,11 @@
                         </div>
                     </div>
                     <p class="app-desc">مكتبة للآهات والمؤثرات الصوتية الخالية من الموسيقى، تقدر تتصفحها وتستمع لها مباشرة وتحفظ المفضلة عندك.</p>
-                    <a class="slide" href="https://vocalagroans.ddnsgeek.com/" target="_blank" rel="noopener noreferrer" aria-label="زيارة الموقع">
+                    <div class="slide" role="link" tabindex="0" data-href="https://vocalagroans.ddnsgeek.com/" aria-label="زيارة الموقع">
                         <span class="slide-fill" aria-hidden="true"></span>
                         <span class="slide-text" aria-hidden="true">اسحب لزيارة الموقع</span>
                         <span class="slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-left"></i></span>
-                    </a>
+                    </div>
                 </div>
             </article>
         </main>
@@ -369,9 +369,9 @@
                 text.textContent = 'جارٍ فتح الموقع…';
                 text.style.opacity = '1';
                 if (navigator.vibrate) navigator.vibrate(15);
-                var win = window.open(slide.href, '_blank');
+                var win = window.open(slide.dataset.href, '_blank');
                 if (win) { try { win.opener = null; } catch (err) {} }
-                else setTimeout(function () { window.location.href = slide.href; }, 250);
+                else setTimeout(function () { window.location.href = slide.dataset.href; }, 250);
                 setTimeout(function () { locked = false; reset(); }, 1400);
             }
 
@@ -397,6 +397,9 @@
             knob.addEventListener('pointercancel', end);
 
             // الضغط العادي لا يفتح الموقع؛ يعطي تلميحاً بالسحب. لوحة المفاتيح (Enter) تفتحه مباشرة.
+            slide.addEventListener('keydown', function (e) {
+                if ((e.key === 'Enter' || e.key === ' ') && !locked) { e.preventDefault(); measure(); paint(max); open(); }
+            });
             slide.addEventListener('click', function (e) {
                 if (e.detail === 0) return;
                 e.preventDefault();
