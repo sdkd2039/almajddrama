@@ -161,6 +161,13 @@
     const name = safeName(cur && cur.title);
     mp3.querySelector('span').textContent = 'تحميل MP3';
     mp3.classList.remove('busy'); mp3.removeAttribute('target');
+    const yid = cur && ytId(cur.video);
+    if (kind === 'yt' && yid) {   // يوتيوب بدون ملف: التحميل عبر موقع ssyt.rip والرابط جاهز فيه
+      mp4.classList.add('off'); mp4.removeAttribute('href');
+      mp3.classList.remove('off'); delete mp3.dataset.convert; mp3.removeAttribute('download');
+      mp3.href = 'https://ssyt.rip/ar/watch?v=' + yid; mp3.target = '_blank'; mp3.rel = 'noopener';
+      mp3.querySelector('span').textContent = 'تحميل MP4 / MP3'; return;
+    }
     if (!cur || !cur.file) { mp4.classList.add('off'); mp3.classList.add('off'); return; }
     mp3.classList.remove('off');
     if (kind === 'unknown') {
@@ -331,7 +338,7 @@
     const yt = ytId(item.video), dId = driveId(item.file);
     if (yt) {
       // يوتيوب يُدار بنفس أزرار المشغل (تشغيل/إيقاف، التقديم، السرعة، المشغل المصغّر)
-      setButtons(kindOf(item.file || '') || (item.file ? 'audio' : null));
+      setButtons(item.file ? (kindOf(item.file) || 'audio') : 'yt');
       screen.className = 'mp-screen loading paused'; screen.innerHTML = '<div id="mpYT"></div><div class="mp-spin"></div>'; ctrl.hidden = false;
       media = null; paintTime(); paintPlay();
       try { await loadYT(); } catch (e) { if (tk === token) showFrame('<div class="mp-msg">تعذر تحميل مشغل يوتيوب، تحقق من الاتصال</div>'); return; }
