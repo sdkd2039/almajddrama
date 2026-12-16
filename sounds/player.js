@@ -8,6 +8,12 @@
   const DRIVE_PROXY = 'https://script.google.com/macros/s/AKfycbyE194rW-U1sCO0LiEo7_cAru_fJZD4GGchUSIlTPpw8Uv0ZLRc72Ut8W_W6RsX8Pi7/exec';
 
   const css = `
+.mp-sheet,.mp-mini{-webkit-tap-highlight-color:transparent}
+.mp-sheet button,.mp-sheet a,.mp-mini button{-webkit-tap-highlight-color:transparent;outline:none;transition:transform .12s ease,background-color .2s,box-shadow .2s;touch-action:manipulation}
+.mp-sheet button:focus-visible,.mp-sheet a:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.mp-sheet button:active,.mp-sheet a:active,.mp-mini button:active{transform:scale(.88)}
+.mp-row button::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transform:scale(.4);transition:opacity .35s,transform .35s;pointer-events:none}
+.mp-row button.tap::after{opacity:.16;transform:scale(1.25);transition:0s}
 .mp-sheet{position:fixed;inset:0;height:100dvh;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
 .mp-sheet.open{opacity:1;pointer-events:auto}
 .mp-box{width:100%;max-width:620px;max-height:96dvh;overflow:auto;background:var(--panel);border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -20,18 +26,30 @@
 
 .mp-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
 .mp-screen video,.mp-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.mp-screen.audio{aspect-ratio:1/1;max-height:min(52dvh,420px);margin:0 auto;background:radial-gradient(120% 100% at 50% 0%,color-mix(in srgb,var(--pc) 70%,#fff 0%),color-mix(in srgb,var(--pc) 35%,#000) 75%)}
+.mp-screen.audio{aspect-ratio:auto;height:min(56dvh,440px);margin:0 auto;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 85%,#fff) 0%,var(--pc) 45%,color-mix(in srgb,var(--pc) 45%,#000) 100%)}
 .mp-screen.audio video{opacity:0;pointer-events:none}
-.mp-art{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:22px}
+.mp-art{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:20px;overflow:hidden}
 .mp-screen.audio .mp-art{display:grid}
-.mp-art .disc{width:min(44vw,190px);aspect-ratio:1;border-radius:28px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.mp-art .disc img{width:78%;height:78%;object-fit:contain}
-.mp-screen.paused .mp-art .disc{transform:scale(.9)}
-.mp-eq{display:flex;gap:5px;align-items:flex-end;height:34px}
-.mp-eq i{width:6px;border-radius:3px;background:rgba(255,255,255,.9);animation:mpEq 1s ease-in-out infinite}
+.mp-art .glow{position:absolute;inset:-20%;background-size:60%;background-position:center;background-repeat:no-repeat;filter:blur(46px) saturate(1.6);opacity:.55;pointer-events:none}
+.mp-art .grain{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 42%,rgba(255,255,255,.18),transparent 70%),radial-gradient(120% 80% at 50% 120%,rgba(0,0,0,.45),transparent 60%);pointer-events:none}
+.mp-art .stage{position:relative;width:min(46vw,200px);aspect-ratio:1;display:grid;place-items:center}
+.mp-art .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);opacity:0}
+.mp-screen:not(.paused) .mp-art .ring{animation:mpPulse 2.4s ease-out infinite}
+.mp-screen:not(.paused) .mp-art .ring.r2{animation-delay:1.2s}
+@keyframes mpPulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.mp-art .halo{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.9),rgba(255,255,255,.05) 30%,rgba(255,255,255,.6) 55%,rgba(255,255,255,.05) 80%,rgba(255,255,255,.9));animation:mpSpin 6s linear infinite;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.mp-screen.paused .mp-art .halo{animation-play-state:paused;opacity:.5}
+.mp-art .disc{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f1f3f6 70%);display:grid;place-items:center;box-shadow:0 22px 50px rgba(0,0,0,.4),inset 0 -6px 14px rgba(0,0,0,.08);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mp-art .disc img{width:68%;height:68%;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.12))}
+.mp-screen.paused .mp-art .disc{transform:scale(.92)}
+.mp-art .cap{position:relative;color:#fff;text-align:center;line-height:1.4;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.mp-art .cap b{display:block;font-size:1.05rem;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-art .cap small{opacity:.85;font-size:.8rem}
+.mp-eq{position:relative;display:flex;gap:4px;align-items:flex-end;height:26px}
+.mp-eq i{width:4px;border-radius:3px;background:rgba(255,255,255,.95);animation:mpEq 1s ease-in-out infinite}
 .mp-eq i:nth-child(2){animation-delay:.15s}.mp-eq i:nth-child(3){animation-delay:.3s}.mp-eq i:nth-child(4){animation-delay:.45s}.mp-eq i:nth-child(5){animation-delay:.6s}.mp-eq i:nth-child(6){animation-delay:.75s}.mp-eq i:nth-child(7){animation-delay:.9s}
-.mp-screen.paused .mp-eq i{animation-play-state:paused}
-@keyframes mpEq{0%,100%{height:6px}50%{height:32px}}
+.mp-screen.paused .mp-eq i{animation:none;height:4px}
+@keyframes mpEq{0%,100%{height:5px}50%{height:24px}}
 .mp-big{position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);color:#fff;font-size:1.6rem;display:grid;place-items:center;opacity:0;transform:scale(.85);transition:.2s;pointer-events:none}
 .mp-screen.paused:not(.audio):not(.loading) .mp-big{opacity:1;transform:none}
 .mp-spin{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:mpSpin .8s linear infinite;display:none}
@@ -263,11 +281,13 @@
     const tk = token;
     screen.className = 'mp-screen loading paused' + (kind === 'audio' ? ' audio' : '');
     screen.innerHTML = `<video playsinline preload="metadata"></video>
-      <div class="mp-art"><div class="disc"><img alt=""></div><div class="mp-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="mp-art"><div class="glow"></div><div class="grain"></div><div class="stage"><span class="ring"></span><span class="ring r2"></span><span class="halo"></span><div class="disc"><img alt=""></div></div><div class="cap"><b class="t"></b><small class="c"></small></div><div class="mp-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="mp-big"><i class="fa-solid fa-play"></i></div><div class="mp-spin"></div>
       <div class="mp-flash l"></div><div class="mp-flash r"></div>
       <div class="mp-corner"><button id="mpMute" aria-label="كتم الصوت"><i class="fa-solid fa-volume-high"></i></button>${kind !== 'audio' ? '<button id="mpFull" aria-label="ملء الشاشة"><i class="fa-solid fa-expand"></i></button>' : ''}</div>`;
-    if (curCh && curCh.logo) screen.querySelector('.disc img').src = curCh.logo;
+    if (curCh && curCh.logo) { screen.querySelector('.disc img').src = curCh.logo; screen.querySelector('.glow').style.backgroundImage = `url("${curCh.logo}")`; }
+    screen.querySelector('.cap .t').textContent = (cur && cur.title) || '';
+    screen.querySelector('.cap .c').textContent = (curCh && curCh.name) || '';
     media = screen.querySelector('video');
     media.src = src;
     media.playbackRate = rates[rateIdx]; media.loop = $('mpLoop').classList.contains('on');
@@ -358,6 +378,7 @@
   seek.addEventListener('pointerup', () => seek.classList.remove('drag'));
   seek.addEventListener('keydown', e => { if (e.key === 'ArrowRight') seekBy(5); if (e.key === 'ArrowLeft') seekBy(-5); });
 
+  document.querySelectorAll('.mp-row button').forEach(b => b.addEventListener('pointerdown', () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 30); }));
   const rates = [1, 1.25, 1.5, 2, 0.75];
   let rateIdx = 0;
   $('mpPlay').onclick = toggle;
