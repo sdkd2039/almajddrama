@@ -31,6 +31,7 @@ label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 6px}
 label:first-of-type{margin-top:0}
 input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);font-size:16px;outline:none}
 input:focus,select:focus{border-color:var(--c)}
+input:disabled{opacity:.45;cursor:not-allowed}
 input[dir=ltr]{text-align:left}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:.78rem;margin-top:5px;min-height:1em;color:var(--muted)}
@@ -66,10 +67,10 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
       <div><label for="fCh">القناة</label><select id="fCh"></select></div>
       <div><label for="fType">الفئة</label><select id="fType"><option>برامج</option><option>كرتون</option><option>أناشيد</option></select></div>
     </div>
-    <label for="fVideo">رابط يوتيوب (اختياري)</label>
+    <label for="fVideo">رابط يوتيوب</label>
     <input id="fVideo" dir="ltr" inputmode="url" placeholder="https://youtu.be/...">
     <div class="hint" id="hVideo"></div>
-    <label for="fFile">رابط الملف (MP4 أو MP3)</label>
+    <label for="fFile">أو رابط الملف (MP4 أو MP3)</label>
     <input id="fFile" dir="ltr" inputmode="url" placeholder="https://...mp4">
     <div class="hint" id="hFile"></div>
     <div class="btns">
@@ -94,7 +95,7 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
       <li>عمود "الفئة" يكون واحدًا من: <code>برامج</code> أو <code>كرتون</code> أو <code>أناشيد</code>.</li>
       <li>انسخ الصفوف من هنا، ثم اضغط على أول خانة فاضية في عمود "الاسم" والصق؛ كل قيمة تنزل في عمودها.</li>
       <li>عمود "الملف" فيه رابط واحد فقط: إذا كان MP4 يظهر للزائر تحميل MP4 و MP3 (يُستخرج الصوت تلقائيًا)، وإذا كان MP3 يظهر تحميل MP3 فقط.</li>
-      <li>عمود "يوتيوب" اختياري: إذا وُضع يُعرض الفيديو من يوتيوب، والتحميل يبقى من عمود "الملف".</li>
+      <li>ضع في كل صف <b>إما</b> رابط يوتيوب <b>أو</b> رابط ملف، وليس الاثنين: رابط يوتيوب يُعرض في مشغل يوتيوب بدون تحميل، ورابط الملف يُعرض في مشغل الموقع مع التحميل.</li>
       <li>روابط Google Drive تتحول تلقائيًا إلى روابط تحميل مباشر، بشرط أن تكون مشاركتها "أي شخص لديه الرابط". استخراج MP3 يعمل أفضل مع الملفات المرفوعة في GitHub.</li>
     </ol>
   </section>
@@ -140,13 +141,21 @@ function check(v,kind){
 [['#fVideo','#hVideo','yt'],['#fFile','#hFile','file']].forEach(([i,h,k])=>{
   $(i).addEventListener('input',()=>{const[c,t]=check($(i).value,k);$(h).className='hint '+c;$(h).textContent=t});
 });
+// يوتيوب أو ملف: واحد فقط، إذا كُتب أحدهما يتعطل الآخر
+function lockPair(){
+  const v=$('#fVideo'),f=$('#fFile'),hv=v.value.trim(),hf=f.value.trim();
+  f.disabled=!!hv; v.disabled=!!hf;
+  if(hv){f.placeholder='غير مطلوب مع رابط يوتيوب'} else f.placeholder='https://...mp4';
+  if(hf){v.placeholder='غير مطلوب مع رابط ملف'} else v.placeholder='https://youtu.be/...';
+}
+['#fVideo','#fFile'].forEach(s=>$(s).addEventListener('input',lockPair));
 const item=()=>({title:$('#fTitle').value.trim()||'شارة تجريبية',channel:ch().name,type:$('#fType').value,video:$('#fVideo').value.trim(),file:$('#fFile').value.trim()});
 
 $('#tryBtn').onclick=()=>{const it=item();if(!it.video&&!it.file){P.toast('أدخل رابطًا واحدًا على الأقل');return}P.open(it,ch())};
 $('#addBtn').onclick=()=>{
   const it=item();if(!$('#fTitle').value.trim()){P.toast('اكتب اسم الشارة أولًا');$('#fTitle').focus();return}
   rows.push(it);store.set('sounds-test-rows2',rows);renderRows();
-  ['#fTitle','#fVideo','#fFile'].forEach(s=>$(s).value='');['#hVideo','#hFile'].forEach(s=>{$(s).textContent=''});
+  ['#fTitle','#fVideo','#fFile'].forEach(s=>$(s).value='');['#hVideo','#hFile'].forEach(s=>{$(s).textContent=''});lockPair();
   P.toast('أُضيفت — '+rows.length+' صف');
 };
 function renderRows(){
