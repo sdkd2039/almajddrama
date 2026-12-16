@@ -39,7 +39,7 @@ html,body{overflow-x:hidden}
 <style>
 .top{position:relative;text-align:center;padding:22px 0 18px}
 .top .theme{position:absolute;top:18px;left:0}
-.top img{width:min(300px,78%);height:auto;margin:0 auto}
+.top img{width:min(300px,78%);height:auto;aspect-ratio:1100/505;margin:0 auto;object-fit:contain}
 .top p{color:var(--muted);margin-top:8px;font-size:.92rem}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:620px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -49,7 +49,6 @@ html,body{overflow-x:hidden}
 .tile .lg{flex:1;width:100%;display:grid;place-items:center;font-size:2.6rem;color:var(--c);overflow:hidden}
 .tile .lg img{width:86%;height:min(96px,24vw);object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.18))}
 .tile b{font-size:1.05rem}
-.tile small{position:absolute;top:10px;left:12px;font-size:.72rem;color:var(--c);background:var(--panel);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
 .tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
 .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
 .back-drama{display:block;text-align:center;margin-top:24px;color:var(--muted);font-size:.85rem}
@@ -58,7 +57,7 @@ html,body{overflow-x:hidden}
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
-    <img class="ld-light" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
+    <img class="ld-light" width="1100" height="505" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" width="1100" height="505" loading="eager" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
     <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
   </div>
   <div class="tiles" id="tiles"></div>
@@ -118,13 +117,13 @@ html,body{overflow-x:hidden}
 {
 // القنوات: c = لون القناة المأخوذ من شعارها
 const CHANNELS=[
-  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp?v=2'},
-  {id:'majd',     name:'المجد',     c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp?v=2'},
-  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp?v=2'},
-  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp?v=2'},
-  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp?v=2'},
-  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp?v=2'},
-  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp?v=2'}
+  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp?v=3'},
+  {id:'majd',     name:'الأطفال',   c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp?v=3'},
+  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp?v=3'},
+  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp?v=3'},
+  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp?v=3'},
+  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp?v=3'},
+  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp?v=3'}
 ];
 // الفئات الثلاث
 const CATS=['برامج','كرتون','أناشيد'];
@@ -154,7 +153,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeB
 const logo=ch=>{const ic=`onerror="this.outerHTML='<i class=&quot;fa-solid ${ch.icon}&quot;></i>'"`;return ch.dark?`<img class="ld-light" src="${ch.logo}" alt="${ch.name}" ${ic}><img class="ld-dark" src="${ch.dark}" alt="${ch.name}">`:`<img src="${ch.logo}" alt="${ch.name}" ${ic}>`};
 $('#tiles').innerHTML=CHANNELS.map(ch=>`
   <button class="tile" style="--c:${ch.c}" data-ch="${ch.id}">
-    <small>${DATA.filter(d=>d.channel===ch.id).length} شارة</small>
     <span class="lg">${logo(ch)}</span><b>${ch.name}</b>
   </button>`).join('');
 
