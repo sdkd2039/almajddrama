@@ -8,7 +8,7 @@
 <meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
 <script>
 // تطبيق الوضع المحفوظ قبل رسم الصفحة لتجنب الوميض
-(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+(function(){try{var t=localStorage.getItem('sounds-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('sounds-reduce')==='1')document.documentElement.dataset.reduce='1'}catch(e){}})();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -20,6 +20,7 @@
   --green:#18a558;--c:#18a558}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-reduce='1'] *,:root[data-reduce='1'] *::before,:root[data-reduce='1'] *::after{animation:none!important;transition:none!important}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{font-family:'MajdCustomFont',Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:clip;transition:background .25s,color .25s}
 button{font-family:inherit;cursor:pointer;color:inherit;border:0;background:none}
@@ -56,12 +57,47 @@ html,body{overflow-x:hidden}
 </style>
 <section id="home">
   <div class="top">
-    <button class="icon-btn theme" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+    <button class="icon-btn theme" data-settings aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     <img class="ld-light" width="1100" height="505" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" width="1100" height="505" loading="eager" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
     <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
   </div>
   <div class="tiles" id="tiles"></div>
   <a class="back-drama" href="../">تبحث عن شارات المسلسلات؟ <span>شارات دراما المجد</span></a>
+
+  <style>
+  .faq{margin-top:30px}
+  .faq h2{font-size:1.05rem;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+  .faq h2 i{color:var(--green)}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;padding:14px}
+  .faq summary{cursor:pointer;font-size:.92rem;list-style:none;display:flex;gap:8px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::before{content:'✦';color:var(--green)}
+  .faq p{color:var(--muted);font-size:.87rem;line-height:1.85;margin-top:10px}
+  footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
+  footer b{display:block;color:var(--text);font-size:.95rem;margin-bottom:6px}
+  .socials{display:flex;justify-content:center;gap:10px;margin:12px 0}
+  .socials a{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:1.15rem}
+  </style>
+  <section class="faq" id="faq">
+    <h2><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة وحلول المشاكل</h2>
+    <details><summary>هل الموقع يتبع بشكل رسمي لشبكة المجد؟</summary><p>الموقع من إدارة الجمهور، مخصص لأرشفة شارات البرامج والمسلسلات الكرتونية والأناشيد في قنوات المجد وتسهيل الوصول إليها، وليس منصة رسمية تابعة للشبكة؛ وجميع الحقوق الفكرية للمحتوى تعود لمالكيها.</p></details>
+    <details><summary>الفيديو لا يشتغل أو يتوقف، ما الحل؟</summary><p>تأكد من استقرار الإنترنت وحدّث الصفحة. إذا استمرت المشكلة حدّث المتصفح لآخر إصدار، فبعض المتصفحات القديمة لا تدعم التشغيل. ولو كان الفيديو من يوتيوب فقد يكون محذوفًا أو مقيّدًا من القناة.</p></details>
+    <details><summary>زر تحميل MP3 لا يعمل أو يظهر "تعذر استخراج الصوت"</summary><p>صوت MP3 يُستخرج من الفيديو داخل جهازك، فيحتاج اتصالًا مستقرًا وقد يأخذ ثواني حسب طول الشارة. إذا ظهرت الرسالة فبعض مواقع الاستضافة تمنع ذلك؛ حمّل الفيديو MP4 بدلًا منه، وأبلغنا لنصلح الرابط.</p></details>
+    <details><summary>لماذا لا يظهر زر التحميل لبعض الشارات؟</summary><p>الشارات المعروضة من يوتيوب بدون ملف مرفوع لا يمكن تحميلها من الموقع. وإذا كان الملف صوتيًا فقط يظهر تحميل MP3 وحده.</p></details>
+    <details><summary>التشغيل يتوقف عند إغلاق الشاشة</summary><p>هذه خاصية في المتصفحات للحفاظ على البطارية. لاستمرار التشغيل ثبّت الموقع على الشاشة الرئيسية كتطبيق ويب من قائمة المتصفح.</p></details>
+    <details><summary>كيف أطلب شارة مفقودة أو أبلغ عن خلل؟</summary><p>نرحب دائمًا بطلباتكم؛ تواصل معنا من الإعدادات ← "رأيك يهمنا" أو عبر حساباتنا في أسفل الصفحة.</p></details>
+    <details><summary>المفضلة اختفت!</summary><p>المفضلة محفوظة في متصفحك على هذا الجهاز فقط؛ فإذا مسحت بيانات المتصفح أو فتحت الموقع من جهاز أو متصفح آخر لن تظهر.</p></details>
+  </section>
+
+  <footer>
+    <b>صوتيات المجد</b>
+    <div class="socials">
+      <a href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(145deg,#39b8dc,#1686b4)" aria-label="تليجرام"><i class="fa-brands fa-telegram"></i></a>
+      <a href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(145deg,#f58529,#dd2a7b 55%,#8134af)" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
+      <a href="/Survey/site" style="background:linear-gradient(145deg,#22c55e,#15803d)" aria-label="رأيك يهمنا"><i class="fa-solid fa-comment-dots"></i></a>
+    </div>
+    جميع الحقوق محفوظة 2026 م - 1448 هـ ©
+  </footer>
 </section>
 
 <style>
@@ -98,7 +134,7 @@ html,body{overflow-x:hidden}
   <div class="ch-head">
     <button class="icon-btn" id="back" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
     <span class="lg" id="chLogo"></span><h2 id="chName"></h2>
-    <button class="icon-btn" data-theme-toggle aria-label="تبديل الوضع الليلي"><i class="fa-solid fa-moon"></i></button>
+    <button class="icon-btn" data-settings aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
   </div>
   <div class="tabs" id="tabs">
     <button data-view="all" class="active"><i class="fa-solid fa-list"></i> الكل</button>
@@ -111,6 +147,63 @@ html,body{overflow-x:hidden}
 
 </div>
 
+<style>
+.set-sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.set-sheet.open{opacity:1;pointer-events:auto}
+.set-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:12px 14px 24px;transform:translateY(40px);transition:transform .25s}
+.set-sheet.open .set-box{transform:none}
+@media(min-width:700px){.set-sheet{align-items:center}.set-box{border-radius:24px}}
+.set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.set-head h2{font-size:1.15rem}
+.set-label{font-size:.8rem;color:var(--muted);margin:16px 4px 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.seg button{padding:11px 4px;border-radius:12px;color:var(--muted);font-size:.9rem;display:flex;gap:6px;align-items:center;justify-content:center}
+.seg button.active{background:var(--green);color:#fff}
+.set-list{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:start;text-decoration:none;color:var(--text)}
+.set-row+.set-row{border-top:1px solid var(--line)}
+.set-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:1rem}
+.set-txt{flex:1}
+.set-txt b{display:block;font-size:.93rem}
+.set-txt small{color:var(--muted);font-size:.76rem}
+.sw{flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.set-row[aria-checked=true] .sw{background:var(--green)}
+.set-row[aria-checked=true] .sw::after{right:21px}
+.set-row .chev{color:var(--muted);font-size:.8rem}
+</style>
+<div class="set-sheet" id="settings" aria-hidden="true">
+  <div class="set-box" role="dialog" aria-labelledby="setTitle">
+    <div class="set-head"><h2 id="setTitle"><i class="fa-solid fa-gear" style="color:var(--green)"></i> الإعدادات</h2><button class="icon-btn" id="setClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+
+    <div class="set-label">المظهر</div>
+    <div class="seg" id="themeSeg">
+      <button data-set-theme="light"><i class="fa-solid fa-sun"></i> نهاري</button>
+      <button data-set-theme="dark"><i class="fa-solid fa-moon"></i> ليلي</button>
+      <button data-set-theme="auto"><i class="fa-solid fa-circle-half-stroke"></i> تلقائي</button>
+    </div>
+
+    <div class="set-label">العرض</div>
+    <div class="set-list">
+      <button class="set-row" id="reduceBtn" role="switch" aria-checked="false"><span class="set-ic" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات ويخفف استهلاك البطارية</small></span><span class="sw"></span></button>
+    </div>
+
+    <div class="set-label">التطبيق</div>
+    <div class="set-list">
+      <button class="set-row" id="shareBtn"><span class="set-ic" style="background:linear-gradient(145deg,#0ea5e9,#0369a1)"><i class="fa-solid fa-share-nodes"></i></span><span class="set-txt"><b>مشاركة الموقع</b><small>أرسل صوتيات المجد لأهلك وأصحابك</small></span><i class="fa-solid fa-chevron-left chev"></i></button>
+      <button class="set-row" id="clearFav"><span class="set-ic" style="background:linear-gradient(145deg,#f43f5e,#be123c)"><i class="fa-solid fa-heart-crack"></i></span><span class="set-txt"><b>مسح المفضلة</b><small>حذف كل الشارات المحفوظة في المفضلة</small></span><i class="fa-solid fa-chevron-left chev"></i></button>
+      <a class="set-row" href="#faq" id="faqLink"><span class="set-ic" style="background:linear-gradient(145deg,#f59e0b,#b45309)"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="set-txt"><b>حلول المشاكل</b><small>الفيديو لا يشتغل، التحميل، التشغيل في الخلفية</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+    </div>
+
+    <div class="set-label">تواصل وتابعنا</div>
+    <div class="set-list">
+      <a class="set-row" href="/Survey/site"><span class="set-ic" style="background:linear-gradient(145deg,#22c55e,#15803d)"><i class="fa-solid fa-comment-dots"></i></span><span class="set-txt"><b>رأيك يهمنا</b><small>اقتراح أو طلب شارة أو إبلاغ عن خلل</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+      <a class="set-row" href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#39b8dc,#1686b4)"><i class="fa-brands fa-telegram"></i></span><span class="set-txt"><b>تليجرام</b><small>@Almajddrama</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+      <a class="set-row" href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#f58529,#dd2a7b 55%,#8134af)"><i class="fa-brands fa-instagram"></i></span><span class="set-txt"><b>إنستغرام</b><small>@loveralmajd</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+      <a class="set-row" href="../developer-sites.html"><span class="set-ic" style="background:linear-gradient(145deg,#64748b,#334155)"><i class="fa-solid fa-globe"></i></span><span class="set-txt"><b>مواقع أخرى</b><small>شارات دراما المجد ومواقع من نفس المطوّر</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+    </div>
+  </div>
+</div>
 <script src="player.js?v=4"></script>
 
 <script>
@@ -127,13 +220,9 @@ const CHANNELS=[
 ];
 // الفئات الثلاث
 const CATS=['برامج','كرتون','أناشيد'];
-// بيانات تجريبية — ستأتي من الجدول: الاسم، القناة، الفئة، يوتيوب، الملف
-const DEMO_MP3='demo/demo.mp3', DEMO_MP4='demo/demo.mp4';
+// الشارات — تُملأ لاحقًا من جدول صوتيات المجد: {id, title, channel, type, video, file}
 // video = رابط يوتيوب (اختياري) · file = ملف MP4 أو MP3
 const DATA=[];
-const ONE={'برامج':'برنامج','كرتون':'كرتون','أناشيد':'نشيد'};
-CHANNELS.forEach(ch=>{for(let n=1;n<=6;n++){const type=ch.id==='dal'?(n%2?'برامج':'أناشيد'):CATS[n%3];
-  DATA.push({id:ch.id+'-'+n,title:ONE[type]+' تجريبي '+n,channel:ch.id,type,video:'',file:ch.id==='dal'||type==='أناشيد'?DEMO_MP3:DEMO_MP4})}});
 
 const $=s=>document.querySelector(s);
 const chOf=id=>CHANNELS.find(c=>c.id===id);
@@ -145,9 +234,7 @@ const st={ch:null,view:'all',cat:'',q:''};
 /* الوضع الليلي والفاتح */
 const root=document.documentElement;
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-function paintThemeBtns(){document.querySelectorAll('[data-theme-toggle] i').forEach(i=>i.className='fa-solid '+(isDark()?'fa-sun':'fa-moon'))}
-function toggleTheme(){const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('sounds-theme',t)}catch(e){}paintThemeBtns()}
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtns);
+function setTheme(t){if(t==='auto'){delete root.dataset.theme;try{localStorage.removeItem('sounds-theme')}catch(e){}}else{root.dataset.theme=t;try{localStorage.setItem('sounds-theme',t)}catch(e){}}paintSettings()}
 
 /* الرئيسية */
 const logo=ch=>{const ic=`onerror="this.outerHTML='<i class=&quot;fa-solid ${ch.icon}&quot;></i>'"`;return ch.dark?`<img class="ld-light" src="${ch.logo}" alt="${ch.name}" ${ic}><img class="ld-dark" src="${ch.dark}" alt="${ch.name}">`:`<img src="${ch.logo}" alt="${ch.name}" ${ic}>`};
@@ -181,8 +268,25 @@ function renderList(){
       <div class="info"><b>${esc(d.title)}</b><small>${esc(d.type)}</small></div>
       <button class="hr ${on?'on':''}" data-fav="${d.id}" aria-label="المفضلة"><i class="fa-${on?'solid':'regular'} fa-heart"></i></button>
     </div>`}).join('')
-    :`<div class="empty"><i class="fa-regular fa-heart"></i>${st.view==='fav'?'لم تضف شارات لهذه القناة إلى المفضلة بعد':'لا توجد نتائج'}</div>`;
+    :`<div class="empty"><i class="fa-regular fa-${st.view==='fav'?'heart':'clock'}"></i>${st.view==='fav'?'لم تضف شارات لهذه القناة إلى المفضلة بعد':(DATA.some(d=>d.channel===st.ch)?'لا توجد نتائج':'شارات هذه القناة قيد الإضافة — قريبًا بإذن الله')}</div>`;
 }
+
+/* الإعدادات */
+const setSheet=$('#settings');
+function paintSettings(){
+  const t=root.dataset.theme||'auto';
+  document.querySelectorAll('[data-set-theme]').forEach(b=>b.classList.toggle('active',b.dataset.setTheme===t));
+  $('#reduceBtn').setAttribute('aria-checked',root.dataset.reduce==='1'?'true':'false');
+}
+function openSettings(){paintSettings();setSheet.classList.add('open');setSheet.setAttribute('aria-hidden','false')}
+function closeSettings(){setSheet.classList.remove('open');setSheet.setAttribute('aria-hidden','true')}
+$('#setClose').onclick=closeSettings;
+setSheet.addEventListener('click',e=>{if(e.target===setSheet)closeSettings();const b=e.target.closest('[data-set-theme]');if(b)setTheme(b.dataset.setTheme)});
+$('#reduceBtn').onclick=()=>{const on=root.dataset.reduce!=='1';if(on)root.dataset.reduce='1';else delete root.dataset.reduce;try{localStorage.setItem('sounds-reduce',on?'1':'0')}catch(e){}paintSettings()};
+$('#shareBtn').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'صوتيات المجد',text:'شارات البرامج والمسلسلات الكرتونية والأناشيد لقنوات المجد',url});return}await navigator.clipboard.writeText(url);P.toast('تم نسخ رابط الموقع')}catch(e){}};
+$('#clearFav').onclick=()=>{if(!favs.size){P.toast('المفضلة فارغة');return}if(!confirm('متأكد تبي تمسح كل المفضلة؟ ما تقدر ترجعها بعدين.'))return;favs.clear();store.set('sounds-favs',[]);renderList();P.toast('تم مسح المفضلة')};
+$('#faqLink').onclick=e=>{e.preventDefault();closeSettings();showHome();if(location.hash)history.replaceState(null,'',location.pathname);setTimeout(()=>$('#faq').scrollIntoView({behavior:'smooth'}),50)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&setSheet.classList.contains('open'))closeSettings()});
 
 /* المشغل */
 const P=window.MajdPlayer;
@@ -194,7 +298,7 @@ function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);store.set('soun
 /* الأحداث */
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);h?openCh(h):showHome()});
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-theme-toggle]')){toggleTheme();return}
+  if(e.target.closest('[data-settings]')){openSettings();return}
   const t=e.target.closest('[data-ch]');if(t){location.hash=t.dataset.ch;return}
   const v=e.target.closest('[data-view]');if(v){st.view=v.dataset.view;renderList();return}
   const k=e.target.closest('[data-cat]');if(k){st.cat=k.dataset.cat;renderList();return}
@@ -204,7 +308,6 @@ document.addEventListener('click',e=>{
 $('#back').onclick=()=>{location.hash=''};
 $('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
 
-paintThemeBtns();
 if(location.hash.slice(1))openCh(location.hash.slice(1));
 }
 </script>
