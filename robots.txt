@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://almajddrama.giize.com/sitemap.xml
+Sitemap: https://almajdsounds.giize.com/sitemap.xml

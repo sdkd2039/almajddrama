@@ -370,10 +370,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&setSheet.classList.contains(
   }
   function go(){
     if(busy)return; busy=true;
-    if(fast()){location.href='../';return}
+    if(fast()){location.href='../drama/';return}
     set(LIMIT(),true); portal.classList.add('ready'); hint.textContent='جاري الانتقال...';
     setTimeout(()=>{home.style.transition='transform .35s ease-in';home.style.transform='translateX(110vw)'},420);
-    setTimeout(()=>{location.href='../'},760);
+    setTimeout(()=>{location.href='../drama/'},760);
   }
   $('#edge').onclick=go;
   addEventListener('touchstart',e=>{

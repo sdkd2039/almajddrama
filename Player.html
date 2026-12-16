@@ -1578,7 +1578,7 @@ function majdAdminLogoutButton() {
 }
 
 // ===== رابط المشغل + مشاركة سطر من الشارة كصورة =====
-const MAJD_SITE_LABEL = "almajddrama.giize.com";
+const MAJD_SITE_LABEL = "almajdsounds.giize.com";
 
 function majdPlayerLink(record) {
   const url = new URL("Player.html", location.href);
@@ -1807,7 +1807,7 @@ async function majdRenderLyricCard(record, selectedLines, format, font, options 
   const sample = selectedLines.join(" ") + (record.name || "");
   await Promise.all([
     majdEnsureFont(font),
-    majdTimeout(document.fonts?.load("500 26px Tajawal", "almajddrama.giize.com"), 4000)
+    majdTimeout(document.fonts?.load("500 26px Tajawal", "almajdsounds.giize.com"), 4000)
   ]);
   await majdTimeout(document.fonts?.load(majdFontCss(font, 80), sample), 4000);
   const [poster, logo] = await Promise.all([majdLoadPoster(record.image), majdLoadLogo()]);
