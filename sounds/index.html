@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>صوتيات المجد</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
 <meta name="claude:search" content="Arabic site prototype for an archive of channel theme songs for programs and cartoons, with light and dark modes. The home screen is a grid of channel tiles with logos; a channel opens All and Favorites tabs, and each theme opens a video player sheet (YouTube or MP4) with MP4 and MP3 downloads (MP3 extracted from MP4 when needed) and a mini player. Sample titles only.">
 <meta name="description" content="أرشيف شارات البرامج والمسلسلات الكرتونية لقنوات المجد">
 <script>
@@ -55,7 +59,7 @@ html,body{overflow-x:hidden}
 .tile b{font-size:1.05rem}
 .tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
 .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
-/* السحب لليمين ← شارات دراما المجد */
+/* السحب لليمين ← صوتيات المجد الدرامية */
 #home{position:relative;z-index:1;background:var(--bg);min-height:100dvh;will-change:transform}
 .portal{position:fixed;inset:0;z-index:0;visibility:hidden;background:radial-gradient(120% 80% at 0% 50%,#1b3a6b,#101B35 60%);color:#fff;overflow:hidden}
 .portal .stage{position:absolute;inset:0 auto 0 0;width:max(150px,var(--w,0px));padding:0 10px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
@@ -77,8 +81,8 @@ body.swiping .edge{opacity:0;pointer-events:none}
 body.in-channel .edge,body.in-channel .portal{display:none}
 footer{margin-top:28px;padding:18px 0 6px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
 </style>
-<div class="portal" id="portal" aria-hidden="true"><div class="stage"><img src="../favicon-192.png" alt=""><b>شارات دراما المجد</b><small id="portalHint">اسحب لليمين للانتقال</small><div class="ring"><i class="fa-solid fa-arrow-right"></i></div></div></div>
-<button class="edge" id="edge" aria-label="الانتقال إلى شارات دراما المجد"><img src="../favicon-192.png" alt=""><i class="fa-solid fa-chevron-right"></i></button>
+<div class="portal" id="portal" aria-hidden="true"><div class="stage"><img src="../favicon-192.png" alt=""><b>صوتيات المجد الدرامية</b><small id="portalHint">اسحب لليمين للانتقال</small><div class="ring"><i class="fa-solid fa-arrow-right"></i></div></div></div>
+<button class="edge" id="edge" aria-label="الانتقال إلى صوتيات المجد الدرامية"><img src="../favicon-192.png" alt=""><i class="fa-solid fa-chevron-right"></i></button>
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-settings aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
@@ -88,7 +92,7 @@ footer{margin-top:28px;padding:18px 0 6px;border-top:1px solid var(--line);text-
   <div class="tiles" id="tiles"></div>
 
   <style>
-  /* السحب لليمين ← شارات دراما المجد */
+  /* السحب لليمين ← صوتيات المجد الدرامية */
 #home{position:relative;z-index:1;background:var(--bg);min-height:100dvh;will-change:transform}
 .portal{position:fixed;inset:0;z-index:0;visibility:hidden;background:radial-gradient(120% 80% at 0% 50%,#1b3a6b,#101B35 60%);color:#fff;overflow:hidden}
 .portal .stage{position:absolute;inset:0 auto 0 0;width:max(150px,var(--w,0px));padding:0 10px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
@@ -218,7 +222,7 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
 
     <div class="set-label">العرض</div>
     <div class="set-list">
-      <button class="set-row" id="reduceBtn" role="switch" aria-checked="false"><span class="set-ic" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات ويخفف استهلاك البطارية — ويتفعّل معه في شارات دراما المجد</small></span><span class="sw"></span></button>
+      <button class="set-row" id="reduceBtn" role="switch" aria-checked="false"><span class="set-ic" style="background:linear-gradient(145deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات ويخفف استهلاك البطارية — ويتفعّل معه في صوتيات المجد الدرامية</small></span><span class="sw"></span></button>
     </div>
 
     <div class="set-label">التطبيق</div>
@@ -233,7 +237,7 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
       <a class="set-row" href="/Survey/site"><span class="set-ic" style="background:linear-gradient(145deg,#22c55e,#15803d)"><i class="fa-solid fa-comment-dots"></i></span><span class="set-txt"><b>رأيك يهمنا</b><small>اقتراح أو طلب شارة أو إبلاغ عن خلل</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
       <a class="set-row" href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#39b8dc,#1686b4)"><i class="fa-brands fa-telegram"></i></span><span class="set-txt"><b>تليجرام</b><small>@Almajddrama</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
       <a class="set-row" href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#f58529,#dd2a7b 55%,#8134af)"><i class="fa-brands fa-instagram"></i></span><span class="set-txt"><b>إنستغرام</b><small>@loveralmajd</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
-      <a class="set-row" href="../developer-sites.html"><span class="set-ic" style="background:linear-gradient(145deg,#64748b,#334155)"><i class="fa-solid fa-globe"></i></span><span class="set-txt"><b>مواقع أخرى</b><small>شارات دراما المجد ومواقع من نفس المطوّر</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+      <a class="set-row" href="../developer-sites.html"><span class="set-ic" style="background:linear-gradient(145deg,#64748b,#334155)"><i class="fa-solid fa-globe"></i></span><span class="set-txt"><b>مواقع أخرى</b><small>صوتيات المجد الدرامية ومواقع من نفس المطوّر</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
     </div>
     </div>
   </div>
@@ -343,7 +347,7 @@ function openSettings(){paintSettings();faqView(false);setSheet.classList.add('o
 function closeSettings(){setSheet.classList.remove('open');setSheet.setAttribute('aria-hidden','true')}
 $('#setClose').onclick=closeSettings;
 setSheet.addEventListener('click',e=>{if(e.target===setSheet)closeSettings();const b=e.target.closest('[data-set-theme]');if(b)setTheme(b.dataset.setTheme)});
-// نفس إعداد «تقليل الحركة» في شارات دراما المجد (نفس الموقع ونفس المفتاح): تفعيله هنا يفعّله هناك والعكس
+// نفس إعداد «تقليل الحركة» في صوتيات المجد الدرامية (نفس الموقع ونفس المفتاح): تفعيله هنا يفعّله هناك والعكس
 const applyReduce=()=>{let on=false;try{on=localStorage.getItem('majd_reduce_motion')==='1'}catch(e){}if(on)root.dataset.reduce='1';else delete root.dataset.reduce;paintSettings()};
 $('#reduceBtn').onclick=()=>{const on=root.dataset.reduce!=='1';try{on?localStorage.setItem('majd_reduce_motion','1'):localStorage.removeItem('majd_reduce_motion')}catch(e){}applyReduce()};
 addEventListener('storage',e=>{if(e.key==='majd_reduce_motion')applyReduce()});
@@ -355,7 +359,7 @@ $('#faqBack').onclick=()=>faqView(false);
 
 addEventListener('keydown',e=>{if(e.key==='Escape'&&setSheet.classList.contains('open'))closeSettings()});
 
-/* السحب لليمين ← شارات دراما المجد */
+/* السحب لليمين ← صوتيات المجد الدرامية */
 {
   const home=$('#home'), portal=$('#portal'), hint=$('#portalHint');
   const LIMIT=()=>Math.min(innerWidth*.78,340), GO=()=>LIMIT()*.6;
