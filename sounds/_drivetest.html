@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body><pre id="o"></pre><script>
+const id='1Hb_YUpdXhn1tWIbm1Zn7TkKmy15kZaJ2';
+const urls={uc_download:`https://drive.google.com/uc?export=download&id=${id}`,uc_open:`https://drive.google.com/uc?export=open&id=${id}`,usercontent:`https://drive.usercontent.google.com/download?id=${id}&export=download`,usercontent_confirm:`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,docs_uc:`https://docs.google.com/uc?export=download&id=${id}`,u_view:`https://drive.usercontent.google.com/u/0/uc?id=${id}&export=download`};
+const o=document.getElementById('o');
+for(const [k,u] of Object.entries(urls)){const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>o.textContent+=k+': OK duration '+a.duration+'\n';a.onerror=()=>o.textContent+=k+': ERROR '+(a.error&&a.error.code)+'\n';a.src=u;
+ fetch(u,{mode:'cors'}).then(r=>o.textContent+=k+' fetch: '+r.status+' '+r.headers.get('content-type')+'\n').catch(e=>o.textContent+=k+' fetch: blocked\n');}
+</script></body></html>
