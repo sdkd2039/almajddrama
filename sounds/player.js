@@ -64,6 +64,7 @@
     return m ? m[1] : null;
   }
   // تحويل رابط مشاركة Google Drive إلى رابط تحميل مباشر
+  function driveId(url) { const m = String(url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/); return m ? m[1] : null; }
   function direct(url) {
     const m = String(url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
     return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : (url || '');
@@ -81,6 +82,12 @@
     mp3.classList.remove('busy');
     if (!file) { mp4.classList.add('off'); mp3.classList.add('off'); return; }
     mp3.classList.remove('off');
+    if (kind === 'unknown') {   // نوع غير معروف: زر تحميل واحد للملف كما هو
+      mp4.classList.add('off'); mp4.removeAttribute('href');
+      mp3.href = file; mp3.removeAttribute('download'); mp3.target = '_blank'; delete mp3.dataset.convert;
+      mp3.querySelector('span').textContent = 'تحميل الملف'; return;
+    }
+    mp3.removeAttribute('target');
     if (kind === 'video') {
       mp4.href = file; mp4.setAttribute('download', name + '.mp4'); mp4.classList.remove('off');
       mp3.href = '#'; mp3.removeAttribute('download'); mp3.dataset.convert = '1';   // يُستخرج الصوت عند الضغط
@@ -150,6 +157,13 @@
       const v = screen.querySelector('video');
       if (ch && ch.logo) v.poster = ch.logo;
       v.src = file;
+      // إذا رفض Google Drive التشغيل المباشر نعرض مشغّل Drive نفسه
+      const dId = driveId(item.file);
+      if (dId) v.addEventListener('error', () => {
+        if (cur !== item) return;
+        screen.innerHTML = `<iframe src="https://drive.google.com/file/d/${dId}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        setButtons('unknown');
+      }, { once: true });
     } else {
       screen.innerHTML = '<div class="mp-none">لا يوجد رابط لهذه الشارة بعد</div>';
     }

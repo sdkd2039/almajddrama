@@ -138,6 +138,7 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
 .item .hr{flex:none;width:42px;height:42px;font-size:1.15rem;color:var(--muted)}
 .hr.on{color:#f43f5e!important}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty .retry{display:block;margin:12px auto 0;padding:9px 18px;border-radius:12px;background:var(--c);color:#fff;font-size:.88rem}
 .empty i{display:block;font-size:2rem;margin-bottom:10px;color:var(--c)}
 </style>
 <section id="channel" hidden>
@@ -234,25 +235,52 @@ footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text
     </div>
   </div>
 </div>
-<script src="player.js?v=4"></script>
+<script src="player.js?v=5"></script>
 
 <script>
 {
 // القنوات: c = لون القناة المأخوذ من شعارها
 const CHANNELS=[
-  {id:'general',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp?v=3'},
-  {id:'majd',     name:'الأطفال',   c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp?v=3'},
-  {id:'masah',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp?v=3'},
-  {id:'basma',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp?v=3'},
-  {id:'rawda',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp?v=3'},
-  {id:'taghareed',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp?v=3'},
-  {id:'dal',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp?v=3'}
+  {id:'general', sheet:'العامة',  name:'العامة',    c:'#1f6fd1', icon:'fa-tv',        logo:'logos/general.webp?v=3'},
+  {id:'majd', sheet:'مجد للأطفال',     name:'الأطفال',   c:'#16a34a', icon:'fa-star',      logo:'logos/majd.webp?v=3'},
+  {id:'masah', sheet:'ماسة',    name:'ماسة',      c:'#f2711c', icon:'fa-gem',       logo:'logos/masah.webp?v=3'},
+  {id:'basma', sheet:'بسمة',    name:'بسمة',      c:'#2f8fe8', icon:'fa-face-smile',logo:'logos/basma.webp?v=3'},
+  {id:'rawda', sheet:'روضة',    name:'روضة',      c:'#ec5fa0', icon:'fa-seedling',  logo:'logos/rawda.webp?v=3'},
+  {id:'taghareed', sheet:'تغاريد',name:'تغاريد',    c:'#8b45e8', icon:'fa-dove',      logo:'logos/taghareed.webp?v=3'},
+  {id:'dal', sheet:'راديو دال',      name:'راديو دال', c:'#e8364f', icon:'fa-radio',     logo:'logos/dal.webp?v=3'}
 ];
 // الفئات الثلاث
 const CATS=['برامج','كرتون','أناشيد'];
-// الشارات — تُملأ لاحقًا من جدول صوتيات المجد: {id, title, channel, type, video, file}
-// video = رابط يوتيوب (اختياري) · file = ملف MP4 أو MP3
+// الشارات من جدول "صوتيات المجد": ورقة لكل قناة، والأعمدة: الاسم | القناة | الفئة | يوتيوب | الملف
+const SHEET_ID='1GqszYHCS6FRRXgvBi6xDnbE_eFyTVqYIRokjhQ2KQw0';
 const DATA=[];
+const loadState={}; // channel id → 'loading' | 'ok' | 'error'
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+const norm=x=>String(x||'').trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
+function catOf(x){const n=norm(x).replace(/^ال/,'');if(/^(نشيد|اناشيد|انشوده|اناشيد)/.test(n))return 'أناشيد';if(/^(كرتون|كرتونيه|مسلسل كرتوني|رسوم)/.test(n))return 'كرتون';if(/^(برنامج|برامج)/.test(n))return 'برامج';return 'برامج'}
+const CH_ALIASES={general:['العامه','المجد العامه','المجد'],majd:['مجد للاطفال','المجد للاطفال','الاطفال','مجد'],masah:['ماسه'],basma:['بسمه'],rawda:['روضه'],taghareed:['تغاريد'],dal:['راديو دال','اذاعه دال','دال']};
+async function loadChannel(ch){
+  loadState[ch.id]='loading';
+  try{
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(ch.sheet)}&_=${Date.now()}`;
+    const res=await fetch(url,{cache:'no-store'}); if(!res.ok)throw new Error(res.status);
+    const rows=parseCSV(await res.text());
+    for(let i=DATA.length-1;i>=0;i--) if(DATA[i].channel===ch.id) DATA.splice(i,1);
+    const seen={};
+    rows.forEach(r=>{
+      const [title,chName,type,video,file]=r.map(v=>String(v||'').trim());
+      if(!title||norm(title)==='الاسم')return;
+      // إذا كانت الورقة غير موجودة يرجع قوقل أول ورقة؛ نتأكد من اسم القناة في العمود الثاني
+      if(chName&&!CH_ALIASES[ch.id].includes(norm(chName)))return;
+      if(!video&&!file)return;
+      let id=ch.id+'|'+title; if(seen[id])id+='|'+(++seen[id]); else seen[id]=1;
+      DATA.push({id,title,channel:ch.id,type:catOf(type),video,file});
+    });
+    loadState[ch.id]='ok';
+  }catch(e){loadState[ch.id]='error'}
+  if(st.ch===ch.id)renderList();
+}
+function loadAll(){CHANNELS.forEach(loadChannel)}
 
 const $=s=>document.querySelector(s);
 const chOf=id=>CHANNELS.find(c=>c.id===id);
@@ -298,7 +326,7 @@ function renderList(){
       <div class="info"><b>${esc(d.title)}</b><small>${esc(d.type)}</small></div>
       <button class="hr ${on?'on':''}" data-fav="${d.id}" aria-label="المفضلة"><i class="fa-${on?'solid':'regular'} fa-heart"></i></button>
     </div>`}).join('')
-    :`<div class="empty"><i class="fa-regular fa-${st.view==='fav'?'heart':'clock'}"></i>${st.view==='fav'?'لم تضف شارات لهذه القناة إلى المفضلة بعد':(DATA.some(d=>d.channel===st.ch)?'لا توجد نتائج':'شارات هذه القناة قيد الإضافة — قريبًا بإذن الله')}</div>`;
+    :`<div class="empty"><i class="fa-regular fa-${st.view==='fav'?'heart':loadState[st.ch]==='loading'||!loadState[st.ch]?'hourglass-half':loadState[st.ch]==='error'?'circle-exclamation':'clock'}"></i>${st.view==='fav'?'لم تضف شارات لهذه القناة إلى المفضلة بعد':loadState[st.ch]==='loading'||!loadState[st.ch]?'جاري تحميل الشارات...':loadState[st.ch]==='error'?'تعذر تحميل الشارات، تحقق من الاتصال <button class="retry" data-retry>إعادة المحاولة</button>':(DATA.some(d=>d.channel===st.ch)?'لا توجد نتائج':'شارات هذه القناة قيد الإضافة — قريبًا بإذن الله')}</div>`;
 }
 
 /* الإعدادات */
@@ -372,6 +400,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-settings]')){openSettings();return}
   const t=e.target.closest('[data-ch]');if(t){location.hash=t.dataset.ch;return}
   const v=e.target.closest('[data-view]');if(v){st.view=v.dataset.view;renderList();return}
+  if(e.target.closest('[data-retry]')){loadChannel(chOf(st.ch));renderList();return}
   const k=e.target.closest('[data-cat]');if(k){st.cat=k.dataset.cat;renderList();return}
   const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);return}
   const o=e.target.closest('[data-open]');if(o){const d=DATA.find(x=>x.id===o.dataset.open);P.open(d,chOf(d.channel));return}
@@ -379,6 +408,7 @@ document.addEventListener('click',e=>{
 $('#back').onclick=()=>{location.hash=''};
 $('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
 
+loadAll();
 if(location.hash.slice(1))openCh(location.hash.slice(1));
 }
 </script>
