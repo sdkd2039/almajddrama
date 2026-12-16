@@ -18,6 +18,10 @@
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{font-family:'MajdCustomFont',Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overflow-x:clip}
 button,input,select{font-family:inherit;color:inherit}
+html,button,a{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.96)}
+button:focus:not(:focus-visible){outline:none}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px 120px}
@@ -70,7 +74,7 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
     <label for="fVideo">رابط يوتيوب</label>
     <input id="fVideo" dir="ltr" inputmode="url" placeholder="https://youtu.be/...">
     <div class="hint" id="hVideo"></div>
-    <label for="fFile">أو رابط الملف (MP4 أو MP3)</label>
+    <label for="fFile">رابط الملف للتحميل (MP4 أو MP3)</label>
     <input id="fFile" dir="ltr" inputmode="url" placeholder="https://...mp4">
     <div class="hint" id="hFile"></div>
     <div class="btns">
@@ -95,13 +99,13 @@ td.url{max-width:160px;overflow:hidden;text-overflow:ellipsis;direction:ltr;text
       <li>عمود "الفئة" يكون واحدًا من: <code>برامج</code> أو <code>كرتون</code> أو <code>أناشيد</code>.</li>
       <li>انسخ الصفوف من هنا، ثم اضغط على أول خانة فاضية في عمود "الاسم" والصق؛ كل قيمة تنزل في عمودها.</li>
       <li>عمود "الملف" فيه رابط واحد فقط: إذا كان MP4 يظهر للزائر تحميل MP4 و MP3 (يُستخرج الصوت تلقائيًا)، وإذا كان MP3 يظهر تحميل MP3 فقط.</li>
-      <li>ضع في كل صف <b>إما</b> رابط يوتيوب <b>أو</b> رابط ملف، وليس الاثنين: رابط يوتيوب يُعرض في مشغل يوتيوب بدون تحميل، ورابط الملف يُعرض في مشغل الموقع مع التحميل.</li>
+      <li>رابط يوتيوب يُعرض في مشغل يوتيوب، ورابط الملف يُعرض في مشغل الموقع ويتيح التحميل. وإذا وضعت الاثنين: يُعرض يوتيوب، ويبقى التحميل من الملف.</li>
       <li>روابط Google Drive تتحول تلقائيًا إلى روابط تحميل مباشر، بشرط أن تكون مشاركتها "أي شخص لديه الرابط". استخراج MP3 يعمل أفضل مع الملفات المرفوعة في GitHub.</li>
     </ol>
   </section>
 </div>
 
-<script src="player.js?v=10"></script>
+<script src="player.js?v=11"></script>
 <script>
 {
 const CHANNELS=[
@@ -141,21 +145,14 @@ function check(v,kind){
 [['#fVideo','#hVideo','yt'],['#fFile','#hFile','file']].forEach(([i,h,k])=>{
   $(i).addEventListener('input',()=>{const[c,t]=check($(i).value,k);$(h).className='hint '+c;$(h).textContent=t});
 });
-// يوتيوب أو ملف: واحد فقط، إذا كُتب أحدهما يتعطل الآخر
-function lockPair(){
-  const v=$('#fVideo'),f=$('#fFile'),hv=v.value.trim(),hf=f.value.trim();
-  f.disabled=!!hv; v.disabled=!!hf;
-  if(hv){f.placeholder='غير مطلوب مع رابط يوتيوب'} else f.placeholder='https://...mp4';
-  if(hf){v.placeholder='غير مطلوب مع رابط ملف'} else v.placeholder='https://youtu.be/...';
-}
-['#fVideo','#fFile'].forEach(s=>$(s).addEventListener('input',lockPair));
+
 const item=()=>({title:$('#fTitle').value.trim()||'شارة تجريبية',channel:ch().name,type:$('#fType').value,video:$('#fVideo').value.trim(),file:$('#fFile').value.trim()});
 
 $('#tryBtn').onclick=()=>{const it=item();if(!it.video&&!it.file){P.toast('أدخل رابطًا واحدًا على الأقل');return}P.open(it,ch())};
 $('#addBtn').onclick=()=>{
   const it=item();if(!$('#fTitle').value.trim()){P.toast('اكتب اسم الشارة أولًا');$('#fTitle').focus();return}
   rows.push(it);store.set('sounds-test-rows2',rows);renderRows();
-  ['#fTitle','#fVideo','#fFile'].forEach(s=>$(s).value='');['#hVideo','#hFile'].forEach(s=>{$(s).textContent=''});lockPair();
+  ['#fTitle','#fVideo','#fFile'].forEach(s=>$(s).value='');['#hVideo','#hFile'].forEach(s=>{$(s).textContent=''});
   P.toast('أُضيفت — '+rows.length+' صف');
 };
 function renderRows(){
