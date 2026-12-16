@@ -282,6 +282,7 @@
       <div class="mp-big"><i class="fa-solid fa-play"></i></div><div class="mp-spin"></div>
       <div class="mp-flash l"></div><div class="mp-flash r"></div>
       <div class="mp-corner"><button id="mpMute" aria-label="كتم الصوت"><i class="fa-solid fa-volume-high"></i></button>${kind !== 'audio' ? '<button id="mpFull" aria-label="ملء الشاشة"><i class="fa-solid fa-expand"></i></button>' : ''}</div>`;
+    if (!(curCh && curCh.logo)) screen.querySelector('.disc img').remove();
     if (curCh && curCh.logo) { screen.querySelector('.disc img').src = curCh.logo; screen.querySelector('.glow').style.backgroundImage = `url("${curCh.logo}")`; }
 
     media = screen.querySelector('video');
@@ -393,7 +394,7 @@
       $('mpSub').textContent = (ch && ch.name) || '';
       $('mpMiniTitle').textContent = item.title || '';
       $('mpMiniSub').textContent = (ch && ch.name) || '';
-      $('mpMiniArt').src = (ch && ch.logo) || '';
+      $('mpMiniArt').src = (ch && ch.logo) || ''; $('mpMiniArt').hidden = !(ch && ch.logo);
       render(item, ch);
       paintFav();
     }
