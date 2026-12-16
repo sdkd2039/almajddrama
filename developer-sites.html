@@ -146,6 +146,7 @@
 
 
         /* زر «اسحب لزيارة الموقع» بفكرة سحب قفل الآيفون القديم */
+        .slide, .slide * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
         .slide {
             --pad: 6px; --knob: 48px;
             position: relative; display: block;
@@ -405,5 +406,9 @@
             window.addEventListener('resize', function () { if (!locked) { dx = 0; paint(0); } });
         });
     </script>
+<script>
+// منع قائمة الرابط عند الضغط المطوّل على شريط السحب
+document.querySelectorAll('.slide').forEach(el=>{el.addEventListener('contextmenu',e=>e.preventDefault());el.setAttribute('draggable','false')});
+</script>
 </body>
 </html>
