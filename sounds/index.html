@@ -52,52 +52,41 @@ html,body{overflow-x:hidden}
 .tile b{font-size:1.05rem}
 .tile::before{content:'';position:absolute;inset:auto 30% 0 30%;height:4px;border-radius:4px 4px 0 0;background:var(--c)}
 .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:170px}
-.back-drama{display:block;text-align:center;margin-top:24px;color:var(--muted);font-size:.85rem}
-.back-drama span{color:var(--text);border-bottom:2px solid var(--green)}
+.switcher{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(320px,92%);margin:16px auto 0;padding:5px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.switcher button{position:relative;z-index:1;padding:10px 6px;border-radius:999px;font-size:.9rem;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:center;transition:color .3s}
+.switcher button.on{color:#fff}
+.switcher .knob{position:absolute;top:5px;bottom:5px;right:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(135deg,#18a558,#0f7a8a);transition:right .45s cubic-bezier(.7,0,.2,1),background .45s}
+.switcher.go .knob{right:50%;background:linear-gradient(135deg,#0798CE,#101B35)}
+.switcher.go button{color:var(--muted)}.switcher.go #toDrama{color:#fff}
+footer{margin-top:28px;padding:18px 0 6px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
+/* ستارة الانتقال إلى دراما المجد */
+.warp{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;background:#101B35;clip-path:circle(0% at var(--x,50%) var(--y,30%));transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+.warp.on{clip-path:circle(150% at var(--x,50%) var(--y,30%))}
+.warp .in{display:grid;justify-items:center;gap:14px;color:#fff;opacity:0;transform:scale(.9);transition:.4s .35s}
+.warp.on .in{opacity:1;transform:none}
+.warp img{width:96px;height:96px;border-radius:24px}
+.warp .bars{display:flex;gap:5px;align-items:flex-end;height:34px}
+.warp .bars i{width:6px;border-radius:3px;background:#79d7f3;animation:wb 1s ease-in-out infinite}
+.warp .bars i:nth-child(even){background:#ffd700}
+@keyframes wb{0%,100%{height:8px}50%{height:34px}}
 </style>
 <section id="home">
   <div class="top">
     <button class="icon-btn theme" data-settings aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     <img class="ld-light" width="1100" height="505" src="logos/site.webp?v=2" alt="صوتيات المجد"><img class="ld-dark" width="1100" height="505" loading="eager" src="logos/site-dark.webp?v=2" alt="صوتيات المجد">
     <p>شارات البرامج والمسلسلات الكرتونية والأناشيد</p>
+    <div class="switcher" role="tablist" aria-label="التنقل بين المواقع">
+      <span class="knob"></span>
+      <button role="tab" aria-selected="true" class="on"><i class="fa-solid fa-music"></i> صوتيات المجد</button>
+      <button role="tab" aria-selected="false" id="toDrama"><i class="fa-solid fa-film"></i> دراما المجد</button>
+    </div>
   </div>
   <div class="tiles" id="tiles"></div>
-  <a class="back-drama" href="../">تبحث عن شارات المسلسلات؟ <span>شارات دراما المجد</span></a>
 
   <style>
-  .faq{margin-top:30px}
-  .faq h2{font-size:1.05rem;margin-bottom:12px;display:flex;gap:8px;align-items:center}
-  .faq h2 i{color:var(--green)}
-  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;padding:14px}
-  .faq summary{cursor:pointer;font-size:.92rem;list-style:none;display:flex;gap:8px}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::before{content:'✦';color:var(--green)}
-  .faq p{color:var(--muted);font-size:.87rem;line-height:1.85;margin-top:10px}
   footer{margin-top:28px;padding:20px 0 10px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.8rem}
-  footer b{display:block;color:var(--text);font-size:.95rem;margin-bottom:6px}
-  .socials{display:flex;justify-content:center;gap:10px;margin:12px 0}
-  .socials a{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:1.15rem}
   </style>
-  <section class="faq" id="faq">
-    <h2><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة وحلول المشاكل</h2>
-    <details><summary>هل الموقع يتبع بشكل رسمي لشبكة المجد؟</summary><p>الموقع من إدارة الجمهور، مخصص لأرشفة شارات البرامج والمسلسلات الكرتونية والأناشيد في قنوات المجد وتسهيل الوصول إليها، وليس منصة رسمية تابعة للشبكة؛ وجميع الحقوق الفكرية للمحتوى تعود لمالكيها.</p></details>
-    <details><summary>الفيديو لا يشتغل أو يتوقف، ما الحل؟</summary><p>تأكد من استقرار الإنترنت وحدّث الصفحة. إذا استمرت المشكلة حدّث المتصفح لآخر إصدار، فبعض المتصفحات القديمة لا تدعم التشغيل. ولو كان الفيديو من يوتيوب فقد يكون محذوفًا أو مقيّدًا من القناة.</p></details>
-    <details><summary>زر تحميل MP3 لا يعمل أو يظهر "تعذر استخراج الصوت"</summary><p>صوت MP3 يُستخرج من الفيديو داخل جهازك، فيحتاج اتصالًا مستقرًا وقد يأخذ ثواني حسب طول الشارة. إذا ظهرت الرسالة فبعض مواقع الاستضافة تمنع ذلك؛ حمّل الفيديو MP4 بدلًا منه، وأبلغنا لنصلح الرابط.</p></details>
-    <details><summary>لماذا لا يظهر زر التحميل لبعض الشارات؟</summary><p>الشارات المعروضة من يوتيوب بدون ملف مرفوع لا يمكن تحميلها من الموقع. وإذا كان الملف صوتيًا فقط يظهر تحميل MP3 وحده.</p></details>
-    <details><summary>التشغيل يتوقف عند إغلاق الشاشة</summary><p>هذه خاصية في المتصفحات للحفاظ على البطارية. لاستمرار التشغيل ثبّت الموقع على الشاشة الرئيسية كتطبيق ويب من قائمة المتصفح.</p></details>
-    <details><summary>كيف أطلب شارة مفقودة أو أبلغ عن خلل؟</summary><p>نرحب دائمًا بطلباتكم؛ تواصل معنا من الإعدادات ← "رأيك يهمنا" أو عبر حساباتنا في أسفل الصفحة.</p></details>
-    <details><summary>المفضلة اختفت!</summary><p>المفضلة محفوظة في متصفحك على هذا الجهاز فقط؛ فإذا مسحت بيانات المتصفح أو فتحت الموقع من جهاز أو متصفح آخر لن تظهر.</p></details>
-  </section>
-
-  <footer>
-    <b>صوتيات المجد</b>
-    <div class="socials">
-      <a href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(145deg,#39b8dc,#1686b4)" aria-label="تليجرام"><i class="fa-brands fa-telegram"></i></a>
-      <a href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(145deg,#f58529,#dd2a7b 55%,#8134af)" aria-label="إنستغرام"><i class="fa-brands fa-instagram"></i></a>
-      <a href="/Survey/site" style="background:linear-gradient(145deg,#22c55e,#15803d)" aria-label="رأيك يهمنا"><i class="fa-solid fa-comment-dots"></i></a>
-    </div>
-    جميع الحقوق محفوظة 2026 م - 1448 هـ ©
-  </footer>
+  <footer>جميع الحقوق محفوظة 2026 م - 1448 هـ ©</footer>
 </section>
 
 <style>
@@ -147,6 +136,7 @@ html,body{overflow-x:hidden}
 
 </div>
 
+<div class="warp" id="warp" aria-hidden="true"><div class="in"><img src="../favicon-192.png" alt=""><b>شارات دراما المجد</b><div class="bars"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i></div></div></div>
 <style>
 .set-sheet{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .set-sheet.open{opacity:1;pointer-events:auto}
@@ -171,9 +161,28 @@ html,body{overflow-x:hidden}
 .set-row[aria-checked=true] .sw{background:var(--green)}
 .set-row[aria-checked=true] .sw::after{right:21px}
 .set-row .chev{color:var(--muted);font-size:.8rem}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-top:8px;padding:14px}
+.faq summary{cursor:pointer;font-size:.93rem;list-style:none;display:flex;gap:8px;line-height:1.6}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:'✦';color:var(--green)}
+.faq details[open] summary{color:var(--green)}
+.faq p{color:var(--muted);font-size:.87rem;line-height:1.9;margin-top:8px}
 </style>
 <div class="set-sheet" id="settings" aria-hidden="true">
   <div class="set-box" role="dialog" aria-labelledby="setTitle">
+    <div id="setFaq" hidden>
+      <div class="set-head"><button class="icon-btn" id="faqBack" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2 style="flex:1;margin-inline-start:10px">حلول المشاكل</h2></div>
+      <div class="faq">
+        <details><summary>هل الموقع تابع رسميًا لشبكة المجد؟</summary><p>لا، الموقع مبادرة من الجمهور لأرشفة شارات البرامج والمسلسلات الكرتونية والأناشيد في قنوات المجد وتسهيل الوصول إليها، وجميع حقوق المحتوى محفوظة لأصحابها.</p></details>
+        <details><summary>لماذا لا يعمل الفيديو أو يتوقف أثناء التشغيل؟</summary><p>تأكد من اتصالك بالإنترنت ثم حدّث الصفحة، وإن استمرت المشكلة فحدّث المتصفح إلى آخر إصدار. وإذا كان الفيديو من يوتيوب فقد يكون محذوفًا أو مقيّدًا من القناة الناشرة.</p></details>
+        <details><summary>لماذا لا يعمل زر تحميل MP3؟</summary><p>يُستخرج ملف MP3 من الفيديو داخل جهازك، لذلك يحتاج اتصالًا مستقرًا وقد يستغرق بضع ثوانٍ. وإذا ظهرت رسالة "تعذر استخراج الصوت" فحمّل الفيديو بصيغة MP4، وأبلغنا لنصلح الرابط.</p></details>
+        <details><summary>لماذا لا يظهر زر التحميل في بعض الشارات؟</summary><p>الشارات المعروضة من يوتيوب دون ملف مرفوع لا يمكن تحميلها من الموقع، أما الشارات الصوتية فيظهر لها زر تحميل MP3 فقط.</p></details>
+        <details><summary>لماذا يتوقف التشغيل عند قفل الشاشة؟</summary><p>تفعل المتصفحات ذلك لتوفير البطارية. ولاستمرار التشغيل أضف الموقع إلى الشاشة الرئيسية من قائمة المتصفح، ثم افتحه منها كتطبيق.</p></details>
+        <details><summary>كيف أطلب شارة غير موجودة أو أبلغ عن مشكلة؟</summary><p>يسعدنا ذلك؛ ارجع إلى الإعدادات واختر "رأيك يهمنا"، أو راسلنا عبر تليجرام أو إنستغرام.</p></details>
+        <details><summary>لماذا اختفت الشارات من المفضلة؟</summary><p>تُحفظ المفضلة في متصفحك على هذا الجهاز فقط، لذلك تختفي إذا مسحت بيانات المتصفح، ولا تظهر عند فتح الموقع من جهاز أو متصفح آخر.</p></details>
+      </div>
+    </div>
+    <div id="setMain">
     <div class="set-head"><h2 id="setTitle"><i class="fa-solid fa-gear" style="color:var(--green)"></i> الإعدادات</h2><button class="icon-btn" id="setClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
 
     <div class="set-label">المظهر</div>
@@ -192,7 +201,7 @@ html,body{overflow-x:hidden}
     <div class="set-list">
       <button class="set-row" id="shareBtn"><span class="set-ic" style="background:linear-gradient(145deg,#0ea5e9,#0369a1)"><i class="fa-solid fa-share-nodes"></i></span><span class="set-txt"><b>مشاركة الموقع</b><small>أرسل صوتيات المجد لأهلك وأصحابك</small></span><i class="fa-solid fa-chevron-left chev"></i></button>
       <button class="set-row" id="clearFav"><span class="set-ic" style="background:linear-gradient(145deg,#f43f5e,#be123c)"><i class="fa-solid fa-heart-crack"></i></span><span class="set-txt"><b>مسح المفضلة</b><small>حذف كل الشارات المحفوظة في المفضلة</small></span><i class="fa-solid fa-chevron-left chev"></i></button>
-      <a class="set-row" href="#faq" id="faqLink"><span class="set-ic" style="background:linear-gradient(145deg,#f59e0b,#b45309)"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="set-txt"><b>حلول المشاكل</b><small>الفيديو لا يشتغل، التحميل، التشغيل في الخلفية</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+      <button class="set-row" id="faqLink"><span class="set-ic" style="background:linear-gradient(145deg,#f59e0b,#b45309)"><i class="fa-solid fa-screwdriver-wrench"></i></span><span class="set-txt"><b>حلول المشاكل</b><small>الأسئلة الشائعة وحلول مشاكل التشغيل والتحميل</small></span><i class="fa-solid fa-chevron-left chev"></i></button>
     </div>
 
     <div class="set-label">تواصل وتابعنا</div>
@@ -201,6 +210,7 @@ html,body{overflow-x:hidden}
       <a class="set-row" href="https://t.me/Almajddrama" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#39b8dc,#1686b4)"><i class="fa-brands fa-telegram"></i></span><span class="set-txt"><b>تليجرام</b><small>@Almajddrama</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
       <a class="set-row" href="https://www.instagram.com/loveralmajd" target="_blank" rel="noopener noreferrer"><span class="set-ic" style="background:linear-gradient(145deg,#f58529,#dd2a7b 55%,#8134af)"><i class="fa-brands fa-instagram"></i></span><span class="set-txt"><b>إنستغرام</b><small>@loveralmajd</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
       <a class="set-row" href="../developer-sites.html"><span class="set-ic" style="background:linear-gradient(145deg,#64748b,#334155)"><i class="fa-solid fa-globe"></i></span><span class="set-txt"><b>مواقع أخرى</b><small>شارات دراما المجد ومواقع من نفس المطوّر</small></span><i class="fa-solid fa-chevron-left chev"></i></a>
+    </div>
     </div>
   </div>
 </div>
@@ -278,14 +288,27 @@ function paintSettings(){
   document.querySelectorAll('[data-set-theme]').forEach(b=>b.classList.toggle('active',b.dataset.setTheme===t));
   $('#reduceBtn').setAttribute('aria-checked',root.dataset.reduce==='1'?'true':'false');
 }
-function openSettings(){paintSettings();setSheet.classList.add('open');setSheet.setAttribute('aria-hidden','false')}
+function openSettings(){paintSettings();faqView(false);setSheet.classList.add('open');setSheet.setAttribute('aria-hidden','false')}
 function closeSettings(){setSheet.classList.remove('open');setSheet.setAttribute('aria-hidden','true')}
 $('#setClose').onclick=closeSettings;
 setSheet.addEventListener('click',e=>{if(e.target===setSheet)closeSettings();const b=e.target.closest('[data-set-theme]');if(b)setTheme(b.dataset.setTheme)});
 $('#reduceBtn').onclick=()=>{const on=root.dataset.reduce!=='1';if(on)root.dataset.reduce='1';else delete root.dataset.reduce;try{localStorage.setItem('sounds-reduce',on?'1':'0')}catch(e){}paintSettings()};
 $('#shareBtn').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'صوتيات المجد',text:'شارات البرامج والمسلسلات الكرتونية والأناشيد لقنوات المجد',url});return}await navigator.clipboard.writeText(url);P.toast('تم نسخ رابط الموقع')}catch(e){}};
 $('#clearFav').onclick=()=>{if(!favs.size){P.toast('المفضلة فارغة');return}if(!confirm('متأكد تبي تمسح كل المفضلة؟ ما تقدر ترجعها بعدين.'))return;favs.clear();store.set('sounds-favs',[]);renderList();P.toast('تم مسح المفضلة')};
-$('#faqLink').onclick=e=>{e.preventDefault();closeSettings();showHome();if(location.hash)history.replaceState(null,'',location.pathname);setTimeout(()=>$('#faq').scrollIntoView({behavior:'smooth'}),50)};
+function faqView(on){$('#setFaq').hidden=!on;$('#setMain').hidden=on;setSheet.querySelector('.set-box').scrollTop=0}
+$('#faqLink').onclick=()=>faqView(true);
+$('#faqBack').onclick=()=>faqView(false);
+
+/* الانتقال إلى دراما المجد */
+$('#toDrama').onclick=e=>{
+  const sw=e.currentTarget.parentElement, w=$('#warp'), r=e.currentTarget.getBoundingClientRect();
+  w.style.setProperty('--x',(r.left+r.width/2)+'px'); w.style.setProperty('--y',(r.top+r.height/2)+'px');
+  sw.classList.add('go');
+  const fast=root.dataset.reduce==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>w.classList.add('on'),fast?0:250);
+  setTimeout(()=>{location.href='../'},fast?50:1150);
+};
+addEventListener('pageshow',e=>{if(e.persisted){$('#warp').classList.remove('on');document.querySelector('.switcher').classList.remove('go')}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&setSheet.classList.contains('open'))closeSettings()});
 
 /* المشغل */
