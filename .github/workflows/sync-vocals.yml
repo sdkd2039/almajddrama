@@ -1,0 +1,32 @@
+name: نسخ الصوتيات (الأصلية وبدون مؤثرات)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"   # كل يوم 4:17 الفجر بتوقيت الرياض
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-vocals
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - name: نسخ الملفات
+        run: python3 ai/google-script/sync_vocals.py
+      - name: حفظ في المستودع
+        run: |
+          git add ai/vocals ai/originals
+          if git diff --cached --quiet; then echo "ما فيه ملفات جديدة"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898699+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "الصوتيات: نسخ الملفات الجديدة (الأصلية وبدون مؤثرات)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

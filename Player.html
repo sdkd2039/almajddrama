@@ -1127,6 +1127,12 @@ const VocalFocus = (() => {
   const remember = (key, u) => { try { const l = links(); l[key] = u; localStorage.setItem(LINKS_KEY, JSON.stringify(l)); } catch {} };
   // نجيب صوت المنشد الجاهز من Drive عن طريق السكربت (يرجع الملف نفسه)، عشان يشتغل ويتقدّم ويرجع بدون مشاكل روابط Drive
   async function sharedBlob(url) {
+    // أول شي: النسخة المحفوظة في المستودع (ai/vocals) — أسرع وما تعتمد على Drive
+    try {
+      const key = await sharedKey(url);
+      const g = await fetch(new URL("ai/vocals/" + key + ".mp3", location.href), { cache: "force-cache" });
+      if (g.ok) return new Blob([await g.arrayBuffer()], { type: "audio/mpeg" });
+    } catch {}
     if (!SHARED) return null;
     try {
       const key = await sharedKey(url);
@@ -3536,7 +3542,7 @@ function createPlayer(record) {
       const mimeType = (blob.type || response.headers.get("content-type") || "").toLowerCase();
       const mimeExtension = /audio\/(mp4|x-m4a)/i.test(mimeType) ? "m4a"
         : /audio\/(mpeg|mp3)/i.test(mimeType) ? "mp3" : "";
-      const extension = vocalUrl ? "wav" : (urlExtension || mimeExtension);
+      const extension = vocalUrl ? (mimeExtension === "mp3" ? "mp3" : "wav") : (urlExtension || mimeExtension);
       const fileName = String(record.name || "audio").replace(/\.(m4a|mp3)$/i, "") + (vocalUrl ? " - صوت المنشد" : "");
 
       const link = document.createElement("a");
