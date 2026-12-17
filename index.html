@@ -738,6 +738,12 @@
         header { position: relative; }
         .settings-btn { position:absolute; top:50%; left:4px; transform:translateY(-50%); width:42px; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(15,23,42,.65); color:#cbd5e1; font-size:1.15rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; }
         .settings-btn:hover { color:#fff; border-color:var(--primary-color); }
+        /* ترتيب صفحات القنوات: الأحدث / الأقدم (مثل يوتيوب) */
+        .sort-chips { display:flex; gap:8px; margin:0 0 14px; }
+        .sort-chips[hidden] { display:none; }
+        .sort-chips button { padding:7px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08); color:var(--text-color); font-family:inherit; font-size:.9rem; font-weight:600; cursor:pointer; transition:background .15s, color .15s; }
+        .sort-chips button:hover { background:rgba(255,255,255,.16); }
+        .sort-chips button.active { background:var(--text-color); color:var(--bg-color); border-color:var(--text-color); }
         .settings-btn i { transition:transform .5s; } .settings-btn:hover i { transform:rotate(90deg); }
         .set-modal { max-height:86vh; overflow-y:auto; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
         .set-group { margin-bottom:18px; }
@@ -1683,6 +1689,11 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         <div class="section-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> شارات مقترحة لك</div>
     </div>
 
+    <div class="sort-chips" id="sortChips" hidden role="group" aria-label="ترتيب المسلسلات">
+        <button type="button" data-sort="new" class="active">الأحدث</button>
+        <button type="button" data-sort="old">الأقدم</button>
+    </div>
+
     <div class="series-grid" id="seriesGrid">
         <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات وتجهيز الموقع... </div>
     </div>
@@ -1854,6 +1865,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         };
 
         let activeTab = 'home';
+        // ترتيب صفحات القنوات: new = الأحدث أولاً (الافتراضي)، old = الأقدم أولاً
+        let channelSort = 'new';
+        try { if (localStorage.getItem('majd_channel_sort') === 'old') channelSort = 'old'; } catch (e) {}
         let allDataMap = { general: [], kids: [], massa: [], suggestions: [] }; 
         let currentHomeSuggestions = []; 
 
@@ -2501,6 +2515,11 @@ async function runSmartSearch() {
                 .replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\u0600-\u06FFa-z0-9\s]/g,' ')
                 .replace(/\s+/g,' ').trim();
             const searchTerm = normalizeSearch(searchInput.value);
+            const sortChips = document.getElementById('sortChips');
+            if (sortChips) {
+                sortChips.hidden = !['general', 'kids', 'massa'].includes(activeTab);
+                sortChips.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b.dataset.sort === channelSort));
+            }
 
             if (activeTab === 'home') {
                 controlsBox.style.display = 'block';
@@ -2583,6 +2602,8 @@ async function runSmartSearch() {
                 if (searchTerm !== '') {
                     channelData = channelData.filter(item => normalizeSearch(item.name).includes(searchTerm));
                 }
+                // البيانات محفوظة الأحدث أولاً؛ الأقدم = نفس القائمة بالعكس
+                if (channelSort === 'old') channelData = channelData.slice().reverse();
 
                 if (channelData.length === 0) {
                     if (sheetLoadState[activeTab] === 'loading' || sheetLoadState[activeTab] === 'idle') {
@@ -2619,6 +2640,14 @@ async function runSmartSearch() {
             if (url === window.location.pathname + window.location.hash && !window.location.search) return;
             history[replace ? 'replaceState' : 'pushState']({ tab: tabName }, '', url);
         }
+
+        document.getElementById('sortChips').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-sort]');
+            if (!b || b.dataset.sort === channelSort) return;
+            channelSort = b.dataset.sort;
+            try { localStorage.setItem('majd_channel_sort', channelSort); } catch (err) {}
+            renderContent();
+        });
 
         function switchChannel(tabName, fromHistory) {
             activeTab = tabName;
