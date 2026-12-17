@@ -1,4 +1,4 @@
-name: نسخ صوت المنشد من Drive
+name: نسخ الصوتيات (الأصلية وبدون مؤثرات)
 
 on:
   workflow_dispatch:
@@ -24,9 +24,9 @@ jobs:
         run: python3 ai/google-script/sync_vocals.py
       - name: حفظ في المستودع
         run: |
-          git add ai/vocals
+          git add ai/vocals ai/originals
           if git diff --cached --quiet; then echo "ما فيه ملفات جديدة"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898699+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "صوت المنشد: نسخ الملفات الجديدة من Drive"
+            commit -q -m "الصوتيات: نسخ الملفات الجديدة (الأصلية وبدون مؤثرات)"
           git pull -q --rebase origin main
           git push -q origin HEAD:main
