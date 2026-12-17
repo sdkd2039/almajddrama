@@ -90,6 +90,8 @@ self.addEventListener('fetch', (event) => {
 
   // الصوت والفيديو يمران مباشرة (لا كاش) حتى لا يثقل المتصفح
   if (request.destination === 'audio' || request.destination === 'video' || request.headers.has('range')) return;
+  // ملفات صوت المنشد لها كاش خاص في المشغل
+  if (url.pathname.includes('/ai/vocals/')) return;
 
   if (isStaticAsset(request)) {
     event.respondWith(staleWhileRevalidate(event));
