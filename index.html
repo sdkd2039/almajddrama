@@ -356,6 +356,26 @@
         @keyframes vocFlow { to { stroke-dashoffset:-88; } }
         @media (max-width:600px) { .a-voc .beam { opacity:.7; } }
 
+        /* إعلان صوتيات المجد */
+        .a-snd { --k:#86efac; background:radial-gradient(circle at 26% 50%,#14532d 0,#0a2a1c 46%,#04120c 100%); }
+        .a-snd .wave { position:absolute; left:0; right:0; bottom:0; height:34%; display:flex; align-items:flex-end; gap:.6cqw; padding:0 1cqw; opacity:.22; }
+        .a-snd .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#4ade80,#0e7490); transform-origin:bottom; animation:padEq 1.4s ease-in-out infinite; }
+        .a-snd .phones { left:9%; height:88%; }
+        .a-snd .phone { background:linear-gradient(145deg,#2c4a3c,#08140f); box-shadow:0 0 0 .25cqw rgba(134,239,172,.3),0 3cqw 6cqw rgba(0,0,0,.75),0 0 8cqw rgba(74,222,128,.18); }
+        .a-snd .dots i { animation-name:sndDot; }
+        @keyframes sndDot { 0%,30% { width:3cqw; background:#4ade80; } 33%,100% { width:1.2cqw; background:rgba(255,255,255,.35); } }
+        .a-snd .glow { position:absolute; left:2%; top:50%; width:38%; aspect-ratio:1; transform:translateY(-50%); border-radius:50%; background:radial-gradient(circle,rgba(74,222,128,.28),transparent 65%); }
+        .a-snd .shade { background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(4,18,12,.7) 52%,rgba(4,18,12,.92) 100%); }
+        .a-snd .copy { width:52% !important; right:4% !important; gap:1.3cqw; top:50% !important; transform:translateY(-50%) !important; }
+        .a-snd .brand { margin-bottom:.4cqw; }
+        .a-snd h3 { font-size:4.6cqw; line-height:1.2; }
+        .a-snd h3 span { color:#86efac; }
+        .a-snd .msg { font-size:max(10px,2.5cqw); line-height:1.75; color:#cbd5e1; }
+        .a-snd .feats { display:flex; gap:1cqw; flex-wrap:wrap; margin-top:.6cqw; }
+        .a-snd .feats span { display:inline-flex; align-items:center; gap:.8cqw; font-size:max(9px,2cqw); color:#dcfce7; border:1px solid rgba(134,239,172,.4); background:rgba(134,239,172,.1); padding:.8cqw 1.8cqw; border-radius:5cqw; white-space:nowrap; }
+        .a-snd .feats i { color:#86efac; }
+        .a-snd .brand img.wm { height:9.5cqw; max-width:100%; object-fit:contain; object-position:right; }
+
         /* إعلانات الشبكة: صور المجد الرسمية بمقاسها الأصلي */
         .a-net { background:#020a24 center/cover no-repeat; }
         .a-net.n1 { aspect-ratio:16/9 !important; background-image:url('ads/majd-family-169.jpg'); background-color:#1a0d2e; }
@@ -2934,7 +2954,8 @@ async function runSmartSearch() {
         const FG = 'https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/';
         const MAJD = 'https://almajdtv.com/media/almajd-logo.png';
         const SEEN = 'https://play-lh.googleusercontent.com/v0Y09f0Aa8Ke0sBDd5fXSLvgzkdEgEPxdPaUarkSsmHVo4WjSxGeFBAJKebzBB5oRFqMhnoTw4hKy4ClMB1C';
-        const NUM = 'ads/numbered-icon.png', VOC = FG + 'Vocal%20Gronas%201.png';
+        const NUM = 'https://raw.githubusercontent.com/sdkd2039/Numbered/refs/heads/main/T401783946968724.png', VOC = 'https://raw.githubusercontent.com/sdkd2039/VocalAGroans/refs/heads/main/T401785315620882.png';
+        const SND = 'https://almajdsounds.gleeze.com/';
         const RECEIVER = 'ads/majd9-receiver.png';
 
         const AD = 'ads/';
@@ -2987,7 +3008,15 @@ async function runSmartSearch() {
                    <span class="kicker"><span class="eq"><i></i><i></i><i></i><i></i></span>سمعك بلا ضجيج</span>
                    <h3>آهات ومؤثرات<br><span>بدون موسيقى</span></h3>
                    <span class="line"></span>
-                   <div class="cats"><span><i class="fa-solid fa-microphone-lines"></i> آهات</span><span><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</span><span><i class="fa-solid fa-shuffle"></i> انتقالات</span><span><i class="fa-solid fa-heart"></i> المفضلة</span></div></div>` }
+                   <div class="cats"><span><i class="fa-solid fa-microphone-lines"></i> آهات</span><span><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</span><span><i class="fa-solid fa-shuffle"></i> انتقالات</span><span><i class="fa-solid fa-heart"></i> المفضلة</span></div></div>` },
+            { id:'sounds', url:SND, domain:'almajdsounds.gleeze.com', logo:SND + 'favicon-192.png?v=2', light:true, cta:'استمع الآن',
+              title:'صوتيات المجد.. كل شارات البرامج والكرتون والأناشيد في مكان واحد', cls:'cin a-seen a-snd',
+              art:`<div class="wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<span style="animation-delay:-${(i * 0.37 % 1.4).toFixed(2)}s"></span>`).join('')}</div>
+                   <span class="glow" aria-hidden="true"></span>
+                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}sounds-1.jpg" alt="الصفحة الرئيسية في صوتيات المجد"><img src="${AD}sounds-2.jpg" alt=""><img src="${AD}sounds-3.jpg" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
+                   <span class="shade"></span>
+                   <div class="copy"><div class="brand"><img class="wm" src="${SND}logos/site-dark.webp?v=2" alt="صوتيات المجد"></div>
+                   <h3>استمع بأفضل <span>الشارات</span></h3><p class="msg">من البرامج والمسلسلات<br>الكرتونية في مكان واحد</p><div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع مباشر</span><span><i class="fa-solid fa-heart"></i>حفظ المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل أسرع</span></div></div></div>` }
         ].filter(Boolean);
 
         const box = document.getElementById('marketingContainer');
