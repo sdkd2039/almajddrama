@@ -360,15 +360,16 @@
         .a-snd { --k:#86efac; background:radial-gradient(circle at 26% 50%,#14532d 0,#0a2a1c 46%,#04120c 100%); }
         .a-snd .wave { position:absolute; left:0; right:0; bottom:0; height:34%; display:flex; align-items:flex-end; gap:.6cqw; padding:0 1cqw; opacity:.22; }
         .a-snd .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#4ade80,#0e7490); transform-origin:bottom; animation:padEq 1.4s ease-in-out infinite; }
-        .a-snd .chs { position:absolute; left:4%; top:50%; width:44%; transform:translateY(-50%); display:grid; grid-template-columns:repeat(3,1fr); gap:1.6cqw; direction:ltr; z-index:1; }
-        .a-snd .chs span { aspect-ratio:1; border-radius:2.4cqw; background:rgba(255,255,255,.07); border:1px solid rgba(134,239,172,.22); display:flex; align-items:center; justify-content:center; box-shadow:0 1cqw 2.6cqw rgba(0,0,0,.4); backdrop-filter:blur(3px); animation:sndFloat 4.5s ease-in-out infinite; }
-        .a-snd .chs span:nth-child(2n) { animation-delay:-1.5s; } .a-snd .chs span:nth-child(3n) { animation-delay:-3s; }
-        .a-snd .chs img { width:74%; height:74%; object-fit:contain; filter:drop-shadow(0 .4cqw .9cqw rgba(0,0,0,.5)); }
-        @keyframes sndFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-1.2cqw); } }
-        .a-snd .shade { background:linear-gradient(90deg,transparent 0%,transparent 46%,rgba(4,18,12,.75) 56%,rgba(4,18,12,.92) 100%); }
-        .a-snd .copy { width:44% !important; right:4% !important; gap:1.4cqw; }
-        .a-snd .brand img.wm { height:10cqw; }
-        .a-snd h3 { font-size:5cqw; line-height:1.2; }
+        .a-snd .phones { left:9%; height:88%; }
+        .a-snd .phone { background:linear-gradient(145deg,#2c4a3c,#08140f); box-shadow:0 0 0 .25cqw rgba(134,239,172,.3),0 3cqw 6cqw rgba(0,0,0,.75),0 0 8cqw rgba(74,222,128,.18); }
+        .a-snd .dots i { animation-name:sndDot; }
+        @keyframes sndDot { 0%,30% { width:3cqw; background:#4ade80; } 33%,100% { width:1.2cqw; background:rgba(255,255,255,.35); } }
+        .a-snd .glow { position:absolute; left:2%; top:50%; width:38%; aspect-ratio:1; transform:translateY(-50%); border-radius:50%; background:radial-gradient(circle,rgba(74,222,128,.28),transparent 65%); }
+        .a-snd .shade { background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(4,18,12,.7) 52%,rgba(4,18,12,.92) 100%); }
+        .a-snd .copy { width:50% !important; right:4.5% !important; gap:1.6cqw; }
+        .a-snd .brand { margin-bottom:.6cqw; }
+        .a-snd .brand img.wm { height:9cqw; max-width:100%; object-fit:contain; object-position:right; }
+        .a-snd h3 { font-size:4.8cqw; line-height:1.3; }
         .a-snd h3 span { background:linear-gradient(90deg,#86efac,#5eead4); -webkit-background-clip:text; background-clip:text; color:transparent; }
         .a-snd .feats { display:flex; gap:1.2cqw; flex-wrap:wrap; }
         .a-snd .feats span { font-size:max(9px,2cqw); color:#dcfce7; border:1px solid rgba(134,239,172,.35); background:rgba(134,239,172,.08); padding:.7cqw 1.6cqw; border-radius:5cqw; white-space:nowrap; }
@@ -3009,14 +3010,15 @@ async function runSmartSearch() {
                    <span class="line"></span>
                    <div class="cats"><span><i class="fa-solid fa-microphone-lines"></i> آهات</span><span><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</span><span><i class="fa-solid fa-shuffle"></i> انتقالات</span><span><i class="fa-solid fa-heart"></i> المفضلة</span></div></div>` },
             { id:'sounds', url:SND, domain:'almajdsounds.gleeze.com', logo:SND + 'favicon-192.png?v=2', light:true, cta:'استمع الآن',
-              title:'صوتيات المجد.. كل شارات البرامج والكرتون والأناشيد في مكان واحد', cls:'cin a-snd',
+              title:'صوتيات المجد.. كل شارات البرامج والكرتون والأناشيد في مكان واحد', cls:'cin a-seen a-snd',
               art:`<div class="wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<span style="animation-delay:-${(i * 0.37 % 1.4).toFixed(2)}s"></span>`).join('')}</div>
-                   <div class="chs" aria-hidden="true">${['general','majd','masah','basma','rawda','taghareed'].map(c => `<span><img src="${SND}logos/${c}.webp?v=3" alt="" loading="lazy"></span>`).join('')}</div>
+                   <span class="glow" aria-hidden="true"></span>
+                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}sounds-1.jpg" alt="الصفحة الرئيسية في صوتيات المجد"><img src="${AD}sounds-2.jpg" alt=""><img src="${AD}sounds-3.jpg" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
                    <span class="shade"></span>
                    <div class="copy"><div class="brand"><img class="wm" src="${SND}logos/site-dark.webp?v=2" alt="صوتيات المجد"></div>
-                   <span class="kicker">شارات قنوات المجد كلها</span>
-                   <h3>استمع لشاراتك<br><span>وحمّلها بضغطة</span></h3>
-                   <div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع</span><span><i class="fa-solid fa-heart"></i>المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل مباشر</span></div></div>` }
+                   <span class="kicker">شارات وأناشيد قنوات المجد</span>
+                   <h3>كل الشارات<br><span>في مكان واحد</span></h3>
+                   <div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع</span><span><i class="fa-solid fa-heart"></i>المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل MP3 / MP4</span></div></div>` }
         ].filter(Boolean);
 
         const box = document.getElementById('marketingContainer');
