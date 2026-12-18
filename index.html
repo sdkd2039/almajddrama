@@ -366,15 +366,15 @@
         @keyframes sndDot { 0%,30% { width:3cqw; background:#4ade80; } 33%,100% { width:1.2cqw; background:rgba(255,255,255,.35); } }
         .a-snd .glow { position:absolute; left:2%; top:50%; width:38%; aspect-ratio:1; transform:translateY(-50%); border-radius:50%; background:radial-gradient(circle,rgba(74,222,128,.28),transparent 65%); }
         .a-snd .shade { background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(4,18,12,.7) 52%,rgba(4,18,12,.92) 100%); }
-        .a-snd .copy { width:52% !important; right:4% !important; gap:1.3cqw; top:50% !important; transform:translateY(-50%) !important; }
-        .a-snd .brand { margin-bottom:.4cqw; }
-        .a-snd h3 { font-size:4.6cqw; line-height:1.2; }
+        .a-snd .copy { width:52% !important; right:4.5% !important; gap:2cqw; top:50% !important; transform:translateY(-50%) !important; }
+        .a-snd .brand { margin-bottom:.2cqw; }
+        .a-snd h3 { font-size:4.6cqw; line-height:1.3; letter-spacing:.05cqw; word-spacing:.5cqw; }
         .a-snd h3 span { color:#86efac; }
-        .a-snd .msg { font-size:max(10px,2.5cqw); line-height:1.75; color:#cbd5e1; }
-        .a-snd .feats { display:flex; gap:1cqw; flex-wrap:wrap; margin-top:.6cqw; }
-        .a-snd .feats span { display:inline-flex; align-items:center; gap:.8cqw; font-size:max(9px,2cqw); color:#dcfce7; border:1px solid rgba(134,239,172,.4); background:rgba(134,239,172,.1); padding:.8cqw 1.8cqw; border-radius:5cqw; white-space:nowrap; }
+        .a-snd .msg { font-size:max(10px,2.5cqw); line-height:1.95; word-spacing:.3cqw; color:#cbd5e1; }
+        .a-snd .feats { display:flex; gap:1.4cqw; flex-wrap:wrap; margin-top:1cqw; }
+        .a-snd .feats span { display:inline-flex; align-items:center; gap:.8cqw; font-size:max(9px,2cqw); color:#dcfce7; border:1px solid rgba(134,239,172,.4); background:rgba(134,239,172,.1); padding:1cqw 2.2cqw; border-radius:5cqw; white-space:nowrap; }
         .a-snd .feats i { color:#86efac; }
-        .a-snd .brand img.wm { height:9.5cqw; max-width:100%; object-fit:contain; object-position:right; }
+        .a-snd .brand img.wm { height:8.5cqw; max-width:100%; object-fit:contain; object-position:right; }
 
         /* إعلانات الشبكة: صور المجد الرسمية بمقاسها الأصلي */
         .a-net { background:#020a24 center/cover no-repeat; }
@@ -3016,7 +3016,7 @@ async function runSmartSearch() {
                    <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}sounds-1.jpg" alt="الصفحة الرئيسية في صوتيات المجد"><img src="${AD}sounds-2.jpg" alt=""><img src="${AD}sounds-3.jpg" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
                    <span class="shade"></span>
                    <div class="copy"><div class="brand"><img class="wm" src="${SND}logos/site-dark.webp?v=2" alt="صوتيات المجد"></div>
-                   <h3>استمع بأفضل <span>الشارات</span></h3><p class="msg">من البرامج والمسلسلات<br>الكرتونية في مكان واحد</p><div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع مباشر</span><span><i class="fa-solid fa-heart"></i>حفظ المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل أسرع</span></div></div></div>` }
+                   <h3>استمع بأفضل <span>الشارات</span></h3><p class="msg">من البرامج والمسلسلات<br>الكرتونية في مكان واحد</p><div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع مباشر</span><span><i class="fa-solid fa-heart"></i>حفظ المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل أسرع</span></div></div>` }
         ].filter(Boolean);
 
         const box = document.getElementById('marketingContainer');
