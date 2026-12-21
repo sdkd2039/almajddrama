@@ -552,33 +552,37 @@
         }
         /* بطاقة الجدول اليومي: من ورقة Table، والضغط يفتح المنشور */
         .tg-responsive-wrapper:has(.day-card) { overflow: visible; }
-        .day-card { display: block; width: 100%; max-width: 620px; margin: 6px 10px 24px; border-radius: 24px; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent; }
-        .day-body { display: block; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, #1a2c55, #111c3a); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
-        .day-head { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 18px 18px; text-align: center; }
-        .day-title { font-size: clamp(1.4rem, 6.4vw, 1.9rem); line-height: 1.5; }
-        .day-date { font-size: 1rem; line-height: 1.6; padding: 4px 18px; border-radius: 999px; color: #cdeefb; background: rgba(7,152,206,.2); border: 1px solid rgba(121,215,243,.35); }
-        .day-list { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 16px; }
-        .day-row { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.06); }
-        .day-thumb { flex: 0 0 112px; height: 68px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.05); }
+        .day-card { display: block; width: 100%; max-width: 640px; margin: 6px 6px 24px; border-radius: 26px; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+        .day-body { display: block; overflow: hidden; border-radius: 26px; background: radial-gradient(120% 60% at 85% 0%, #5a2bc4 0%, transparent 70%), linear-gradient(180deg, #2d1377, #150a40); box-shadow: 0 22px 48px rgba(20,8,60,.5); transition: transform .3s cubic-bezier(.22,1,.36,1); }
+        /* شريط فيلم أعلى وأسفل البطاقة */
+        .day-body::before, .day-body::after { content: ""; display: block; height: 18px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 11px, transparent 11px 22px) 6px 50%/100% 8px no-repeat rgba(0,0,0,.28); }
+        .day-head { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 18px 18px; text-align: center; }
+        .day-title { font-size: clamp(1.7rem, 8vw, 2.3rem); line-height: 1.5; }
+        .day-date { font-size: 1.08rem; line-height: 1.6; color: #cdbdff; }
+        .day-list { display: flex; flex-direction: column; gap: 12px; padding: 0 12px 16px; }
+        .day-row { position: relative; display: flex; align-items: center; min-height: 148px; padding: 14px 16px; border-radius: 18px; overflow: hidden; isolation: isolate; background: linear-gradient(270deg, color-mix(in srgb, var(--tone) 24%, #1a0e4a), #1a0e4a 75%); }
+        .day-thumb { position: absolute; inset: 0 auto 0 0; width: 56%; z-index: -1; -webkit-mask-image: linear-gradient(90deg, #000 52%, transparent); mask-image: linear-gradient(90deg, #000 52%, transparent); }
         .day-thumb:empty { display: none; }
-        .day-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .day-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-        .day-name { font-size: clamp(1.1rem, 5vw, 1.4rem); line-height: 1.5; overflow-wrap: anywhere; }
-        .day-name.day-off { font-size: 1.05rem; color: #a9b7cd; }
-        .day-logo { height: 28px; width: auto; max-width: 90px; object-fit: contain; }
-        .day-time { flex-shrink: 0; font-size: 1.12rem; line-height: 1.4; padding: 7px 12px; border-radius: 12px; white-space: nowrap; color: #0d1730; background: var(--tone); }
-        .day-none { padding: 26px 10px; text-align: center; color: #a9b7cd; }
+        .day-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+        .day-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 52%; min-width: 0; }
+        .day-name { font-size: clamp(1.45rem, 6.6vw, 2rem); line-height: 1.35; overflow-wrap: anywhere; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+        .day-time { font-size: 1.15rem; line-height: 1.4; padding: 3px 14px; border-radius: 999px; white-space: nowrap; color: #160b3d; background: var(--tone); }
+        /* شعارات القنوات متساوية بالمساحة الظاهرة، لأن ملف كل شعار أبعاده وفراغه مختلفة */
+        .day-logo { display: block; object-fit: cover; }
+        .day-logo.massa { width: 82px; height: 30px; }
+        .day-logo.kids { width: 70px; height: 38px; }
+        .day-logo.general { width: 52px; height: 48px; }
+        .day-row.day-empty { min-height: 84px; }
+        .day-empty .day-info { width: 100%; flex-direction: row; align-items: center; gap: 16px; }
+        .day-empty .day-name { font-size: 1.15rem; color: #d6cbf5; text-shadow: none; }
+        .day-none { padding: 26px 10px; text-align: center; color: #d6cbf5; }
         .day-image { display: block; width: 100%; height: auto; }
-        .day-card:hover .day-body, .day-card:focus-visible .day-body { transform: translateY(-3px); border-color: rgba(121,215,243,.6); }
+        @media (min-width: 640px) { .day-row { min-height: 176px; padding: 18px 24px; } }
+        .day-card:hover .day-body, .day-card:focus-visible .day-body { transform: translateY(-3px); }
         .day-card:active .day-body { transform: scale(.985); }
-        .day-card:focus-visible { outline: 3px solid #79d7f3; outline-offset: 4px; }
+        .day-card:focus-visible { outline: 3px solid #b79cff; outline-offset: 4px; }
         .day-wait { width: 100%; max-width: 560px; height: 420px; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
         @keyframes dayWait { from { background-position: 120% 0; } to { background-position: -60% 0; } }
-        html[data-mode="light"] .day-body { background: #fff; border-color: #d9e3ef; box-shadow: 0 14px 32px rgba(30,60,100,.14); }
-        html[data-mode="light"] .day-card { color: #12233f; }
-        html[data-mode="light"] .day-date { color: #075e80; background: #e2f4fb; border-color: #a9dcef; }
-        html[data-mode="light"] .day-row { background: #f0f4f9; }
-        html[data-mode="light"] .day-name.day-off, html[data-mode="light"] .day-none { color: #55657d; }
         @media (prefers-reduced-motion: reduce) { .day-wait { animation: none; } .day-body { transition: none; } }
 
         .faq-section {
@@ -2129,15 +2133,15 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 if (!rows.length) add(list, 'day-none', 'لا توجد مسلسلات مجدولة اليوم');
                 rows.forEach(r => {
                     const ch = DAY_CHANNELS[r.channel];
-                    const row = add(list, 'day-row');
+                    const row = add(list, 'day-row' + (r.time ? '' : ' day-empty'));
                     row.style.setProperty('--tone', ch.tone);
                     const src = r.time ? dayPoster(r.name) : '';
                     const thumb = add(row, 'day-thumb');
                     if (src) pic(thumb, src, '', () => thumb.replaceChildren());
                     const info = add(row, 'day-info');
-                    add(info, 'day-name' + (r.time ? '' : ' day-off'), r.name);
-                    pic(info, channels[r.channel].logo, ch.name, e => { e.target.replaceWith(ch.name); }).className = 'day-logo';
-                    if (r.time) add(row, 'day-time', r.time);
+                    pic(info, channels[r.channel].logo, ch.name, e => { e.target.replaceWith(ch.name); }).className = 'day-logo ' + r.channel;
+                    add(info, 'day-name', r.name);
+                    if (r.time) add(info, 'day-time', r.time);
                 });
             }
             telegramSchedule.replaceChildren(card);
