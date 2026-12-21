@@ -550,6 +550,30 @@
             width: 100% !important;
             border: none !important;
         }
+        /* بطاقة الجدول اليومي: الصورة والنص فقط، والضغط يفتح المنشور */
+        .day-card { position: relative; display: block; width: 100%; max-width: 560px; margin: 6px 10px 24px; border-radius: 24px; text-decoration: none; color: #fff; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+        .tg-responsive-wrapper:has(.day-card) { overflow: visible; }
+        .day-glow { position: absolute; inset: 18px -8px -14px; z-index: -1; border-radius: 40px; background-size: cover; background-position: center; filter: blur(34px) saturate(1.3); opacity: .5; transition: opacity .35s ease; }
+        .day-body { display: block; overflow: hidden; border-radius: 24px; background: #131f3d; border: 1px solid rgba(255,255,255,.12); transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
+        .day-body img { display: block; width: 100%; height: auto; }
+        .day-text { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 18px 22px; text-align: center; }
+        .day-title { font-size: clamp(1.2rem, 5.4vw, 1.55rem); line-height: 1.6; }
+        .day-date { font-size: 1rem; line-height: 1.6; padding: 4px 18px; border-radius: 999px; color: #cdeefb; background: rgba(7,152,206,.2); border: 1px solid rgba(121,215,243,.35); }
+        .day-line { font-size: 1rem; line-height: 1.8; color: #cbd5e1; }
+        .day-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .day-tags span { font-size: .98rem; line-height: 1.6; padding: 5px 16px; border-radius: 12px; background: rgba(255,255,255,.08); }
+        .day-card:hover .day-body, .day-card:focus-visible .day-body { transform: translateY(-3px); border-color: rgba(121,215,243,.6); }
+        .day-card:hover .day-glow { opacity: .75; }
+        .day-card:active .day-body { transform: scale(.985); }
+        .day-card:focus-visible { outline: 3px solid #79d7f3; outline-offset: 4px; }
+        .day-wait { width: 100%; max-width: 560px; aspect-ratio: 4/5; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
+        @keyframes dayWait { from { background-position: 120% 0; } to { background-position: -60% 0; } }
+        html[data-mode="light"] .day-body { background: #fff; border-color: #d9e3ef; }
+        html[data-mode="light"] .day-card { color: #12233f; }
+        html[data-mode="light"] .day-date { color: #075e80; background: #e2f4fb; border-color: #a9dcef; }
+        html[data-mode="light"] .day-line { color: #46566e; }
+        html[data-mode="light"] .day-tags span { background: #edf2f8; }
+        @media (prefers-reduced-motion: reduce) { .day-wait { animation: none; } .day-body, .day-glow { transition: none; } }
 
         .faq-section {
             width: 100%;
@@ -1857,17 +1881,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         </div>
     </div>
 
-    <div class="tg-responsive-wrapper" id="telegramSchedule">
-        <script async src="https://telegram.org/js/telegram-widget.js?23" 
-                data-telegram-post="Almajddrama/340" 
-                data-width="100%" 
-                data-dark="1">
-        </script>
-        <script>
-            // منشور الجدول يتبع المظهر المختار
-            if (document.documentElement.dataset.mode === 'light') document.querySelector('#telegramSchedule script[data-dark]').removeAttribute('data-dark');
-        </script>
-    </div>
+    <div class="tg-responsive-wrapper" id="telegramSchedule"></div>
 
     <footer class="site-footer" aria-label="روابط الموقع">
 
@@ -2027,6 +2041,66 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         const controlsBox = document.getElementById('controlsBox');
         const marketingContainer = document.getElementById('marketingContainer');
         const telegramSchedule = document.getElementById('telegramSchedule');
+
+        // ===== الجدول اليومي =====
+        // صورة ونص منشور تيليجرام من فرع schedule-data؛ وإذا ما توفرت يظهر منشور تيليجرام نفسه
+        const SCHEDULE_BASE = 'https://raw.githubusercontent.com/sdkd2039/almajddrama/schedule-data/';
+        const SCHEDULE_POST = 'Almajddrama/340';
+        let dayScheduleAt = 0;
+        function loadDaySchedule() {
+            if (Date.now() - dayScheduleAt < 300000) return;
+            dayScheduleAt = Date.now();
+            if (!telegramSchedule.firstElementChild) telegramSchedule.innerHTML = '<div class="day-wait" role="status" aria-label="جاري تحميل الجدول"></div>';
+            const stop = new AbortController();
+            const timer = setTimeout(() => stop.abort(), 9000);
+            fetch(SCHEDULE_BASE + 'schedule.json', { cache: 'no-cache', signal: stop.signal })
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(showDaySchedule)
+                .catch(() => { if (!telegramSchedule.querySelector('.day-card')) showTelegramPost(); })
+                .finally(() => clearTimeout(timer));
+        }
+        function showDaySchedule(d) {
+            if (!d || !/^schedule-[0-9a-f]+\.(jpg|png|webp)$/.test(d.image || '')) throw new Error('schedule');
+            const add = (parent, cls, text) => { const n = document.createElement('span'); n.className = cls; if (text) n.textContent = text; parent.appendChild(n); return n; };
+            const img = SCHEDULE_BASE + d.image;
+            const card = document.createElement('a');
+            card.className = 'day-card';
+            card.href = /^https:\/\/t\.me\//.test(d.link || '') ? d.link : 'https://t.me/' + SCHEDULE_POST;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+            add(card, 'day-glow').style.backgroundImage = `url("${img}")`;
+            const body = add(card, 'day-body');
+            const pic = document.createElement('img');
+            pic.alt = 'الجدول اليومي';
+            pic.onerror = showTelegramPost;
+            pic.src = img;
+            body.appendChild(pic);
+            const text = add(body, 'day-text');
+            const tags = [];
+            let first = true;
+            String(d.text || '').split('\n').forEach(line => {
+                const rest = line.replace(/#([\p{L}\p{M}\p{N}_]+)/gu, (m, t) => { tags.push(t.replace(/_/g, ' ')); return ''; })
+                    .replace(/^[^\p{L}\p{N}]+/u, '').replace(/[\s\-–—|•]+$/u, '').trim();
+                if (!rest) return;
+                if (!first) { add(text, 'day-line', rest); return; }
+                first = false;
+                const [title, ...date] = rest.split('|');
+                add(text, 'day-title', title.trim());
+                if (date.length) add(text, 'day-date', date.join('|').trim());
+            });
+            if (tags.length) { const box = add(text, 'day-tags'); tags.forEach(t => add(box, '', t)); }
+            if (!text.children.length) text.remove();
+            telegramSchedule.replaceChildren(card);
+        }
+        function showTelegramPost() {
+            const w = document.createElement('script');
+            w.async = true;
+            w.src = 'https://telegram.org/js/telegram-widget.js?23';
+            w.dataset.telegramPost = SCHEDULE_POST;
+            w.dataset.width = '100%';
+            if (document.documentElement.dataset.mode !== 'light') w.dataset.dark = '1';
+            telegramSchedule.replaceChildren(w);
+        }
         const searchInput = document.getElementById('searchInput');
         const favCountLabel = document.getElementById('favCount');
         const faqSection = document.getElementById('faqSection');
@@ -2778,6 +2852,7 @@ async function runSmartSearch() {
                 faqSection.style.display = 'none';
                 seriesGrid.innerHTML = '';
                 telegramSchedule.style.display = 'flex';
+                loadDaySchedule();
             }
             else if (activeTab === 'fav') {
                 controlsBox.style.display = 'block';

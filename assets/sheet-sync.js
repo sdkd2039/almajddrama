@@ -1,8 +1,9 @@
 // ربط صفحات المسلسلات والتفاصيل بقوقل شيت: ورقة Operator لصفحة المشغل، وورقة details لصفحة التفاصيل.
 // - خلية فاضية  = تبقى الصفحة كما هي
 // - رابط أو بيانات = تظهر بدل الموجود
-// - «قريبًا» أو أي عبارة في خانة رابط = بطاقة «قريبًا» متحركة بنفس العبارة
-// - في خانات النص: ابدأ العبارة بنجمة * لتظهر بشكل «قريبًا» (العبارات المعروفة مثل «قريبًا للإضافة» ما تحتاج نجمة)
+// - «قريبًا» أو أي عبارة في خانة الفيديو أو الصوت = صندوق «قريباً» مثل صفحة غريق أول ما أضيفت
+// - «قريبًا» في خانات التفاصيل = تنشال الخانة ويظهر صندوق واحد فقط (ولأي عبارة ثانية ابدأها بنجمة *)
+// - أزرار المنصات (هادف، يوتيوب...) = تظهر بالرابط فقط، وأي كلام غير الرابط يخفي الزر
 // - «إخفاء» = يختفي العنصر
 // إذا تعطل قوقل شيت أو انحذف صف، تظهر الصفحة ببياناتها الأصلية.
 (function () {
@@ -37,61 +38,34 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function all(q, root) { return [].slice.call((root || document).querySelectorAll(q)); }
 
-  /* ===== بطاقات «قريبًا» ===== */
+  /* ===== «قريباً» بنفس شكل صفحة غريق أول ما أضيفت ===== */
   var CSS =
-    '.ms-soon{--ms:212,121,58;--ms2:#e9a06a;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;box-sizing:border-box;width:100%;padding:16px;text-align:center;color:#fff;font-family:inherit;background:radial-gradient(circle at 50% 42%,rgba(var(--ms),.20),transparent 62%),#0c0d10}' +
-    '.cinema-card .ms-soon,.cinema-card .ms-chip,.cinema-card .ms-ghost,.ms-notice.ms-blue{--ms:56,189,248;--ms2:#7dd3fc}' +
-    '.yt .ms-soon{position:absolute;inset:0;height:100%}' +
-    '.audio-box .ms-soon{min-height:190px;border-radius:14px;border:1px solid var(--card-edge,#41464e)}' +
-    '.poster-box .ms-soon{aspect-ratio:16/10}' +
-    '.ms-text{position:relative;z-index:1;font-size:clamp(1.05rem,4.6vw,1.5rem);line-height:1.6;max-width:90%;overflow-wrap:anywhere}' +
-    /* عدّاد بداية الأفلام */
-    '.ms-reel{position:relative;width:clamp(84px,24vw,132px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid rgba(var(--ms),.85);box-shadow:0 0 0 6px rgba(var(--ms),.10),0 0 34px rgba(var(--ms),.28);flex-shrink:0}' +
-    '.ms-reel::before{content:"";position:absolute;inset:0;background:conic-gradient(rgba(var(--ms),.62),rgba(var(--ms),.04) 78%,transparent);animation:msSpin 3s linear infinite}' +
-    '.ms-reel::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 50%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 50%/1px 100% no-repeat}' +
-    '.ms-reel i{position:absolute;inset:17%;border-radius:50%;border:1px solid rgba(255,255,255,.4);z-index:1}' +
-    '.ms-reel svg{position:absolute;inset:0;margin:auto;width:34%;height:34%;z-index:2;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}' +
-    /* موجة صوت هادئة */
-    '.ms-wave{display:flex;align-items:center;gap:5px;height:58px;direction:ltr}' +
-    '.ms-wave b{width:5px;height:100%;border-radius:4px;background:linear-gradient(var(--ms2),rgba(var(--ms),.75));transform:scaleY(.2);animation:msWave 1.5s ease-in-out infinite alternate}' +
-    /* نص «قريبًا» داخل خانات التفاصيل */
-    '.ms-chip{--ms:212,121,58;--ms2:#e9a06a;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;border:1px dashed rgba(var(--ms),.55);background:linear-gradient(100deg,rgba(var(--ms),.07) 35%,rgba(var(--ms),.30) 50%,rgba(var(--ms),.07) 65%) 0/250% 100%;color:#fff;animation:msShine 3.2s linear infinite}' +
-    '.ms-chip::before,.ms-notice::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ms2);flex-shrink:0;animation:msPulse 1.6s ease-in-out infinite}' +
-    '.ms-lines{display:block;margin-top:12px}.ms-lines u{display:block;height:9px;margin-top:9px;border-radius:6px;background:rgba(255,255,255,.08)}.ms-lines u:last-child{width:58%}' +
-    /* زر «قريبًا» */
-    '.ms-ghost{--ms:212,121,58;--ms2:#e9a06a;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 18px;border-radius:12px;font-size:.95rem;color:#fff;border:1px dashed rgba(var(--ms),.6);background:rgba(var(--ms),.08);cursor:default}' +
-    '.ms-ghost svg{width:18px;height:18px;color:var(--ms2);flex-shrink:0}.page-head .ms-ghost{display:inline-flex;width:auto;border-radius:999px;padding:9px 20px;font-size:1rem}' +
-    '.ms-open{position:relative;z-index:1;color:#fff;text-decoration:none;padding:9px 24px;border-radius:999px;border:1px solid rgba(var(--ms),.8);background:rgba(var(--ms),.25)}' +
-    /* شريط التنبيه */
-    '.ms-notice{--ms:212,121,58;--ms2:#e9a06a;display:flex;align-items:center;justify-content:center;gap:10px;width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 16px;padding:9px 20px;border-radius:16px;font-size:1rem;line-height:1.6;text-align:center;color:#fff;border:1px solid rgba(var(--ms),.5);background:rgba(var(--ms),.14)}' +
+    '.soon-box{width:100%;min-height:220px;box-sizing:border-box;border-radius:14px;background:var(--bg,rgba(255,255,255,.03));border:1px dashed var(--card-edge,rgba(148,163,184,.35));display:flex;align-items:center;justify-content:center}' +
+    '.yt .soon-box{position:absolute;inset:0;min-height:0;height:100%}' +
+    '.soon-msg{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted,#94a3b8);font-size:1.05rem;line-height:1.7;text-align:center;padding:20px;overflow-wrap:anywhere}' +
+    '.soon-badge{color:#fff8ef;background:var(--copper-grad,linear-gradient(135deg,#0ea5e9,#0369a1));padding:6px 22px;border-radius:999px;font-size:1.25rem;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:msBreathe 3s ease-in-out infinite}' +
+    'a.soon-badge{text-decoration:none;animation:none}' +
+    '@media (max-width:1023px){.part .soon-box{border-radius:0;border-left:0;border-right:0}}' +
+    '.ms-notice{width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 16px;padding:8px 20px;border-radius:16px;font-size:1rem;line-height:1.6;text-align:center;color:#fff;border:1px solid rgba(212,121,58,.5);background:rgba(212,121,58,.14)}' +
+    '.ms-notice.ms-blue{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.12)}' +
     '.ms-off{display:none!important}.audio-box.ms-wait .audio-frame,.audio-box.ms-wait .expand-btn,.yt.ms-wait iframe,.yt.ms-wait video{display:none!important}' +
-    '@keyframes msSpin{to{transform:rotate(360deg)}}@keyframes msWave{to{transform:scaleY(1)}}@keyframes msPulse{50%{opacity:.25;transform:scale(.7)}}@keyframes msShine{from{background-position:120% 0}to{background-position:-60% 0}}' +
-    '@media (prefers-reduced-motion:reduce){.ms-soon *,.ms-reel::before,.ms-chip,.ms-chip::before,.ms-notice::before{animation:none!important}.ms-wave b{transform:scaleY(.6)}}';
+    '@keyframes msBreathe{0%,100%{opacity:.6}50%{opacity:1}}' +
+    '@media (prefers-reduced-motion:reduce){.soon-badge{animation:none!important}}';
   function css() {
     if (document.getElementById('ms-css')) return;
     var s = el('style'); s.id = 'ms-css'; s.textContent = CSS; document.head.appendChild(s);
   }
-  var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-  function reelCard(text, link) {
+  // «قريبًا» وحدها تأخذ الجملة المعتادة، وأي عبارة ثانية تظهر كما هي
+  function soonBox(text, usual, link) {
     css();
-    var c = el('div', 'ms-soon'), r = el('div', 'ms-reel');
-    r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<i></i>' + PLAY; c.appendChild(r);
-    if (link) { var a = el('a', 'ms-open', text); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; c.appendChild(a); }
-    else c.appendChild(el('div', 'ms-text', text));
-    return c;
+    var box = el('div', 'soon-box'), msg = el('div', 'soon-msg'), badge = el(link ? 'a' : 'span', 'soon-badge', link ? text : 'قريباً');
+    if (link) { badge.href = link; badge.target = '_blank'; badge.rel = 'noopener noreferrer'; }
+    msg.appendChild(badge);
+    if (!link) msg.appendChild(el('span', '', /^(قريبا?|soon)[!.…]*$/.test(loose(text)) ? usual : text));
+    box.appendChild(msg);
+    return box;
   }
-  function waveCard(text) {
-    css();
-    var c = el('div', 'ms-soon'), w = el('div', 'ms-wave');
-    w.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 17; i++) { var b = el('b'); b.style.animationDelay = (-(i * 0.37) % 1.5) + 's'; b.style.animationDuration = (1 + (i * 7 % 5) / 6) + 's'; w.appendChild(b); }
-    c.appendChild(w); c.appendChild(el('div', 'ms-text', text));
-    return c;
-  }
-  function chip(text) { css(); return el('span', 'ms-chip', text); }
-  function ghost(text) { css(); var g = el('span', 'ms-ghost'); g.innerHTML = CLOCK; g.appendChild(el('span', '', text)); return g; }
-  function clear(root) { all('.ms-soon,.ms-ghost', root).forEach(function (n) { n.remove(); }); }
+  function clear(root) { all('.soon-box', root).forEach(function (n) { n.remove(); }); }
 
   /* ===== توزيع الصفوف: بالاسم أولاً، ثم الباقي بالترتيب ===== */
   function pair(rows, names, field) {
@@ -179,7 +153,7 @@
         var vid = el('video'); vid.controls = true; vid.preload = 'metadata'; vid.src = v; vid.setAttribute('playsinline', '');
         vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; s.yt.appendChild(vid); return;
       }
-      s.yt.appendChild(isUrl(v) ? reelCard('مشاهدة الفيديو', v) : reelCard(soonText(v)));
+      s.yt.appendChild(isUrl(v) ? soonBox('مشاهدة الفيديو', '', v) : soonBox(soonText(v), 'شارة الفيديو ستُضاف قريباً'));
     }
     function applyAudio(s, v) {
       v = norm(v);
@@ -191,7 +165,7 @@
       var src = !v || (isUrl(v) && !id) ? s.audio : id ? s.audio.replace(/([?&]id=)[^&]*/, '$1' + id) : '';
       s.box.classList.toggle('ms-wait', !hide && !src);
       setSrc(s.frame, hide ? '' : src);
-      if (!hide && !src) s.box.appendChild(waveCard(soonText(v)));
+      if (!hide && !src) s.box.appendChild(soonBox(soonText(v), 'الشارة الصوتية ستُضاف قريباً'));
     }
 
     return function (rows) {
@@ -202,7 +176,6 @@
       }
       if (head) {
         var d = asUrl(shared(rows, 'details', btnHref));
-        clear(head);
         if (!btn && isUrl(d)) {
           btn = el('a', 'details-btn', 'تفاصيل المسلسل'); btn.target = '_top'; head.appendChild(btn);
         }
@@ -211,7 +184,6 @@
           if (isUrl(d)) btn.href = d; else if (btnHref) btn.href = btnHref;
           if (btn.classList.contains('ms-off')) css();
         }
-        if (d && !isUrl(d) && !isHide(d)) head.appendChild(ghost(soonText(d)));
       }
       pair(rows, slots.map(function (s) { return s.name; }), 'label').forEach(function (r, i) {
         var s = slots[i]; r = r || {};
@@ -248,7 +220,7 @@
     function fill(box, v) {
       if (norm(box.textContent) === norm(v)) return;
       box.textContent = '';
-      if (isSoon(v)) box.appendChild(chip(soonText(v))); else box.textContent = v;
+      box.textContent = v;
     }
     function people(c, w, d) {
       w = norm(w); d = norm(d);
@@ -294,8 +266,7 @@
       if (!list) return;
       if (all('.actor-tag', list).map(function (t) { return norm(t.textContent); }).join('،') === names.join('،')) return;
       list.textContent = '';
-      if (isSoon(norm(v))) list.appendChild(chip(soonText(v)));
-      else names.forEach(function (n) { list.appendChild(el('span', 'actor-tag', n)); });
+      names.forEach(function (n) { list.appendChild(el('span', 'actor-tag', n)); });
     }
     function poster(c, v) {
       v = norm(v); var box = c.querySelector('.poster-box'); if (!v || !box) return;
@@ -306,9 +277,7 @@
         v = v.replace(/^https?:\/\/almajddrama\.giize\.com\//i, '/');
         if (!img) { img = el('img'); box.appendChild(img); }
         if (new URL(v, location.href).href !== img.src) img.src = v;
-        return;
       }
-      box.textContent = ''; box.appendChild(reelCard(soonText(v)));
     }
     var KINDS = {
       promo: { is: function (a) { return /برومو/.test(a.textContent); }, text: 'برومو المسلسل' },
@@ -330,12 +299,9 @@
           var v = norm(r[kind]); if (!v) return;
           var have = all('a.watch-btn', box).filter(KINDS[kind].is), home = kind !== 'hadif' && stack ? stack : box;
           var before = have[0] || (kind === 'promo' ? home.firstChild : home === box && kind !== 'hadif' ? box.querySelector('.btn-hadif') : null);
-          if (isHide(v)) { have.forEach(function (a) { a.remove(); }); return; }
           var links = v.split(/\s*\|\s*|\s+(?=https?:)/).map(asUrl);
-          if (!isUrl(links[0])) {
-            (before ? before.parentNode : home).insertBefore(ghost(soonText(v)), before);
-            have.forEach(function (a) { a.remove(); }); return;
-          }
+          // ما كل مسلسل متوفر على هادف أو يوتيوب: بدون رابط ما يظهر زر، ولا «قريبًا»
+          if (!isUrl(links[0])) { have.forEach(function (a) { a.remove(); }); return; }
           var last = null;
           links.filter(isUrl).forEach(function (u, i) {
             if (have[i]) { if (have[i].getAttribute('href') !== u) have[i].setAttribute('href', u); last = have[i]; return; }
@@ -357,11 +323,20 @@
         if (!r) return;
         var c = cards[i].node, t = norm(r.title), h = c.querySelector('.series-title');
         if (h && t && t !== cards[i].name) { h.textContent = t; if (cards.length === 1) document.title = 'تفاصيل المسلسل | ' + t; }
+        // أي خانات مكتوب فيها «قريبًا» تنشال، ويظهر مكانها كلها صندوق واحد
+        var wait = '', f = {};
+        ['desc', 'poster', 'writer', 'director', 'year', 'genre', 'episodes', 'cast'].forEach(function (k) {
+          var v = norm(r[k]);
+          if (isSoon(v) || (k === 'poster' && v && !isHide(v) && !isUrl(v) && !/^\/|\.(jpe?g|png|webp|gif|avif)$/i.test(v))) { wait = wait || soonText(v); v = 'إخفاء'; }
+          else v = r[k];
+          f[k] = v;
+        });
+        ['promo', 'watch', 'clips', 'hadif', 'notice'].forEach(function (k) { f[k] = r[k]; });
+        r = f;
         poster(c, r.poster);
         var desc = c.querySelector('.description-box'), dv = norm(r.desc);
         if (desc && dv) {
           if (isHide(dv)) desc.parentNode.remove();
-          else if (isSoon(dv)) { desc.textContent = ''; desc.appendChild(chip(soonText(dv))); var l = el('span', 'ms-lines'); l.innerHTML = '<u></u><u></u><u></u>'; desc.appendChild(l); }
           else if (norm(desc.textContent) !== dv) { desc.textContent = String(r.desc).trim(); desc.style.whiteSpace = 'pre-line'; }
         }
         people(c, r.writer, r.director);
@@ -370,6 +345,8 @@
         simple(c, r.episodes, /^عدد الحلقات/, 'fa-list-ol', 'عدد الحلقات', true);
         cast(c, r.cast);
         buttons(c, r);
+        var home = c.querySelector('.details-box');
+        if (wait && home) home.insertBefore(soonBox(wait, 'بيانات المسلسل ستُضاف قريباً'), home.firstChild);
       });
       notice(rows, document.querySelector('.parts-wrapper'));
       if (cards.some(function (c) { return c.node.innerHTML !== c.html; })) {
