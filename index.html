@@ -572,6 +572,7 @@
         .day-logo.massa { width: 82px; height: 30px; }
         .day-logo.kids { width: 70px; height: 38px; }
         .day-logo.general { width: 52px; height: 48px; }
+        .day-label { font-size: 1.1rem; line-height: 1.5; color: var(--tone); }
         .day-row.day-empty { min-height: 84px; }
         .day-empty .day-info { width: 100%; flex-direction: row; align-items: center; gap: 16px; }
         .day-empty .day-name { font-size: 1.15rem; color: #d6cbf5; text-shadow: none; }
@@ -2054,12 +2055,14 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 
         // ===== الجدول اليومي: من ورقة Table في قوقل شيت =====
         // الأعمدة: القناة | المسلسل | الوقت | الأيام (اختياري، فاضي = كل يوم)
+        // القناة الجديدة تُكتب باسمها وتظهر مباشرة. خانة القناة الفاضية = نفس القناة اللي فوقها
         // صفوف اختيارية: العنوان | نص | التاريخ — الرابط | رابط المنشور — الصورة | رابط صورة بدل القائمة
         const SCHEDULE_POST = 'Almajddrama/340';
         const DAY_CHANNELS = {
             massa: { name: 'ماسة', tone: '#f0914f' },
             kids: { name: 'مجد للأطفال', tone: '#5fd07d' },
-            general: { name: 'المجد العامة', tone: '#5fb4ff' }
+            general: { name: 'المجد العامة', tone: '#5fb4ff' },
+            zaman: { name: 'المجد زمان', tone: '#e9bf62' }
         };
         let dayScheduleAt = 0;
         let daySheet = null;
@@ -2069,6 +2072,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             if (/^(قناه )?ماسه$/.test(t)) return 'massa';
             if (/اطفال/.test(t) || /^(قناه )?مجد$/.test(t)) return 'kids';
             if (/^(قناه )?(المجد|العامه|المجد العامه|عامه)$/.test(t)) return 'general';
+            if (/زمان/.test(t)) return 'zaman';
             return '';
         }
         function dayToday(options) {
@@ -2079,14 +2083,19 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             const out = { rows: [], title: '', link: '', image: '' };
             const keys = { 'العنوان': 'title', 'الرابط': 'link', 'الصوره': 'image' };
             const cell = c => !c || c.v == null ? '' : String(typeof c.v === 'string' ? c.v : c.f || c.v).trim();
+            let last = '';
+            let wrong = false;
             (table ? table.rows : []).forEach(r => {
                 const [a, b, c, d] = [0, 1, 2, 3].map(i => cell(r.c[i]));
                 const key = keys[dayNorm(a)];
                 if (key) { out[key] = key === 'title' && c ? b + '|' + c : b; return; }
-                const channel = dayChannel(a);
-                if (channel && b) out.rows.push({ channel, name: b, time: c.replace(/^(\d{1,2}:\d{2}):00/, '$1'), days: dayNorm(d) });
+                if (dayNorm(a) === 'القناه') return;
+                // رابط بدل اسم المسلسل يعني أن قوقل أرجع ورقة ثانية لأن Table غير موجودة
+                if (/^https?:/.test(b)) { wrong = true; return; }
+                if (a) last = a;
+                if (last && b) out.rows.push({ channel: dayChannel(last), label: last, name: b, time: c.replace(/^(\d{1,2}:\d{2}):00/, '$1'), days: dayNorm(d) });
             });
-            return out.rows.length || out.image ? out : null;
+            return !wrong && (out.rows.length || out.image) ? out : null;
         }
         function loadDaySchedule() {
             if (daySheet) showDaySchedule(daySheet);
@@ -2132,14 +2141,17 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 const rows = d.rows.filter(r => !r.days || /يومي|كل/.test(r.days) || r.days.includes(today));
                 if (!rows.length) add(list, 'day-none', 'لا توجد مسلسلات مجدولة اليوم');
                 rows.forEach(r => {
-                    const ch = DAY_CHANNELS[r.channel];
+                    const ch = DAY_CHANNELS[r.channel] || { name: r.label, tone: '#b79cff' };
                     const row = add(list, 'day-row' + (r.time ? '' : ' day-empty'));
                     row.style.setProperty('--tone', ch.tone);
                     const src = r.time ? dayPoster(r.name) : '';
                     const thumb = add(row, 'day-thumb');
                     if (src) pic(thumb, src, '', () => thumb.replaceChildren());
                     const info = add(row, 'day-info');
-                    pic(info, channels[r.channel].logo, ch.name, e => { e.target.replaceWith(ch.name); }).className = 'day-logo ' + r.channel;
+                    const logo = (channels[r.channel] || {}).logo;
+                    const label = () => { const n = document.createElement('span'); n.className = 'day-label'; n.textContent = ch.name; return n; };
+                    if (logo) pic(info, logo, ch.name, e => e.target.replaceWith(label())).className = 'day-logo ' + r.channel;
+                    else info.appendChild(label());
                     add(info, 'day-name', r.name);
                     if (r.time) add(info, 'day-time', r.time);
                 });
