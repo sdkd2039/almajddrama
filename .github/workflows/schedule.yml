@@ -1,0 +1,35 @@
+name: تحديث الجدول اليومي
+# يقرأ منشور الجدول من تيليجرام كل 10 دقائق تقريباً، ويحفظ صورته ونصه في فرع schedule-data فقط.
+# للإيقاف: Actions ← تحديث الجدول اليومي ← Disable workflow
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/schedule.yml', '.github/scripts/schedule.py']
+permissions:
+  contents: write
+concurrency: schedule-data
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/schedule.py
+        env:
+          POST: Almajddrama/340
+      - name: حفظ الجديد فقط
+        run: |
+          if git fetch -q --depth 1 origin schedule-data; then
+            if git show FETCH_HEAD:schedule.json | cmp -s - out/schedule.json; then echo "لا جديد"; exit 0; fi
+            git worktree add -q -B schedule-data data FETCH_HEAD
+            git -C data rm -rq .
+          else
+            git worktree add -q --orphan -b schedule-data data
+          fi
+          cp out/* data/
+          git -C data add -A
+          git -C data -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "الجدول اليومي"
+          git -C data push -q origin schedule-data
