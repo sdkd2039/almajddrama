@@ -41,15 +41,16 @@
   function all(q, root) { return [].slice.call((root || document).querySelectorAll(q)); }
 
   /* ===== «قريباً» بنفس شكل صفحة غريق أول ما أضيفت ===== */
+  // لون كل قناة: ماسة برتقالي، الأطفال أخضر، العامة أزرق
+  var TONE = { masah: ['#e08a4a', '#b9652c', '212,121,58'], majdkids: ['#52c26f', '#2a8f46', '63,174,90'], almajdgeneral: ['#45a3f2', '#1f6fc0', '47,143,224'] }[here[1].toLowerCase()];
   var CSS =
     '.soon-box{width:100%;min-height:220px;box-sizing:border-box;border-radius:14px;background:var(--bg,rgba(255,255,255,.03));border:1px dashed var(--card-edge,rgba(148,163,184,.35));display:flex;align-items:center;justify-content:center}' +
     '.yt .soon-box{position:absolute;inset:0;min-height:0;height:100%}' +
     '.soon-msg{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted,#94a3b8);font-size:1.05rem;line-height:1.7;text-align:center;padding:20px;overflow-wrap:anywhere}' +
-    '.soon-badge{color:#fff8ef;background:var(--copper-grad,linear-gradient(135deg,#0ea5e9,#0369a1));padding:6px 22px;border-radius:999px;font-size:1.25rem;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:msBreathe 3s ease-in-out infinite}' +
+    '.soon-badge{color:#fff8ef;background:linear-gradient(135deg,' + TONE[0] + ',' + TONE[1] + ');padding:6px 22px;border-radius:999px;font-size:1.25rem;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:msBreathe 3s ease-in-out infinite}' +
     'a.soon-badge{text-decoration:none;animation:none}' +
     '@media (max-width:1023px){.part .soon-box{border-radius:0;border-left:0;border-right:0}}' +
-    '.ms-notice{width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 16px;padding:8px 20px;border-radius:16px;font-size:1rem;line-height:1.6;text-align:center;color:#fff;border:1px solid rgba(212,121,58,.5);background:rgba(212,121,58,.14)}' +
-    '.ms-notice.ms-blue{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.12)}' +
+    '.ms-notice{width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 16px;padding:8px 20px;border-radius:16px;font-size:1rem;line-height:1.6;text-align:center;color:#fff;border:1px solid rgba(' + TONE[2] + ',.5);background:rgba(' + TONE[2] + ',.14)}' +
     '.ms-off{display:none!important}.audio-box.ms-wait .audio-frame,.audio-box.ms-wait .expand-btn,.yt.ms-wait iframe,.yt.ms-wait video{display:none!important}' +
     '@keyframes msBreathe{0%,100%{opacity:.6}50%{opacity:1}}' +
     '@media (prefers-reduced-motion:reduce){.soon-badge{animation:none!important}}';
@@ -89,7 +90,7 @@
     var v = shared(rows, 'notice');
     if (!v || isHide(v) || !before) return;
     css();
-    before.parentNode.insertBefore(el('div', 'ms-notice' + (isDetails ? ' ms-blue' : ''), soonText(v)), before);
+    before.parentNode.insertBefore(el('div', 'ms-notice', soonText(v)), before);
   }
 
   /* ===== صفحة المشغل ===== */
