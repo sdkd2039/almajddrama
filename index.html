@@ -2060,7 +2060,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         const telegramSchedule = document.getElementById('telegramSchedule');
 
         // ===== الجدول اليومي =====
-        // ورقة Table: رابط منشور الجدول في A1، وسكربت قوقل (google/telegram.gs) يحط جنبه الصورة B1 والعنوان C1
+        // ورقة Table: العنوان A1 | رابط المنشور B1 | الصورة C1. تغيّر الرابط، وسكربت قوقل (google/telegram.gs) يعبّي الباقي
         // بديل اختياري: جدول مكتوب بالأعمدة التالية. وإذا الورقة فاضية يظهر منشور تيليجرام نفسه
         // الأعمدة: القناة | المسلسل | الوقت | الأيام (اختياري، فاضي = كل يوم)
         // القناة الجديدة تُكتب باسمها وتظهر مباشرة. خانة القناة الفاضية = نفس القناة اللي فوقها
@@ -2148,7 +2148,10 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         function parseDayPost(text) {
             const table = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).table;
             const cells = ((table && table.rows[0]) || { c: [] }).c;
-            const [link, image, body] = [0, 1, 2].map(i => cells[i] && cells[i].v != null ? String(cells[i].v).trim() : '');
+            const values = [0, 1, 2].map(i => cells[i] && cells[i].v != null ? String(cells[i].v).trim() : '');
+            const link = values.find(v => /^(https?:\/\/)?t\.me\//.test(v)) || '';
+            const image = values.find(v => v !== link && /^https:\/\//.test(v)) || '';
+            const body = values.find(v => v && v !== link && v !== image) || '';
             const m = link.match(/^(?:https?:\/\/)?t\.me\/(?:s\/)?(\w+\/\d+)/);
             return m ? { link: 'https://t.me/' + m[1], image: /^https:\/\//.test(image) ? image : '', body: body || 'جدول اليوم' } : null;
         }
