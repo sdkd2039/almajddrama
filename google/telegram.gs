@@ -1,5 +1,5 @@
 // رابط منشور الجدول في ورقة Table خانة A1، والسكربت يحط جنبه: B1 الصورة | C1 العنوان
-// يشتغل لحاله أول ما يتغير الرابط، وكل 10 دقائق عشان يلحق تعديل المنشور نفسه
+// يشتغل لحاله أول ما يتغير الرابط، وكل دقيقة عشان يلحق تعديل المنشور نفسه
 function updateTelegram(e) {
 if (e && e.range && (e.range.getSheet().getName() !== 'Table' || e.range.getRow() > 1 || e.range.getColumn() > 1)) return;
 const sh = SpreadsheetApp.getActive().getSheetByName('Table'), m = sh.getRange('A1').getDisplayValue().match(/t\.me\/(?:s\/)?(\w+\/\d+)/);
@@ -15,6 +15,6 @@ sh.getRange('B1:C1').setNumberFormat('@').setValues([[image, image ? lines.find(
 function startTelegram() {
 updateTelegram();
 ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'updateTelegram').forEach(t => ScriptApp.deleteTrigger(t));
-ScriptApp.newTrigger('updateTelegram').timeBased().everyMinutes(10).create();
+ScriptApp.newTrigger('updateTelegram').timeBased().everyMinutes(1).create();
 ScriptApp.newTrigger('updateTelegram').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
 }

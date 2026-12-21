@@ -2105,13 +2105,15 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             });
             return !wrong && (out.rows.length || out.image) ? out : null;
         }
-        function loadDaySchedule() {
-            if (daySheet) daySheet();
-            if (Date.now() - dayScheduleAt < 60000) return;
+        function loadDaySchedule(silent) {
+            if (daySheet && silent !== true) daySheet();
+            if (Date.now() - dayScheduleAt < 4500) return;
             dayScheduleAt = Date.now();
             if (!telegramSchedule.firstElementChild) telegramSchedule.innerHTML = '<div class="day-wait" role="status" aria-label="جاري تحميل الجدول"></div>';
             loadDayTable();
         }
+        // طالما تبويب الجدول مفتوح قدام الزائر، نفحص الورقة كل 5 ثواني
+        setInterval(() => { if (activeTab === 'schedule' && !document.hidden) loadDaySchedule(true); }, 5000);
         function readDayTab(tab) {
             const stop = new AbortController();
             const timer = setTimeout(() => stop.abort(), 12000);
@@ -2119,19 +2121,29 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
                 .finally(() => clearTimeout(timer));
         }
-        function loadDayTable(noPost) {
+        let dayText = '';
+        let dayDeadImage = '';
+        function loadDayTable() {
             let link = '';
             return readDayTab('Table')
                 .then(t => {
+                    if (t === dayText && daySheet) return;
+                    dayText = t;
                     const post = parseDayPost(t);
                     if (post) link = post.link;
-                    if (post && post.image && noPost !== true) { daySheet = () => showDayPost(post); return daySheet(); }
+                    if (post && post.image && post.image !== dayDeadImage) { daySheet = () => showDayPost(post); return daySheet(); }
                     const d = post ? null : parseDaySheet(t);
                     if (!d) throw new Error('empty');
                     daySheet = () => showDaySchedule(d);
                     daySheet();
                 })
-                .catch(() => { if (!daySheet && !telegramSchedule.querySelector('script, iframe')) showTelegramPost(link); });
+                .catch(e => {
+                    const empty = e && e.message === 'empty';
+                    if (empty) daySheet = null;
+                    if (daySheet || (telegramSchedule.querySelector('script, iframe') && (!empty || telegramSchedule.dataset.post === link))) return;
+                    telegramSchedule.dataset.post = link;
+                    showTelegramPost(link);
+                });
         }
         function parseDayPost(text) {
             const table = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).table;
@@ -2145,7 +2157,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             const lines = p.body.split('\n').map(x => x.trim()).filter(Boolean);
             const at = Math.max(0, lines.findIndex(x => /تشاهدون/.test(x)));
             const [title, ...date] = lines[at].split('|').map(x => x.trim());
-            const key = p.image + p.body;
+            const key = p.link + p.image + p.body;
             const old = telegramSchedule.querySelector('.day-post');
             if (old && old.dataset.key === key) return;
             const image = (parent, cls, src, alt, gone) => { const i = document.createElement('img'); i.className = cls; i.alt = alt; i.onerror = gone; i.src = src; parent.appendChild(i); };
@@ -2159,7 +2171,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             const head = add(screen, 'day-head');
             add(head, 'day-title', title);
             if (date.length) add(head, 'day-date', date.join(' '));
-            image(screen, 'day-image', p.image, p.body, () => { daySheet = null; loadDayTable(true); });
+            image(screen, 'day-image', p.image, p.body, () => { dayDeadImage = p.image; daySheet = null; loadDayTable(); });
             telegramSchedule.replaceChildren(card);
         }
         function dayItem(name) {
