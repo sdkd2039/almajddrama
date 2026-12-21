@@ -571,6 +571,7 @@
         .day-logo { display: block; object-fit: cover; }
         .day-logo.massa { width: 82px; height: 30px; }
         .day-logo.kids { width: 70px; height: 38px; }
+        .day-logo.zaman { width: 88px; height: 29px; }
         .day-logo.general { width: 52px; height: 48px; }
         .day-label { font-size: 1.1rem; line-height: 1.5; color: var(--tone); }
         .day-row.day-empty { min-height: 84px; }
@@ -2062,7 +2063,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             massa: { name: 'ماسة', tone: '#f0914f' },
             kids: { name: 'مجد للأطفال', tone: '#5fd07d' },
             general: { name: 'المجد العامة', tone: '#5fb4ff' },
-            zaman: { name: 'المجد زمان', tone: '#e9bf62' }
+            zaman: { name: 'المجد زمان', tone: '#3cc9ac', logo: '/assets/channels/zaman.webp' }
         };
         let dayScheduleAt = 0;
         let daySheet = null;
@@ -2148,7 +2149,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                     const thumb = add(row, 'day-thumb');
                     if (src) pic(thumb, src, '', () => thumb.replaceChildren());
                     const info = add(row, 'day-info');
-                    const logo = (channels[r.channel] || {}).logo;
+                    const logo = ch.logo || (channels[r.channel] || {}).logo;
                     const label = () => { const n = document.createElement('span'); n.className = 'day-label'; n.textContent = ch.name; return n; };
                     if (logo) pic(info, logo, ch.name, e => e.target.replaceWith(label())).className = 'day-logo ' + r.channel;
                     else info.appendChild(label());
