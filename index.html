@@ -550,30 +550,36 @@
             width: 100% !important;
             border: none !important;
         }
-        /* بطاقة الجدول اليومي: الصورة والنص فقط، والضغط يفتح المنشور */
-        .day-card { position: relative; display: block; width: 100%; max-width: 560px; margin: 6px 10px 24px; border-radius: 24px; text-decoration: none; color: #fff; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+        /* بطاقة الجدول اليومي: من ورقة Table، والضغط يفتح المنشور */
         .tg-responsive-wrapper:has(.day-card) { overflow: visible; }
-        .day-glow { position: absolute; inset: 18px -8px -14px; z-index: -1; border-radius: 40px; background-size: cover; background-position: center; filter: blur(34px) saturate(1.3); opacity: .5; transition: opacity .35s ease; }
-        .day-body { display: block; overflow: hidden; border-radius: 24px; background: #131f3d; border: 1px solid rgba(255,255,255,.12); transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
-        .day-body img { display: block; width: 100%; height: auto; }
-        .day-text { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 18px 22px; text-align: center; }
-        .day-title { font-size: clamp(1.2rem, 5.4vw, 1.55rem); line-height: 1.6; }
+        .day-card { display: block; width: 100%; max-width: 620px; margin: 6px 10px 24px; border-radius: 24px; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+        .day-body { display: block; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, #1a2c55, #111c3a); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.22,1,.36,1), border-color .3s ease; }
+        .day-head { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 18px 18px; text-align: center; }
+        .day-title { font-size: clamp(1.4rem, 6.4vw, 1.9rem); line-height: 1.5; }
         .day-date { font-size: 1rem; line-height: 1.6; padding: 4px 18px; border-radius: 999px; color: #cdeefb; background: rgba(7,152,206,.2); border: 1px solid rgba(121,215,243,.35); }
-        .day-line { font-size: 1rem; line-height: 1.8; color: #cbd5e1; }
-        .day-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-        .day-tags span { font-size: .98rem; line-height: 1.6; padding: 5px 16px; border-radius: 12px; background: rgba(255,255,255,.08); }
+        .day-list { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 16px; }
+        .day-row { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.06); }
+        .day-thumb { flex: 0 0 112px; height: 68px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.05); }
+        .day-thumb:empty { display: none; }
+        .day-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .day-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .day-name { font-size: clamp(1.1rem, 5vw, 1.4rem); line-height: 1.5; overflow-wrap: anywhere; }
+        .day-name.day-off { font-size: 1.05rem; color: #a9b7cd; }
+        .day-logo { height: 28px; width: auto; max-width: 90px; object-fit: contain; }
+        .day-time { flex-shrink: 0; font-size: 1.12rem; line-height: 1.4; padding: 7px 12px; border-radius: 12px; white-space: nowrap; color: #0d1730; background: var(--tone); }
+        .day-none { padding: 26px 10px; text-align: center; color: #a9b7cd; }
+        .day-image { display: block; width: 100%; height: auto; }
         .day-card:hover .day-body, .day-card:focus-visible .day-body { transform: translateY(-3px); border-color: rgba(121,215,243,.6); }
-        .day-card:hover .day-glow { opacity: .75; }
         .day-card:active .day-body { transform: scale(.985); }
         .day-card:focus-visible { outline: 3px solid #79d7f3; outline-offset: 4px; }
-        .day-wait { width: 100%; max-width: 560px; aspect-ratio: 4/5; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
+        .day-wait { width: 100%; max-width: 560px; height: 420px; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
         @keyframes dayWait { from { background-position: 120% 0; } to { background-position: -60% 0; } }
-        html[data-mode="light"] .day-body { background: #fff; border-color: #d9e3ef; }
+        html[data-mode="light"] .day-body { background: #fff; border-color: #d9e3ef; box-shadow: 0 14px 32px rgba(30,60,100,.14); }
         html[data-mode="light"] .day-card { color: #12233f; }
         html[data-mode="light"] .day-date { color: #075e80; background: #e2f4fb; border-color: #a9dcef; }
-        html[data-mode="light"] .day-line { color: #46566e; }
-        html[data-mode="light"] .day-tags span { background: #edf2f8; }
-        @media (prefers-reduced-motion: reduce) { .day-wait { animation: none; } .day-body, .day-glow { transition: none; } }
+        html[data-mode="light"] .day-row { background: #f0f4f9; }
+        html[data-mode="light"] .day-name.day-off, html[data-mode="light"] .day-none { color: #55657d; }
+        @media (prefers-reduced-motion: reduce) { .day-wait { animation: none; } .day-body { transition: none; } }
 
         .faq-section {
             width: 100%;
@@ -2042,56 +2048,101 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         const marketingContainer = document.getElementById('marketingContainer');
         const telegramSchedule = document.getElementById('telegramSchedule');
 
-        // ===== الجدول اليومي =====
-        // صورة ونص منشور تيليجرام من فرع schedule-data؛ وإذا ما توفرت يظهر منشور تيليجرام نفسه
-        const SCHEDULE_BASE = 'https://raw.githubusercontent.com/sdkd2039/almajddrama/schedule-data/';
+        // ===== الجدول اليومي: من ورقة Table في قوقل شيت =====
+        // الأعمدة: القناة | المسلسل | الوقت | الأيام (اختياري، فاضي = كل يوم)
+        // صفوف اختيارية: العنوان | نص | التاريخ — الرابط | رابط المنشور — الصورة | رابط صورة بدل القائمة
         const SCHEDULE_POST = 'Almajddrama/340';
+        const DAY_CHANNELS = {
+            massa: { name: 'ماسة', tone: '#f0914f' },
+            kids: { name: 'مجد للأطفال', tone: '#5fd07d' },
+            general: { name: 'المجد العامة', tone: '#5fb4ff' }
+        };
         let dayScheduleAt = 0;
+        let daySheet = null;
+        const dayNorm = s => String(s == null ? '' : s).replace(/[\u064b-\u0652\u0640\u200e\u200f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+        function dayChannel(v) {
+            const t = dayNorm(v);
+            if (/^(قناه )?ماسه$/.test(t)) return 'massa';
+            if (/اطفال/.test(t) || /^(قناه )?مجد$/.test(t)) return 'kids';
+            if (/^(قناه )?(المجد|العامه|المجد العامه|عامه)$/.test(t)) return 'general';
+            return '';
+        }
+        function dayToday(options) {
+            return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: 'Asia/Riyadh', ...options }).formatToParts(new Date());
+        }
+        function parseDaySheet(text) {
+            const table = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).table;
+            const out = { rows: [], title: '', link: '', image: '' };
+            const keys = { 'العنوان': 'title', 'الرابط': 'link', 'الصوره': 'image' };
+            const cell = c => !c || c.v == null ? '' : String(typeof c.v === 'string' ? c.v : c.f || c.v).trim();
+            (table ? table.rows : []).forEach(r => {
+                const [a, b, c, d] = [0, 1, 2, 3].map(i => cell(r.c[i]));
+                const key = keys[dayNorm(a)];
+                if (key) { out[key] = key === 'title' && c ? b + '|' + c : b; return; }
+                const channel = dayChannel(a);
+                if (channel && b) out.rows.push({ channel, name: b, time: c.replace(/^(\d{1,2}:\d{2}):00/, '$1'), days: dayNorm(d) });
+            });
+            return out.rows.length || out.image ? out : null;
+        }
         function loadDaySchedule() {
-            if (Date.now() - dayScheduleAt < 300000) return;
+            if (daySheet) showDaySchedule(daySheet);
+            if (Date.now() - dayScheduleAt < 60000) return;
             dayScheduleAt = Date.now();
             if (!telegramSchedule.firstElementChild) telegramSchedule.innerHTML = '<div class="day-wait" role="status" aria-label="جاري تحميل الجدول"></div>';
             const stop = new AbortController();
-            const timer = setTimeout(() => stop.abort(), 9000);
-            fetch(SCHEDULE_BASE + 'schedule.json', { cache: 'no-cache', signal: stop.signal })
-                .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-                .then(showDaySchedule)
-                .catch(() => { if (!telegramSchedule.querySelector('.day-card')) showTelegramPost(); })
+            const timer = setTimeout(() => stop.abort(), 12000);
+            fetch(`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet=Table&_=${Date.now()}`, { cache: 'no-store', signal: stop.signal })
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+                .then(t => { daySheet = parseDaySheet(t); if (!daySheet) throw new Error('empty'); showDaySchedule(daySheet); })
+                .catch(() => { if (!daySheet && !telegramSchedule.querySelector('script, iframe')) showTelegramPost(); })
                 .finally(() => clearTimeout(timer));
         }
+        function dayPoster(name) {
+            const n = dayNorm(name);
+            const all = [...allDataMap.suggestions, ...allDataMap.massa, ...allDataMap.kids, ...allDataMap.general];
+            const base = s => s.replace(/ ج ?\d+( ?- ?\d+)?$/, '');
+            const item = all.find(x => dayNorm(x.name) === n) || all.find(x => base(dayNorm(x.name)) === base(n));
+            return item && item.imgLink ? (window.majdFixImg ? window.majdFixImg(item.imgLink) : item.imgLink) : '';
+        }
         function showDaySchedule(d) {
-            if (!d || !/^schedule-[0-9a-f]+\.(jpg|png|webp)$/.test(d.image || '')) throw new Error('schedule');
             const add = (parent, cls, text) => { const n = document.createElement('span'); n.className = cls; if (text) n.textContent = text; parent.appendChild(n); return n; };
-            const img = SCHEDULE_BASE + d.image;
+            const pic = (parent, src, alt, gone) => { const i = document.createElement('img'); i.alt = alt; i.onerror = gone; i.src = src; parent.appendChild(i); return i; };
+            const part = (list, type) => (list.find(x => x.type === type) || {}).value || '';
+            const now = dayToday({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const today = dayNorm(part(now, 'weekday')).replace(/^ال/, '');
             const card = document.createElement('a');
             card.className = 'day-card';
-            card.href = /^https:\/\/t\.me\//.test(d.link || '') ? d.link : 'https://t.me/' + SCHEDULE_POST;
+            card.href = /^https:\/\/(t|telegram)\.me\//.test(d.link) ? d.link : 'https://t.me/' + SCHEDULE_POST;
             card.target = '_blank';
             card.rel = 'noopener noreferrer';
-            add(card, 'day-glow').style.backgroundImage = `url("${img}")`;
             const body = add(card, 'day-body');
-            const pic = document.createElement('img');
-            pic.alt = 'الجدول اليومي';
-            pic.onerror = showTelegramPost;
-            pic.src = img;
-            body.appendChild(pic);
-            const text = add(body, 'day-text');
-            const tags = [];
-            let first = true;
-            String(d.text || '').split('\n').forEach(line => {
-                const rest = line.replace(/#([\p{L}\p{M}\p{N}_]+)/gu, (m, t) => { tags.push(t.replace(/_/g, ' ')); return ''; })
-                    .replace(/^[^\p{L}\p{N}]+/u, '').replace(/[\s\-–—|•]+$/u, '').trim();
-                if (!rest) return;
-                if (!first) { add(text, 'day-line', rest); return; }
-                first = false;
-                const [title, ...date] = rest.split('|');
-                add(text, 'day-title', title.trim());
-                if (date.length) add(text, 'day-date', date.join('|').trim());
-            });
-            if (tags.length) { const box = add(text, 'day-tags'); tags.forEach(t => add(box, '', t)); }
-            if (!text.children.length) text.remove();
+            const head = add(body, 'day-head');
+            const [title, ...date] = (d.title || 'تشاهدون اليوم').split('|').map(x => x.trim());
+            add(head, 'day-title', title);
+            add(head, 'day-date', date.join(' ').trim() || `${part(now, 'weekday')} ${part(now, 'day')} ${part(now, 'month')} ${part(now, 'year')} هـ`);
+            if (/^https?:\/\//.test(d.image)) {
+                const im = pic(body, d.image, title, () => im.remove());
+                im.className = 'day-image';
+            } else {
+                const list = add(body, 'day-list');
+                const rows = d.rows.filter(r => !r.days || /يومي|كل/.test(r.days) || r.days.includes(today));
+                if (!rows.length) add(list, 'day-none', 'لا توجد مسلسلات مجدولة اليوم');
+                rows.forEach(r => {
+                    const ch = DAY_CHANNELS[r.channel];
+                    const row = add(list, 'day-row');
+                    row.style.setProperty('--tone', ch.tone);
+                    const src = r.time ? dayPoster(r.name) : '';
+                    const thumb = add(row, 'day-thumb');
+                    if (src) pic(thumb, src, '', () => thumb.replaceChildren());
+                    const info = add(row, 'day-info');
+                    add(info, 'day-name' + (r.time ? '' : ' day-off'), r.name);
+                    pic(info, channels[r.channel].logo, ch.name, e => { e.target.replaceWith(ch.name); }).className = 'day-logo';
+                    if (r.time) add(row, 'day-time', r.time);
+                });
+            }
             telegramSchedule.replaceChildren(card);
         }
+        // احتياط: إذا كانت الورقة فاضية أو تعذرت قراءتها يظهر منشور تيليجرام نفسه
         function showTelegramPost() {
             const w = document.createElement('script');
             w.async = true;
