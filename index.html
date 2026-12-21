@@ -2159,7 +2159,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             const add = (parent, cls, text) => { const n = document.createElement('span'); n.className = cls; if (text) n.textContent = text; parent.appendChild(n); return n; };
             const lines = p.body.split('\n').map(x => x.trim()).filter(Boolean);
             const at = Math.max(0, lines.findIndex(x => /تشاهدون/.test(x)));
-            const [title, ...date] = lines[at].split('|').map(x => x.trim());
+            // علامة اتجاه حول الشرطة عشان 12-13 تنقرأ من اليمين مثل المكتوب في الشيت
+            const [title, ...date] = lines[at].replace(/(\d)\s*([-–])\s*(?=\d)/g, '$1\u200f$2\u200f').split('|').map(x => x.trim());
             const key = p.link + p.image + p.body;
             const old = telegramSchedule.querySelector('.day-post');
             if (old && old.dataset.key === key) return;
@@ -2200,7 +2201,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             card.rel = 'noopener noreferrer';
             const body = add(card, 'day-body');
             const head = add(body, 'day-head');
-            const [title, ...date] = (d.title || 'تشاهدون اليوم').split('|').map(x => x.trim());
+            const [title, ...date] = (d.title || 'تشاهدون اليوم').replace(/(\d)\s*([-–])\s*(?=\d)/g, '$1\u200f$2\u200f').split('|').map(x => x.trim());
             add(head, 'day-title', title);
             add(head, 'day-date', date.join(' ').trim() || `${part(now, 'weekday')} ${part(now, 'day')} ${part(now, 'month')} ${part(now, 'year')} هـ`);
             if (/^https?:\/\//.test(d.image)) {
