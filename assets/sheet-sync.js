@@ -20,12 +20,14 @@
   var CACHE = 'majd_sheet_' + sheet + '_' + key;
 
   var COLS = isDetails
-    ? { link: 'الرابط', title: 'العنوان', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
+    ? { link: 'الرابط', title: 'المسلسل', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
     : { link: 'الرابط', name: 'المسلسل', label: 'الشارة', video: 'الفيديو', audio: 'الصوت', details: 'التفاصيل', notice: 'تنبيه' };
 
   /* ===== أدوات ===== */
   function norm(s) { return String(s == null ? '' : s).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
   function loose(s) { return norm(s).replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase(); }
+  // «ج1-3» و«ج3-1» نفس الاسم (الفرق من اتجاه الكتابة فقط)
+  function sameName(a, b) { function f(s) { return loose(s).replace(/(\d)-(\d)/g, function (m, x, y) { return x < y ? x + '-' + y : y + '-' + x; }); } return f(a) === f(b); }
   function digits(s) { return s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
   function isHide(v) { return /^(اخفاء|مخفي|hide)$/.test(loose(v)); }
   function isUrl(v) { return /^https?:\/\/\S+$/i.test(v); }
@@ -80,7 +82,7 @@
   // خانة مشتركة بين صفوف المسلسل: يكفي تغييرها في صف واحد
   function shared(rows, field, current) {
     var vals = rows.map(function (r) { return norm(r[field]); }).filter(Boolean);
-    return vals.filter(function (v) { return loose(v) !== loose(current || ''); })[0] || vals[0] || '';
+    return vals.filter(function (v) { return !sameName(v, current || ''); })[0] || vals[0] || '';
   }
   function notice(rows, before) {
     var old = document.querySelector('.ms-notice'); if (old) old.remove();
@@ -171,7 +173,7 @@
     return function (rows) {
       var name = shared(rows, 'name', h1Text);
       if (h1) {
-        if (name && loose(name) !== loose(h1Text)) { h1.textContent = name; document.title = name; }
+        if (name && !sameName(name, h1Text)) { h1.textContent = name; document.title = name; }
         else { h1.innerHTML = h1Html; document.title = docTitle; }
       }
       if (head) {
@@ -386,7 +388,7 @@
   // آخر نسخة محفوظة تظهر فورًا، ثم تتحدث من الشيت
   try { var saved = localStorage.getItem(CACHE); if (saved) show(JSON.parse(saved)); } catch (e) {}
 
-  var tq = "select * where lower(A) contains '" + key.replace(/['"\\]/g, '') + "'";
+  var tq = "select * where lower(B) contains '" + key.replace(/['"\\]/g, '') + "'";
   var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(sheet) + '&tq=' + encodeURIComponent(tq);
   fetch(url, { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
