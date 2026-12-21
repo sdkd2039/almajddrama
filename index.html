@@ -10,6 +10,16 @@
                 history.replaceState(null, '', l.pathname.replace(/index\.html$/i, '') + l.search + l.hash);
             }
         })();
+        // المظهر (ليلي / نهاري / تلقائي): يُطبَّق قبل رسم الصفحة حتى لا تومض
+        window.majdApplyMode = function () {
+            var m = 'dark';
+            try { m = localStorage.getItem('majd_theme') || 'dark'; } catch (e) {}
+            if (m === 'auto') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-mode', m === 'light' ? 'light' : 'dark');
+        };
+        window.majdApplyMode();
+        window.majdSchemeQuery = matchMedia('(prefers-color-scheme: light)');
+        try { window.majdSchemeQuery.addEventListener('change', window.majdApplyMode); } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شارات دراما المجد</title>
@@ -101,7 +111,7 @@
             --accent-cyan: #79d7f3;
         }
 
-        /* فرض الوضع الداكن تماماً ومنع أي تغيير في ألوان المتصفح */
+        /* الوضع الداكن هو الأساس؛ ألوان الوضع النهاري في آخر التنسيقات */
         html, body {
             background-color: var(--bg-color) !important;
             color: var(--text-color) !important;
@@ -784,6 +794,9 @@
         .set-switch::after { content:''; position:absolute; top:3px; right:3px; width:21px; height:21px; border-radius:50%; background:#fff; transition:transform .25s; box-shadow:0 1px 3px rgba(0,0,0,.4); }
         .set-row[aria-checked="true"] .set-switch { background:#0ea5e9; }
         .set-row[aria-checked="true"] .set-switch::after { transform:translateX(-19px); }
+        .set-seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:5px; margin-bottom:8px; background:#0f172a; border:1px solid rgba(255,255,255,.06); border-radius:14px; }
+        .set-seg button { min-height:44px; padding:0 4px; border:0; border-radius:10px; background:transparent; color:#94a3b8; font:inherit; font-size:.88rem; font-weight:700; display:flex; gap:7px; align-items:center; justify-content:center; cursor:pointer; }
+        .set-seg button.active { background:#0a7fae; color:#fff; }
         .set-chev { color:#64748b; font-size:.85rem; }
         .ai-dl-bar { display:block; height:5px; margin-top:8px; border-radius:5px; background:#1e293b; overflow:hidden; }
         .ai-dl-bar[hidden] { display:none; }
@@ -1502,6 +1515,61 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 @media (prefers-reduced-motion:reduce){
   .mj-toast,.btn-fav,.btn-fav *,.btn-fav::before,.mj-star,.mj-big,.mj-flash,.card.mj-leave,.mj-bump{animation:none!important;transition:none!important}
 }
+
+        /* ===== الوضع النهاري ===== (الافتراضي ليلي، ويُختار من الإعدادات؛ الإعلانات تبقى بتصميمها) */
+        html[data-mode="light"] { --bg-color:#f3f7fc; --card-bg:#ffffff; --text-color:#12233f; --text-muted:#5a6b84; --accent-cyan:#0a7fae; --accent-gold:#c98a00; }
+        html[data-mode="light"], html[data-mode="light"] body { color-scheme:light !important; }
+        html[data-mode="light"] body { background:radial-gradient(ellipse at 50% -15%, rgba(7,152,206,.18), transparent 48%),linear-gradient(180deg,#f3f7fc 0%,#e9f0f8 100%) !important; }
+        html[data-mode="light"][data-theme="green"], html[data-mode="light"][data-theme="green"] body { background:#edf7f1 radial-gradient(ellipse at 50% 12%, rgba(39,140,86,.16), transparent 58%) !important; }
+        html[data-mode="light"][data-theme="kids"], html[data-mode="light"][data-theme="kids"] body { background:#fdf2f4 radial-gradient(ellipse at 50% 12%, rgba(214,80,100,.14), transparent 58%) !important; }
+        html[data-mode="light"][data-theme="gold"], html[data-mode="light"][data-theme="gold"] body { background:#fbf6ea radial-gradient(ellipse at 50% 12%, rgba(214,165,60,.18), transparent 58%) !important; }
+        html[data-mode="light"] .logo { filter:drop-shadow(0 0 1px rgba(13,58,92,.75)); }
+        html[data-mode="light"] .settings-btn { background:#fff; border-color:#d3deeb; color:#41546f; }
+        html[data-mode="light"] .settings-btn:hover { color:#0a7fae; }
+        html[data-mode="light"] .channel-nav { background:rgba(255,255,255,.75); border-color:#d9e3ef; }
+        html[data-mode="light"] .nav-tab:not(.active) { background:#fff !important; border-color:#d9e3ef !important; color:#22344f; }
+        html[data-mode="light"] .nav-tab.active { color:#fff; }
+        html[data-mode="light"] .unified-search { background:#fff; border-color:#d3e2f0; box-shadow:0 10px 26px rgba(30,60,100,.1); }
+        html[data-mode="light"] .unified-search-title,html[data-mode="light"] .smart-panel-title { color:#12233f; }
+        html[data-mode="light"] .unified-search-title i,html[data-mode="light"] .smart-suggestion i,html[data-mode="light"] .search-history-head button,html[data-mode="light"] .smart-description-toggle,html[data-mode="light"] .smart-description-title,html[data-mode="light"] .smart-season-year-card .smart-year-season-heading,html[data-mode="light"] .smart-loading-kicker { color:#0a75a1; }
+        html[data-mode="light"] .unified-search-box,html[data-mode="light"] .search-history { background:#f4f8fc; border-color:#cbd9e8; }
+        html[data-mode="light"] .unified-search-box input,html[data-mode="light"] .search-history-row a { color:#12233f; }
+        html[data-mode="light"] .unified-search-box input::placeholder,html[data-mode="light"] .search-inline-icon,html[data-mode="light"] .search-history-head,html[data-mode="light"] .search-history-text small,html[data-mode="light"] .search-history-row a > i,html[data-mode="light"] .search-history-del { color:#5a6b84; }
+        html[data-mode="light"] .search-history-row img { background:#dfe8f2; }
+        html[data-mode="light"] .search-mode-btn:not(.active) { background:#e8f0f8; }
+        html[data-mode="light"] .smart-search-panel { background:#f7fafd; border-color:#d3e2f0; }
+        html[data-mode="light"] .smart-search-panel p,html[data-mode="light"] .voice-permission-note,html[data-mode="light"] .unified-search-hint,html[data-mode="light"] .smart-empty,html[data-mode="light"] .ai-match-description,html[data-mode="light"] .smart-year-label,html[data-mode="light"] .smart-year-missing,html[data-mode="light"] .smart-year-season { color:#4d5f79; }
+        html[data-mode="light"] .smart-suggestion { color:#12405a; background:#e6f3fa; border-color:#bcdcec; }
+        html[data-mode="light"] .smart-clear-btn { color:#41546f; background:#e4ecf5; border-color:#cbd9e8; }
+        html[data-mode="light"] .smart-run-btn:not(.is-searching) { background:#0a7fae; color:#fff; }
+        html[data-mode="light"] .ai-assistant-result { color:#12233f; background:#fff; border:1px solid #d3e2f0; }
+        html[data-mode="light"] .smart-year-card,html[data-mode="light"] .smart-description-card,html[data-mode="light"] .smart-loading-card { background:#f1f7fc; border-color:#c8deed; color:#12233f; box-shadow:none; }
+        html[data-mode="light"] .smart-year-item { background:#fff; border-color:#c8deed; }
+        html[data-mode="light"] .smart-year-heading,html[data-mode="light"] .smart-year-value,html[data-mode="light"] .smart-series-years > .smart-year-heading,html[data-mode="light"] .smart-answer-text,html[data-mode="light"] .smart-description-text,html[data-mode="light"] .ai-match-title { color:#12233f; }
+        html[data-mode="light"] .ai-match { border-color:#dde6f0; }
+        html[data-mode="light"] .ai-match a { color:#fff; background:#0a7fae; }
+        html[data-mode="light"] .ai-match-type { color:#0a5f84; background:#e0f1f9; border-color:#a9d5e8; }
+        html[data-mode="light"] .card { background:#fff !important; border-color:#d9e3ef !important; box-shadow:0 8px 20px rgba(30,60,100,.1); }
+        html[data-mode="light"] .card-img-container { background-color:#dfe8f2; }
+        html[data-mode="light"] .btn-fav { color:#1479b8 !important; }
+        html[data-mode="light"] .sort-chips button:not(.active) { background:#fff; border-color:#d3deeb; }
+        html[data-mode="light"] .pad { border-color:#d9e3ef; box-shadow:0 8px 20px rgba(30,60,100,.12); }
+        html[data-mode="light"] .pad-meta b { color:#a16a00; }
+        html[data-mode="light"] details { background:#fff; border-color:#d9e3ef; }
+        html[data-mode="light"] details[open] { box-shadow:0 8px 20px rgba(30,60,100,.1); }
+        html[data-mode="light"] .answer { color:#3b4c66; border-color:#e3eaf2; }
+        html[data-mode="light"] .site-footer .footer-rights { color:#5a6b84; border-color:#d3deeb; }
+        html[data-mode="light"] .site-footer .footer-rights-name { color:#12233f; }
+        html[data-mode="light"] .pwa-modal { background-color:#f3f7fc; border-color:#d9e3ef; box-shadow:0 -10px 25px rgba(20,40,70,.2); }
+        html[data-mode="light"] .pwa-title,html[data-mode="light"] .set-txt b,html[data-mode="light"] .pwa-details .title { color:#12233f; }
+        html[data-mode="light"] .pwa-close-box { background-color:#fff; border-color:#d3deeb; color:#41546f; }
+        html[data-mode="light"] .pwa-close-box:hover { background-color:#e4ecf5; color:#12233f; }
+        html[data-mode="light"] .set-list,html[data-mode="light"] .set-card,html[data-mode="light"] .pwa-option,html[data-mode="light"] .set-seg { background:#fff; border-color:#d9e3ef; }
+        html[data-mode="light"] .set-card { color:#12233f; }
+        html[data-mode="light"] .set-row:not([hidden]) ~ .set-row:not([hidden]) { border-color:#e3eaf2; }
+        html[data-mode="light"] .set-row:hover,html[data-mode="light"] .pwa-option:hover { background:#f1f6fb; }
+        html[data-mode="light"] .set-label,html[data-mode="light"] .set-txt small,html[data-mode="light"] .set-card small,html[data-mode="light"] .set-foot,html[data-mode="light"] .pwa-details .subtitle,html[data-mode="light"] .set-seg button:not(.active) { color:#5a6b84; }
+        html[data-mode="light"] .set-row[aria-checked="false"] .set-switch { background:#c3cfde; }
     </style>
     <script id="majd-ui-js">
 /* majd-ui.js — حركات الواجهة المشتركة | شارات دراما المجد
@@ -1795,6 +1863,10 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 data-width="100%" 
                 data-dark="1">
         </script>
+        <script>
+            // منشور الجدول يتبع المظهر المختار
+            if (document.documentElement.dataset.mode === 'light') document.querySelector('#telegramSchedule script[data-dark]').removeAttribute('data-dark');
+        </script>
     </div>
 
     <footer class="site-footer" aria-label="روابط الموقع">
@@ -1827,12 +1899,33 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             </div>
 
             <div class="set-group">
-                <div class="set-label">العرض</div>
+                <div class="set-label">المظهر والعرض</div>
+                <div class="set-seg" id="setTheme" role="group" aria-label="المظهر">
+                    <button type="button" data-set-theme="light"><i class="fa-solid fa-sun"></i> نهاري</button>
+                    <button type="button" data-set-theme="dark"><i class="fa-solid fa-moon"></i> ليلي</button>
+                    <button type="button" data-set-theme="auto"><i class="fa-solid fa-circle-half-stroke"></i> تلقائي</button>
+                </div>
                 <div class="set-list">
                     <button type="button" class="set-row" role="switch" aria-checked="false" data-setting="majd_reduce_motion">
                         <span class="set-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
                         <span class="set-txt"><b>تقليل الحركة</b><small>يوقف الحركات والتأثيرات في الصفحة ويخفف استهلاك البطارية</small></span>
                         <span class="set-switch"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="set-group">
+                <div class="set-label">البحث</div>
+                <div class="set-list">
+                    <button type="button" class="set-row" id="setSearchAuto" role="switch" aria-checked="true">
+                        <span class="set-ic" style="background:linear-gradient(135deg,#18a558,#0f766e)"><i class="fa-solid fa-circle-play"></i></span>
+                        <span class="set-txt"><b>التشغيل التلقائي من البحث</b><small>الشارة اللي تفتحها من البحث تشتغل مباشرة أول ما تفتح صفحتها</small></span>
+                        <span class="set-switch"></span>
+                    </button>
+                    <button type="button" class="set-row" id="setClearSearch">
+                        <span class="set-ic" style="background:linear-gradient(135deg,#64748b,#334155)"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                        <span class="set-txt"><b>مسح سجل البحث</b><small>حذف المسلسلات اللي بحثت عنها مؤخرًا</small></span>
+                        <i class="fa-solid fa-chevron-left set-chev"></i>
                     </button>
                 </div>
             </div>
@@ -2571,6 +2664,13 @@ async function runSmartSearch() {
             setSearchHistory([name, ...loadSearchHistory().filter(n => n !== name)]);
         }
 
+        // «التشغيل التلقائي من البحث»: علامة قصيرة العمر يقرؤها Player.html داخل صفحة المسلسل ويبدأ التشغيل
+        function markSearchAutoplay() {
+            try {
+                if (localStorage.getItem('majd_search_autoplay') !== '0') sessionStorage.setItem('majd_autoplay_from_search', String(Date.now()));
+            } catch (e) {}
+        }
+
         function renderSearchHistory() {
             let items = [];
             if (searchHistoryOpen && activeTab === 'home' && !searchInput.value.trim()) {
@@ -2610,7 +2710,7 @@ async function runSmartSearch() {
             const open = event.target.closest('[data-history-open]');
             if (event.target.closest('[data-history-clear]')) setSearchHistory([]);
             else if (del) setSearchHistory(searchHistory.filter(n => n !== del.dataset.historyDel));
-            else if (open) { saveSearchHistory(open.dataset.historyOpen); return; }
+            else if (open) { saveSearchHistory(open.dataset.historyOpen); markSearchAutoplay(); return; }
             else return;
             searchInput.focus();
             renderSearchHistory();
@@ -2620,6 +2720,7 @@ async function runSmartSearch() {
             if (!link || activeTab !== 'home' || !searchInput.value.trim()) return;
             const fav = link.closest('.card')?.querySelector('[data-favorite-name]');
             if (fav) saveSearchHistory(fav.getAttribute('data-favorite-name'));
+            markSearchAutoplay();
         });
 
         function renderContent() {
@@ -3186,6 +3287,35 @@ async function runSmartSearch() {
         const set = (k, v) => { try { v ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch (e) {} };
         const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', get('majd_reduce_motion'));
         applyMotion();
+
+        const themeSeg = document.getElementById('setTheme');
+        const paintTheme = () => {
+            let t = 'dark'; try { t = localStorage.getItem('majd_theme') || 'dark'; } catch (e) {}
+            themeSeg.querySelectorAll('[data-set-theme]').forEach((b) => {
+                b.classList.toggle('active', b.dataset.setTheme === t);
+                b.setAttribute('aria-pressed', String(b.dataset.setTheme === t));
+            });
+        };
+        paintTheme();
+        themeSeg.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-set-theme]'); if (!b) return;
+            try { localStorage.setItem('majd_theme', b.dataset.setTheme); } catch (err) {}
+            window.majdApplyMode(); paintTheme();
+        });
+        window.addEventListener('storage', (e) => { if (e.key === 'majd_theme') { window.majdApplyMode(); paintTheme(); } });
+
+        const autoRow = document.getElementById('setSearchAuto');
+        const autoOn = () => { try { return localStorage.getItem('majd_search_autoplay') !== '0'; } catch (e) { return true; } };
+        autoRow.setAttribute('aria-checked', String(autoOn()));
+        autoRow.addEventListener('click', () => {
+            try { autoOn() ? localStorage.setItem('majd_search_autoplay', '0') : localStorage.removeItem('majd_search_autoplay'); } catch (e) {}
+            autoRow.setAttribute('aria-checked', String(autoOn()));
+        });
+        document.getElementById('setClearSearch').addEventListener('click', () => {
+            const had = loadSearchHistory().length;
+            setSearchHistory([]); renderSearchHistory();
+            window.MajdUI.toast(had ? 'تم مسح سجل البحث' : 'سجل البحث فارغ');
+        });
 
         overlay.querySelectorAll('[data-setting]').forEach((row) => {
             const k = row.dataset.setting;

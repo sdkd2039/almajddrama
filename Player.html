@@ -3149,6 +3149,16 @@ function createPlayer(record) {
     }
   };
 
+  // فُتحت الصفحة من البحث و«التشغيل التلقائي من البحث» مفعّل: أول مشغل يأخذ العلامة ويبدأ.
+  // إذا منع المتصفح التشغيل بدون ضغطة يبقى زر التشغيل كالمعتاد.
+  try {
+    const at = Number(sessionStorage.getItem("majd_autoplay_from_search"));
+    if (at) {
+      sessionStorage.removeItem("majd_autoplay_from_search");
+      if (Date.now() - at < 30000) audio.play().catch(() => {});
+    }
+  } catch {}
+
   let syncFrame = 0;
   function syncLoop() {
     audio.dispatchEvent(new Event("timeupdate"));
