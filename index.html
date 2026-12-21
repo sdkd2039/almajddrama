@@ -12,8 +12,8 @@
         })();
         // المظهر (ليلي / نهاري / تلقائي): يُطبَّق قبل رسم الصفحة حتى لا تومض
         window.majdApplyMode = function () {
-            var m = 'dark';
-            try { m = localStorage.getItem('majd_theme') || 'dark'; } catch (e) {}
+            var m = 'auto';
+            try { m = localStorage.getItem('majd_theme') || 'auto'; } catch (e) {}
             if (m === 'auto') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
             document.documentElement.setAttribute('data-mode', m === 'light' ? 'light' : 'dark');
         };
@@ -1516,7 +1516,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
   .mj-toast,.btn-fav,.btn-fav *,.btn-fav::before,.mj-star,.mj-big,.mj-flash,.card.mj-leave,.mj-bump{animation:none!important;transition:none!important}
 }
 
-        /* ===== الوضع النهاري ===== (الافتراضي ليلي، ويُختار من الإعدادات؛ الإعلانات تبقى بتصميمها) */
+        /* ===== الوضع النهاري ===== (الافتراضي تلقائي حسب الجهاز، ويُختار من الإعدادات؛ الإعلانات تبقى بتصميمها) */
         html[data-mode="light"] { --bg-color:#f3f7fc; --card-bg:#ffffff; --text-color:#12233f; --text-muted:#5a6b84; --accent-cyan:#0a7fae; --accent-gold:#c98a00; }
         html[data-mode="light"], html[data-mode="light"] body { color-scheme:light !important; }
         html[data-mode="light"] body { background:radial-gradient(ellipse at 50% -15%, rgba(7,152,206,.18), transparent 48%),linear-gradient(180deg,#f3f7fc 0%,#e9f0f8 100%) !important; }
@@ -3290,7 +3290,7 @@ async function runSmartSearch() {
 
         const themeSeg = document.getElementById('setTheme');
         const paintTheme = () => {
-            let t = 'dark'; try { t = localStorage.getItem('majd_theme') || 'dark'; } catch (e) {}
+            let t = 'auto'; try { t = localStorage.getItem('majd_theme') || 'auto'; } catch (e) {}
             themeSeg.querySelectorAll('[data-set-theme]').forEach((b) => {
                 b.classList.toggle('active', b.dataset.setTheme === t);
                 b.setAttribute('aria-pressed', String(b.dataset.setTheme === t));
