@@ -20,7 +20,7 @@
   var CACHE = 'majd_sheet_' + sheet + '_' + key;
 
   var COLS = isDetails
-    ? { title: 'المسلسل', link: 'الرابط', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
+    ? { title: 'المسلسل', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
     : { name: 'المسلسل', label: 'الشارة', video: 'الفيديو', audio: 'الصوت', details: 'التفاصيل', notice: 'تنبيه' };
 
   /* ===== أدوات ===== */
@@ -359,7 +359,7 @@
     var m; try { m = decodeURIComponent(link).match(PAGE); } catch (e) { m = String(link).match(PAGE); }
     return !!m && (m[1] + '/' + m[2]).trim().toLowerCase() === key;
   }
-  // names: أسماء المسلسل المقبولة في ورقة Operator (من ورقة data، أو عنوان الصفحة)
+  // names: أسماء المسلسل المقبولة (من ورقة data، أو عناوين الصفحة نفسها)
   function parse(text, names) {
     var j = json(text);
     if (!j.table) return [];
@@ -368,7 +368,9 @@
     // اسم ورقة غير موجود يرجّع أول ورقة، وأعمدتها أقل
     if (j.table.cols.length < fields.length - 2) return [];
     // قوقل يحذف صف العناوين إذا كان عليه فلتر: الأصل ترتيب الأعمدة، وصف العناوين يصححه إن وُجد
-    fields.forEach(function (f, i) { at[f] = i; });
+    // لو بقي في details عمود الرابط القديم بعد الاسم نتجاوزه
+    var skip = isDetails && rows.some(function (r) { return r.c[1] && /\/details\/?$/.test(String(r.c[1].v)); }) ? 1 : 0;
+    fields.forEach(function (f, i) { at[f] = i ? i + skip : 0; });
     rows.some(function (r) {
       var found = {}, n = 0;
       r.c.forEach(function (c, i) {
@@ -382,7 +384,7 @@
       for (var f in at) { var c = r.c[at[f]]; o[f] = !c || c.v == null ? '' : String(typeof c.v === 'string' ? c.v : c.f || c.v); }
       return o;
     }).filter(function (o) {
-      return isDetails ? samePage(o.link) : names.some(function (n) { return sameName(n, o.name); });
+      return names.some(function (n) { return sameName(n, isDetails ? o.title : o.name); });
     });
   }
 
@@ -401,16 +403,21 @@
     return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
   }
   var mine = "lower(B) contains '" + key.replace(/['"\\]/g, '') + "'";
-  // ورقة Operator ما فيها روابط: نعرف اسم المسلسل من رابطه في ورقة data
+  // الورقتان ما فيهما روابط الصفحات: نعرف اسم المسلسل من رابطه في ورقة data
   function pageNames() {
-    var h1 = document.querySelector('.page-head h1'), title = norm(h1 && h1.textContent);
+    var titles = all('.page-head h1, .series-title').map(function (h) { return norm(h.textContent); });
     return get('data', 0, 'select A,B where ' + mine).then(function (t) {
       return json(t).table.rows.filter(function (r) { return r.c[0] && r.c[1] && samePage(String(r.c[1].v)); }).map(function (r) { return norm(r.c[0].v); });
-    }).catch(function () { return []; }).then(function (n) { return n.concat(title).filter(Boolean); });
+    }).catch(function () { return []; }).then(function (n) { return n.concat(titles).filter(Boolean); });
   }
+  var names = pageNames();
   var load = isDetails
-    ? get(sheet, 0, 'select * where ' + mine + " or B = '" + COLS.link + "'").then(function (t) { return parse(t); })
-    : Promise.all([get(sheet, 0, 'select *'), pageNames()]).then(function (a) { return parse(a[0], a[1]); });
+    ? names.then(function (n) {
+        // نطلب الصفوف القريبة من الاسم فقط بدل الورقة كاملة
+        var words = n.map(function (x) { return x.split(' ')[0].replace(/['"\\]/g, ''); }).filter(function (w, i, a) { return w && a.indexOf(w) === i; });
+        return get(sheet, 0, 'select * where ' + words.concat(COLS.title).map(function (w) { return "A contains '" + w + "'"; }).join(' or ')).then(function (t) { return parse(t, n); });
+      })
+    : Promise.all([get(sheet, 0, 'select *'), names]).then(function (a) { return parse(a[0], a[1]); });
   load
     .then(function (rows) {
       try { if (rows.length) localStorage.setItem(CACHE, JSON.stringify(rows)); else localStorage.removeItem(CACHE); } catch (e) {}
