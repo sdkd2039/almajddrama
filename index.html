@@ -579,14 +579,36 @@
         .day-empty .day-name { font-size: 1.15rem; color: #d6cbf5; text-shadow: none; }
         .day-none { padding: 26px 10px; text-align: center; color: #d6cbf5; }
         .day-image { display: block; width: 100%; height: auto; }
-        .day-post { max-width: 560px; color: var(--text-color); }
-        .day-post .day-image { border-radius: 22px; box-shadow: 0 18px 44px rgba(20,8,60,.38); }
-        .day-caption { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px 0; text-align: center; }
-        .day-post .day-title { font-size: clamp(1.35rem, 6vw, 1.8rem); }
-        .day-post .day-date { color: inherit; opacity: .72; }
-        .day-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-        .day-tag { padding: 5px 16px; border-radius: 999px; font-size: 1.1rem; line-height: 1.5; color: #fff; background: #4a25a8; }
-        .day-post:active { transform: scale(.985); }
+        /* منشور القناة: شاشة سينما، ضوؤها من ألوان الصورة نفسها، وتحتها بوسترات المسلسلات */
+        .day-post { position: relative; width: 100%; max-width: 600px; margin: 0 6px 24px; color: var(--text-color); isolation: isolate; }
+        #telegramSchedule { overflow: visible; }
+        .day-glow { position: absolute; z-index: -1; top: 9%; left: 1%; width: 98%; height: 82%; object-fit: cover; filter: blur(48px) saturate(1.8) brightness(1.25); pointer-events: none; animation: dayGlow 6s ease-in-out infinite alternate; }
+        @keyframes dayGlow { from { opacity: .55; } to { opacity: .95; } }
+        .day-screen { display: block; color: inherit; text-decoration: none; border-radius: 24px; transition: transform .35s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color: transparent; }
+        .day-screen:active { transform: scale(.98); }
+        .day-screen:focus-visible, .day-tile:focus-visible { outline: 3px solid #b79cff; outline-offset: 5px; }
+        .day-screen .day-head { padding: 0 10px 18px; gap: 2px; }
+        .day-post .day-title { font-size: clamp(1.75rem, 8.2vw, 2.6rem); line-height: 1.4; text-wrap: balance; }
+        .day-post .day-date { font-size: 1.15rem; color: inherit; opacity: .8; }
+        .day-screen .day-image { border-radius: 24px; box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 24px 50px rgba(12,4,46,.5); }
+        .day-tiles { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+        .day-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2.1; }
+        .day-tile { position: relative; display: flex; align-items: flex-end; aspect-ratio: 1.06; padding: 12px 14px; border-radius: 20px; overflow: hidden; isolation: isolate; color: #fff; text-decoration: none; background: linear-gradient(160deg, #4b27ab, #1b0d4d); box-shadow: 0 14px 30px rgba(12,4,46,.4); transition: transform .3s cubic-bezier(.22,1,.36,1); -webkit-tap-highlight-color: transparent; }
+        .day-tile .day-cover { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+        .day-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 38%, color-mix(in srgb, var(--tone, #7a4be0) 35%, #0d0530) 100%); }
+        .day-tile:active { transform: scale(.96); }
+        .day-tile .day-info { width: 100%; gap: 4px; }
+        .day-tile .day-name { font-size: clamp(1.25rem, 5.6vw, 1.7rem); }
+        @media (min-width: 900px) {
+            .day-post { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0 22px; max-width: 980px; }
+            .day-post .day-screen { display: contents; }
+            .day-screen .day-head { grid-column: 1 / -1; padding-bottom: 24px; }
+            .day-post .day-screen .day-image { align-self: start; }
+            .day-tiles { grid-template-columns: minmax(0, 1fr); margin: 0; grid-auto-rows: 1fr; }
+            .day-tile, .day-tiles > :last-child:nth-child(odd) { aspect-ratio: auto; min-height: 150px; }
+        }
+        @media (hover: hover) { .day-screen:hover, .day-tile:hover { transform: translateY(-4px); } }
+        @media (prefers-reduced-motion: reduce) { .day-glow { animation: none; opacity: .7; } .day-screen, .day-tile { transition: none; } }
         @media (min-width: 640px) { .day-row { min-height: 176px; padding: 18px 24px; } }
         .day-card:hover .day-body, .day-card:focus-visible .day-body { transform: translateY(-3px); }
         .day-card:active .day-body { transform: scale(.985); }
@@ -2139,38 +2161,53 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         }
         function showDayPost(p) {
             const add = (parent, cls, text) => { const n = document.createElement('span'); n.className = cls; if (text) n.textContent = text; parent.appendChild(n); return n; };
-            const old = telegramSchedule.querySelector('.day-post');
-            if (old && old.dataset.key === p.image + p.body) return;
             const lines = p.body.split('\n').map(x => x.trim()).filter(Boolean);
             const at = Math.max(0, lines.findIndex(x => /تشاهدون/.test(x)));
             const [title, ...date] = lines[at].split('|').map(x => x.trim());
-            const card = document.createElement('a');
-            card.className = 'day-card day-post';
-            card.dataset.key = p.image + p.body;
-            card.href = p.link;
-            card.target = '_blank';
-            card.rel = 'noopener noreferrer';
-            const im = document.createElement('img');
-            im.className = 'day-image';
-            im.alt = p.body;
-            im.onerror = () => { daySheet = null; loadDayTable(); };
-            im.src = p.image;
-            card.appendChild(im);
-            const text = add(card, 'day-caption');
-            add(text, 'day-title', title);
-            if (date.length) add(text, 'day-date', date.join(' '));
-            const tags = p.body.match(/#[^\s#]+/g) || [];
-            if (tags.length) {
-                const list = add(text, 'day-tags');
-                tags.forEach(t => add(list, 'day-tag', t.slice(1).replace(/_/g, ' ')));
+            const names = [...new Set((p.body.match(/#[^\s#]+/g) || []).map(t => t.slice(1).replace(/_/g, ' ')))];
+            const items = names.map(name => ({ name, item: dayItem(name) || {} }));
+            const key = p.image + p.body + items.filter(x => x.item.name).length;
+            const old = telegramSchedule.querySelector('.day-post');
+            if (old && old.dataset.key === key) return;
+            const image = (parent, cls, src, alt, gone) => { const i = document.createElement('img'); i.className = cls; i.alt = alt; i.onerror = gone; i.src = src; parent.appendChild(i); };
+            const link = (parent, cls, href) => { const n = document.createElement('a'); n.className = cls; n.href = href; parent.appendChild(n); return n; };
+            const card = document.createElement('div');
+            card.className = 'day-post';
+            card.dataset.key = key;
+            image(card, 'day-glow', p.image, '', e => e.target.remove());
+            const screen = link(card, 'day-screen', p.link);
+            screen.target = '_blank';
+            screen.rel = 'noopener noreferrer';
+            const head = add(screen, 'day-head');
+            add(head, 'day-title', title);
+            if (date.length) add(head, 'day-date', date.join(' '));
+            image(screen, 'day-image', p.image, p.body, () => { daySheet = null; loadDayTable(); });
+            if (items.length) {
+                const list = document.createElement('div');
+                list.className = 'day-tiles';
+                card.appendChild(list);
+                items.forEach(({ name, item }) => {
+                    const page = /^(https?:\/\/|\/)/.test(item.watchLink || '') ? item.watchLink : '';
+                    const tile = page ? link(list, 'day-tile', page) : add(list, 'day-tile');
+                    const channel = /\/Masah\//i.test(page) ? 'massa' : /\/Majdkids\//i.test(page) ? 'kids' : /\/AlmajdGeneral\//i.test(page) ? 'general' : '';
+                    if (channel) tile.style.setProperty('--tone', DAY_CHANNELS[channel].tone);
+                    const src = dayPoster(name);
+                    if (src) image(tile, 'day-cover', src, '', e => e.target.remove());
+                    const info = add(tile, 'day-info');
+                    if (channel) image(info, 'day-logo ' + channel, channels[channel].logo, DAY_CHANNELS[channel].name, e => e.target.remove());
+                    add(info, 'day-name', name);
+                });
             }
             telegramSchedule.replaceChildren(card);
         }
-        function dayPoster(name) {
+        function dayItem(name) {
             const n = dayNorm(name);
             const all = [...allDataMap.suggestions, ...allDataMap.massa, ...allDataMap.kids, ...allDataMap.general];
             const base = s => s.replace(/ ج ?\d+( ?- ?\d+)?$/, '');
-            const item = all.find(x => dayNorm(x.name) === n) || all.find(x => base(dayNorm(x.name)) === base(n));
+            return all.find(x => dayNorm(x.name) === n) || all.find(x => base(dayNorm(x.name)) === base(n));
+        }
+        function dayPoster(name) {
+            const item = dayItem(name);
             return item && item.imgLink ? (window.majdFixImg ? window.majdFixImg(item.imgLink) : item.imgLink) : '';
         }
         function showDaySchedule(d) {
@@ -2741,6 +2778,7 @@ async function runSmartSearch() {
                     })).filter(item => item.name !== '' && item.name !== 'اسم المسلسل');
 
                     allDataMap[key] = key !== 'suggestions' ? rows.reverse() : rows;
+                    if (daySheet && activeTab === 'schedule') daySheet(); // البوسترات وصلت بعد الجدول
                     sheetLoadState[key] = 'loaded';
                 } catch (err) {
                     console.error(`Error loading Google Sheet tab "${channels[key].sheetName}":`, err);

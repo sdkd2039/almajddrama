@@ -16,7 +16,7 @@ sh.getRange(1, 1, rows.length, 4).setNumberFormat('@').setValues(rows);
 if (last > rows.length) sh.getRange(rows.length + 1, 1, last - rows.length, 4).clearContent();
 }
 // شغّلها مرة وحدة: تعبّي الورقة وتخلي التحديث كل 10 دقائق
-function start() {
+function startTelegram() {
 updateTelegram();
 ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'updateTelegram').forEach(t => ScriptApp.deleteTrigger(t));
 ScriptApp.newTrigger('updateTelegram').timeBased().everyMinutes(10).create();
