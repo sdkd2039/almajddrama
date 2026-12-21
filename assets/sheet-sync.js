@@ -21,7 +21,7 @@
 
   var COLS = isDetails
     ? { link: 'الرابط', title: 'المسلسل', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
-    : { link: 'الرابط', name: 'المسلسل', label: 'الشارة', video: 'الفيديو', audio: 'الصوت', details: 'التفاصيل', notice: 'تنبيه' };
+    : { name: 'المسلسل', label: 'الشارة', video: 'الفيديو', audio: 'الصوت', details: 'التفاصيل', notice: 'تنبيه' };
 
   /* ===== أدوات ===== */
   function norm(s) { return String(s == null ? '' : s).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -94,8 +94,7 @@
 
   /* ===== صفحة المشغل ===== */
   function operator() {
-    var h1 = document.querySelector('.page-head h1'), head = document.querySelector('.page-head');
-    var h1Html = h1 ? h1.innerHTML : '', h1Text = norm(h1 && h1.textContent), docTitle = document.title;
+    var head = document.querySelector('.page-head');
     var btn = document.querySelector('.details-btn'), btnHref = btn ? btn.getAttribute('href') : '';
     var slots = all('.audio-box').map(function (box) {
       var part = box.closest('.part'), shara = box.closest('.shara'), root = shara || part || box.parentNode;
@@ -171,11 +170,6 @@
     }
 
     return function (rows) {
-      var name = shared(rows, 'name', h1Text);
-      if (h1) {
-        if (name && !sameName(name, h1Text)) { h1.textContent = name; document.title = name; }
-        else { h1.innerHTML = h1Html; document.title = docTitle; }
-      }
       if (head) {
         var d = asUrl(shared(rows, 'details', btnHref));
         if (!btn && isUrl(d)) {
@@ -360,21 +354,26 @@
   }
 
   /* ===== القراءة من قوقل شيت ===== */
-  function parse(text) {
-    var j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  function json(text) { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); }
+  function samePage(link) {
+    var m; try { m = decodeURIComponent(link).match(PAGE); } catch (e) { m = String(link).match(PAGE); }
+    return !!m && (m[1] + '/' + m[2]).trim().toLowerCase() === key;
+  }
+  // names: أسماء المسلسل المقبولة في ورقة Operator (من ورقة data، أو عنوان الصفحة)
+  function parse(text, names) {
+    var j = json(text);
     if (!j.table) return [];
     var at = {};
     j.table.cols.forEach(function (c, i) {
       for (var f in COLS) if (at[f] === undefined && loose(c.label) === loose(COLS[f])) at[f] = i;
     });
-    if (at.link === undefined) return [];
+    if (isDetails ? at.link === undefined : at.name === undefined || at.label === undefined) return [];
     return j.table.rows.map(function (r) {
       var o = {};
       for (var f in at) { var c = r.c[at[f]]; o[f] = !c || c.v == null ? '' : String(typeof c.v === 'string' ? c.v : c.f || c.v); }
       return o;
     }).filter(function (o) {
-      var m; try { m = decodeURIComponent(o.link).match(PAGE); } catch (e) { m = o.link.match(PAGE); }
-      return m && (m[1] + '/' + m[2]).trim().toLowerCase() === key;
+      return isDetails ? samePage(o.link) : names.some(function (n) { return sameName(n, o.name); });
     });
   }
 
@@ -388,12 +387,23 @@
   // آخر نسخة محفوظة تظهر فورًا، ثم تتحدث من الشيت
   try { var saved = localStorage.getItem(CACHE); if (saved) show(JSON.parse(saved)); } catch (e) {}
 
-  var tq = "select * where lower(B) contains '" + key.replace(/['"\\]/g, '') + "'";
-  var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(sheet) + '&tq=' + encodeURIComponent(tq);
-  fetch(url, { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (t) {
-      var rows = parse(t);
+  function get(tab, headers, tq) {
+    var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&headers=' + headers + '&sheet=' + encodeURIComponent(tab) + '&tq=' + encodeURIComponent(tq);
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+  }
+  var mine = "lower(B) contains '" + key.replace(/['"\\]/g, '') + "'";
+  // ورقة Operator ما فيها روابط: نعرف اسم المسلسل من رابطه في ورقة data
+  function pageNames() {
+    var h1 = document.querySelector('.page-head h1'), title = norm(h1 && h1.textContent);
+    return get('data', 0, 'select A,B where ' + mine).then(function (t) {
+      return json(t).table.rows.filter(function (r) { return r.c[0] && r.c[1] && samePage(String(r.c[1].v)); }).map(function (r) { return norm(r.c[0].v); });
+    }).catch(function () { return []; }).then(function (n) { return n.concat(title).filter(Boolean); });
+  }
+  var load = isDetails
+    ? get(sheet, 1, 'select * where ' + mine).then(function (t) { return parse(t); })
+    : Promise.all([get(sheet, 1, 'select *'), pageNames()]).then(function (a) { return parse(a[0], a[1]); });
+  load
+    .then(function (rows) {
       try { if (rows.length) localStorage.setItem(CACHE, JSON.stringify(rows)); else localStorage.removeItem(CACHE); } catch (e) {}
       show(rows);
     })
