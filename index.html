@@ -1322,6 +1322,27 @@
         .smart-run-btn { flex:1; background:#d7e8f5; color:#10213c; }
         .smart-close-btn { padding:0 17px; background:rgba(255,255,255,.10); color:#eaf8ff; border:1px solid rgba(255,255,255,.16); }
         .voice-permission-note { margin-top:10px; color:#bfeaff; font-size:.78rem; line-height:1.7; }
+        /* سجل البحث */
+        .search-history { margin-top:10px; padding:6px 0; border-radius:14px; overflow:hidden;
+            background:#0e1b33; border:1px solid rgba(215,232,245,.2); animation:searchHistoryIn .18s ease both; }
+        .search-history[hidden] { display:none !important; }
+        @keyframes searchHistoryIn { from { opacity:0; transform:translateY(-6px); } }
+        @media(prefers-reduced-motion:reduce) { .search-history { animation:none; } }
+        .search-history-head { display:flex; justify-content:space-between; align-items:center;
+            padding:4px 14px; color:#a9bed4; font-size:.82rem; }
+        .search-history-head button { min-height:36px; border:0; background:transparent; color:#79d7f3; font-size:.82rem; cursor:pointer; }
+        .search-history-row { display:flex; align-items:center; padding-left:6px; }
+        .search-history-row:hover,.search-history-row:focus-within { background:rgba(121,215,243,.09); }
+        .search-history-row a { flex:1; min-width:0; display:flex; align-items:center; gap:12px;
+            padding:8px 14px 8px 4px; color:#fff; text-decoration:none; }
+        .search-history-row a > i { flex:none; color:#a9bed4; }
+        .search-history-text { flex:1; min-width:0; }
+        .search-history-text b,.search-history-text small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .search-history-text b { font-size:.95rem; }
+        .search-history-text small { margin-top:2px; color:#a9bed4; font-size:.76rem; }
+        .search-history-row img { flex:none; width:76px; aspect-ratio:16/9; object-fit:cover; border-radius:9px; background:#1d3155; }
+        .search-history-del { flex:none; width:40px; height:40px; border:0; border-radius:50%;
+            background:transparent; color:#a9bed4; font-size:.9rem; cursor:pointer; }
         .search-inline-icon { color:#a9bed4; padding:0 8px; }
         @media(max-width:600px) { .smart-search-panel { padding:12px; } }
 
@@ -1684,6 +1705,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 <input type="search" id="searchInput" placeholder="اكتب اسم المسلسل وستظهر النتائج تلقائياً..." autocomplete="off" aria-label="بحث فوري باسم المسلسل">
                 <i class="fa-solid fa-magnifying-glass search-inline-icon"></i>
             </div>
+            <div class="search-history" id="searchHistory" hidden></div>
         </div>
         <div class="smart-search-panel" id="smartSearchPanel" hidden>
             <div class="smart-panel-title">محادثة شارات دراما المجد</div>
@@ -2527,7 +2549,81 @@ async function runSmartSearch() {
                 </div>`;
         }
 
+        /* سجل البحث: يحفظ المسلسلات التي فُتحت من نتائج البحث ويعرضها عند الضغط على حقل البحث الفارغ في الرئيسية */
+        const searchHistoryBox = document.getElementById('searchHistory');
+        const SEARCH_HISTORY_KEY = 'majd_search_history';
+        const SEARCH_HISTORY_MAX = 12;
+        let searchHistoryOpen = false;
+
+        function loadSearchHistory() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]');
+                return Array.isArray(saved) ? saved.filter(name => typeof name === 'string') : [];
+            } catch (e) { return []; }
+        }
+        let searchHistory = loadSearchHistory();
+
+        function setSearchHistory(names) {
+            searchHistory = names.slice(0, SEARCH_HISTORY_MAX);
+            try { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory)); } catch (e) {}
+        }
+        function saveSearchHistory(name) {
+            setSearchHistory([name, ...loadSearchHistory().filter(n => n !== name)]);
+        }
+
+        function renderSearchHistory() {
+            let items = [];
+            if (searchHistoryOpen && activeTab === 'home' && !searchInput.value.trim()) {
+                const all = [...allDataMap.general, ...allDataMap.kids, ...allDataMap.massa, ...allDataMap.suggestions];
+                items = searchHistory.map(name => all.find(item => item.name.trim() === name)).filter(Boolean);
+            }
+            searchHistoryBox.hidden = !items.length;
+            searchHistoryBox.innerHTML = !items.length ? '' :
+                '<div class="search-history-head"><span>عمليات البحث الأخيرة</span><button type="button" data-history-clear>مسح الكل</button></div>' +
+                items.map(item => {
+                    const name = escapeCardHtml(item.name.trim());
+                    const img = item.imgLink && item.imgLink !== '-' ? `<img src="${escapeCardHtml(item.imgLink)}" alt="" loading="lazy">` : '';
+                    const label = channelLabel(item.origin);
+                    return `<div class="search-history-row">
+                        <a href="${escapeCardHtml(item.watchLink)}"${linkTargetAttr(item.watchLink)} data-history-open="${name}">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span class="search-history-text"><b>${name}</b>${label ? `<small>${label}</small>` : ''}</span>${img}
+                        </a>
+                        <button type="button" class="search-history-del" data-history-del="${name}" aria-label="حذف ${name} من السجل"><i class="fa-solid fa-xmark"></i></button>
+                    </div>`;
+                }).join('');
+        }
+
+        function openSearchHistory() { searchHistoryOpen = true; renderSearchHistory(); }
+        function closeSearchHistory() { searchHistoryOpen = false; renderSearchHistory(); }
+
+        searchInput.addEventListener('focus', openSearchHistory);
+        searchInput.addEventListener('click', openSearchHistory);
+        searchInput.addEventListener('keydown', event => { if (event.key === 'Escape') closeSearchHistory(); });
+        normalSearchMode.addEventListener('focusout', () => setTimeout(() => {
+            if (!normalSearchMode.contains(document.activeElement)) closeSearchHistory();
+        }, 150));
+        // الضغط داخل السجل لا يسحب التركيز من الحقل حتى لا يختفي قبل الاختيار
+        searchHistoryBox.addEventListener('mousedown', event => event.preventDefault());
+        searchHistoryBox.addEventListener('click', event => {
+            const del = event.target.closest('[data-history-del]');
+            const open = event.target.closest('[data-history-open]');
+            if (event.target.closest('[data-history-clear]')) setSearchHistory([]);
+            else if (del) setSearchHistory(searchHistory.filter(n => n !== del.dataset.historyDel));
+            else if (open) { saveSearchHistory(open.dataset.historyOpen); return; }
+            else return;
+            searchInput.focus();
+            renderSearchHistory();
+        });
+        seriesGrid.addEventListener('click', event => {
+            const link = event.target.closest('.btn-watch');
+            if (!link || activeTab !== 'home' || !searchInput.value.trim()) return;
+            const fav = link.closest('.card')?.querySelector('[data-favorite-name]');
+            if (fav) saveSearchHistory(fav.getAttribute('data-favorite-name'));
+        });
+
         function renderContent() {
+            renderSearchHistory();
             favorites = loadFavorites();
             seriesGrid.innerHTML = '';
             const normalizeSearch = value => String(value || '').toLowerCase()
@@ -2698,6 +2794,7 @@ async function runSmartSearch() {
                 : 'شعار دراما المجد';
             searchInput.value = '';
             if (tabName === 'home') setHomeSearchMode('normal');
+            searchHistoryOpen = false; // الانتقال للرئيسية يركّز الحقل تلقائياً؛ السجل يظهر عند الضغط عليه فقط
             renderContent();
         }
 
