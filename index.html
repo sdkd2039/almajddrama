@@ -816,7 +816,7 @@
         .sort-chips button:hover { background:rgba(255,255,255,.16); }
         .sort-chips button.active { background:var(--text-color); color:var(--bg-color); border-color:var(--text-color); }
         .settings-btn i { transition:transform .5s; } .settings-btn:hover i { transform:rotate(90deg); }
-        .set-modal { max-height:86vh; overflow-y:auto; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+        .set-modal { max-height:86vh; max-height:86dvh; overflow-y:auto; overscroll-behavior:contain; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
         .set-group { margin-bottom:18px; }
         .set-label { font-size:.78rem; font-weight:700; color:#94a3b8; margin:0 4px 8px; letter-spacing:.2px; }
         .set-list { background:#0f172a; border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden; }
@@ -857,6 +857,8 @@
             left: 0;
             width: 100%;
             height: 100%;
+            height: 100dvh;
+            overscroll-behavior: contain;
             background: rgba(15, 23, 42, 0.75);
             backdrop-filter: blur(4px);
             display: none;
@@ -865,9 +867,25 @@
             z-index: 9999;
         }
 
+        /* امتداد تحت اللوحة: يغطي الفراغ إذا اختفى شريط المتصفح وكبرت الشاشة */
+        .pwa-modal-overlay::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 100%;
+            max-width: 480px;
+            height: 160px;
+            transform: translateX(-50%);
+            background: #1e293b;
+        }
+        html[data-mode="light"] .pwa-modal-overlay::after { background: #f3f7fc; }
+        /* الصفحة ما تتحرك وراء اللوحة وهي مفتوحة */
+        html:has(.pwa-modal-overlay[style*="flex"]) { overflow: hidden; }
+
         .pwa-modal {
             background-color: #1e293b;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 0;
             width: 100%;
             max-width: 480px;
             border-top-left-radius: 20px;
