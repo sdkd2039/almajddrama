@@ -20,7 +20,7 @@
   var CACHE = 'majd_sheet_' + sheet + '_' + key;
 
   var COLS = isDetails
-    ? { link: 'الرابط', title: 'المسلسل', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
+    ? { title: 'المسلسل', link: 'الرابط', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
     : { name: 'المسلسل', label: 'الشارة', video: 'الفيديو', audio: 'الصوت', details: 'التفاصيل', notice: 'تنبيه' };
 
   /* ===== أدوات ===== */
@@ -364,11 +364,20 @@
     var j = json(text);
     if (!j.table) return [];
     var at = {};
-    j.table.cols.forEach(function (c, i) {
-      for (var f in COLS) if (at[f] === undefined && loose(c.label) === loose(COLS[f])) at[f] = i;
+    var fields = Object.keys(COLS), rows = j.table.rows;
+    // اسم ورقة غير موجود يرجّع أول ورقة، وأعمدتها أقل
+    if (j.table.cols.length < fields.length - 2) return [];
+    // قوقل يحذف صف العناوين إذا كان عليه فلتر: الأصل ترتيب الأعمدة، وصف العناوين يصححه إن وُجد
+    fields.forEach(function (f, i) { at[f] = i; });
+    rows.some(function (r) {
+      var found = {}, n = 0;
+      r.c.forEach(function (c, i) {
+        for (var f in COLS) if (c && found[f] === undefined && loose(c.v) === loose(COLS[f])) { found[f] = i; n++; }
+      });
+      if (n < 4) return false;
+      at = found; return true;
     });
-    if (isDetails ? at.link === undefined : at.name === undefined || at.label === undefined) return [];
-    return j.table.rows.map(function (r) {
+    return rows.map(function (r) {
       var o = {};
       for (var f in at) { var c = r.c[at[f]]; o[f] = !c || c.v == null ? '' : String(typeof c.v === 'string' ? c.v : c.f || c.v); }
       return o;
@@ -400,8 +409,8 @@
     }).catch(function () { return []; }).then(function (n) { return n.concat(title).filter(Boolean); });
   }
   var load = isDetails
-    ? get(sheet, 1, 'select * where ' + mine).then(function (t) { return parse(t); })
-    : Promise.all([get(sheet, 1, 'select *'), pageNames()]).then(function (a) { return parse(a[0], a[1]); });
+    ? get(sheet, 0, 'select * where ' + mine + " or B = '" + COLS.link + "'").then(function (t) { return parse(t); })
+    : Promise.all([get(sheet, 0, 'select *'), pageNames()]).then(function (a) { return parse(a[0], a[1]); });
   load
     .then(function (rows) {
       try { if (rows.length) localStorage.setItem(CACHE, JSON.stringify(rows)); else localStorage.removeItem(CACHE); } catch (e) {}
