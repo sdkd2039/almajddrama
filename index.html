@@ -1793,12 +1793,6 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     cursor: grab;
 }
 .update-notice.dragging { transition: none; cursor: grabbing; }
-.update-notice { cursor: pointer; }
-.card.notice-target { animation: noticeTargetPulse 1.4s ease-in-out 3; position: relative; z-index: 2; }
-@keyframes noticeTargetPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(212,160,58,0); transform: scale(1); }
-    50% { box-shadow: 0 0 0 4px rgba(212,160,58,.85), 0 10px 30px rgba(212,160,58,.35); transform: scale(1.03); }
-}
 @media (prefers-color-scheme: dark) {
     .update-notice { background: #242424; color: #fff; border-color: #383838; }
     .update-notice .notice-icon { background: #303e56; color: #8db5ff; }
@@ -2134,7 +2128,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         }
         // طالما تبويب الجدول مفتوح قدام الزائر، نفحص الورقة كل 5 ثواني
         setInterval(() => { if (activeTab === 'schedule' && !document.hidden) loadDaySchedule(true); }, 5000);
-        document.addEventListener('visibilitychange', () => { if (activeTab === 'schedule' && !document.hidden) loadDaySchedule(true); });
+        document.addEventListener('visibilitychange', () => { if (activeTab === 'schedule' && !document.hidden) { dayTouched = Date.now(); loadDaySchedule(true); } });
         function readDayTab(tab) {
             const stop = new AbortController();
             const timer = setTimeout(() => stop.abort(), 12000);
@@ -2145,9 +2139,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         let dayText = '';
         let dayLiveUrl = '';
         let dayLiveAt = 0;
-        let dayLiveBusy = false;
+        let dayLiveBusy = 0;
         function loadDayTable() {
-            if (dayLiveUrl) loadDayLive();
             return readDayTab('Table')
                 .then(t => {
                     if (t === dayText && daySheet) return;
@@ -2164,23 +2157,41 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
                 })
                 .catch(() => { if (!daySheet) showDayNone(); });
         }
-        // المنشور من تليجرام مباشرة: أي تعديل في النص أو الصورة يظهر خلال ثواني
+        // المنشور من تليجرام مباشرة: طلب جديد كل ثانية ونصف، فالتعديل يظهر عادةً في أقل من 3 ثواني
+        // إذا تُركت الصفحة 10 دقائق بدون لمس تهدأ إلى 5 ثواني، وترجع سريعة مع أول لمسة
+        let dayAsk = 0;
+        let dayGot = 0;
+        let dayFails = 0;
+        let dayTouched = Date.now();
+        let dayAskedAt = 0;
+        ['pointerdown', 'scroll', 'keydown'].forEach(e => addEventListener(e, () => { dayTouched = Date.now(); }, { passive: true }));
+        setInterval(() => {
+            if (!dayLiveUrl || activeTab !== 'schedule' || document.hidden) return;
+            const slow = dayFails > 2 || Date.now() - dayTouched > 600000;
+            if (Date.now() - dayAskedAt >= (slow ? 5000 : 1400)) loadDayLive();
+        }, 500);
         function loadDayLive() {
-            if (dayLiveBusy) return;
-            dayLiveBusy = true;
+            if (dayLiveBusy > 2) return;
+            dayLiveBusy++;
+            dayAskedAt = Date.now();
+            const turn = ++dayAsk;
             const stop = new AbortController();
-            const timer = setTimeout(() => stop.abort(), 15000);
+            const timer = setTimeout(() => stop.abort(), 12000);
             fetch(`${dayLiveUrl}?schedule=1&_=${Date.now()}`, { cache: 'no-store', signal: stop.signal })
                 .then(r => r.json())
                 .then(p => {
-                    if (!p.ok || !dayLiveUrl || !/^https:\/\/t\.me\/\w+\/\d+$/.test(p.link)) return;
+                    if (!p.ok || !/^https:\/\/t\.me\/\w+\/\d+$/.test(p.link)) throw new Error('live');
+                    dayFails = 0;
+                    // رد متأخر من طلب أقدم ما يرجّع النسخة القديمة
+                    if (turn < dayGot || !dayLiveUrl) return;
+                    dayGot = turn;
                     dayLiveAt = Date.now();
                     const post = { link: p.link, image: /^https:\/\//.test(p.image) ? p.image : '', body: p.text || 'جدول اليوم' };
                     daySheet = () => showDayPost(post);
                     if (activeTab === 'schedule') daySheet();
                 })
-                .catch(() => {})
-                .finally(() => { clearTimeout(timer); dayLiveBusy = false; });
+                .catch(() => { dayFails++; })
+                .finally(() => { clearTimeout(timer); dayLiveBusy--; });
         }
         function parseDayPost(text) {
             const table = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)).table;
@@ -3284,20 +3295,18 @@ async function runSmartSearch() {
             pwaModalOverlay.style.display = 'none';
         });
     </script>
-<!-- إشعار غريق: يظهر حتى 15 ديسمبر 2026 الساعة 9:30 مساءً (بتوقيت السعودية)، والضغط عليه يفتح بطاقة غريق في ماسة -->
-<div class="update-notice" id="updateNotice" role="button" tabindex="0" aria-label="غريق متوفر الآن — افتح المسلسل في ماسة">
+<!-- إشعار الشعار الجديد: يظهر حتى بداية يوم 8 شعبان 1448 هـ (16 يناير 2027) بتوقيت السعودية -->
+<div class="update-notice" id="updateNotice" role="status">
     <div class="notice-icon"><img src="/favicon-96.png" alt="شعار دراما المجد"></div>
     <div class="notice-content">
-        <div class="notice-title">غَرِيق وَالْمَرْسَى غَرَق 🌊</div>
-        <div class="notice-text">متوفر الآن في الموقع، اضغط على هذا الإشعار</div>
+        <div class="notice-title">شعار الموقع على وشك الإنتهاء</div>
+        <div class="notice-text">لمسات أخيرة على الشعار الجديد<br>وانطلاقته بإذن الله في 8 شعبان 1448 هـ.</div>
     </div>
 </div>
 <script>
 (function () {
-    // وقت انتهاء الإشعار: 15 ديسمبر 2026 الساعة 9:30 مساءً بتوقيت السعودية
-    var NOTICE_END = new Date('2026-12-15T21:30:00+03:00').getTime();
-    var CLOSED_KEY = 'ghareeqNoticeClosed';
-    var SERIES_NAME = 'غريق';
+    var NOTICE_END = new Date('2027-01-16T00:00:00+03:00').getTime(); // بداية 8 شعبان 1448 هـ
+    var CLOSED_KEY = 'newLogoNoticeClosed';
     var notice = document.getElementById('updateNotice');
     if (!notice) return;
 
@@ -3316,41 +3325,7 @@ async function runSmartSearch() {
         setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
     }
 
-    // يبحث عن بطاقة غريق في الشبكة (الاسم بدون تشكيل)
-    function findCard() {
-        var plain = function (t) { return String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').trim(); };
-        var titles = document.querySelectorAll('#seriesGrid .card .card-title, .card .card-title');
-        for (var i = 0; i < titles.length; i++) {
-            if (plain(titles[i].textContent) === SERIES_NAME) return titles[i].closest('.card');
-        }
-        return null;
-    }
-
-    // الضغط: يفتح قسم ماسة، ينتظر تحميل البطاقات، ثم ينزل لبطاقة غريق ويميزها
-    function openGhareeq() {
-        hideNotice();
-        if (typeof switchChannel === 'function') switchChannel('massa');
-        var tries = 0;
-        (function waitForCard() {
-            var card = findCard();
-            if (card) {
-                card.classList.add('is-in-view');
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                card.classList.remove('notice-target');
-                void card.offsetWidth;
-                card.classList.add('notice-target');
-                setTimeout(function () { card.classList.remove('notice-target'); }, 4200);
-                return;
-            }
-            if (++tries < 60) setTimeout(waitForCard, 250); // حتى 15 ثانية لتحميل البيانات
-        })();
-    }
-
-    notice.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGhareeq(); }
-    });
-
-    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط، والضغط بدون سحب يفتح غريق
+    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط
     var startX = 0, startY = 0, dx = 0, dy = 0, axis = null, dragging = false, startT = 0;
     function setPos(x, y) {
         notice.style.transform = 'translateX(calc(50% + ' + x + 'px)) translateY(' + y + 'px)';
@@ -3373,14 +3348,13 @@ async function runSmartSearch() {
         setPos(dx, dy);
         notice.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 120)));
     });
-    function endDrag(e) {
+    function endDrag() {
         if (!dragging) return;
         dragging = false;
         notice.classList.remove('dragging');
         if (!axis) { // ضغطة عادية بدون سحب
             notice.style.transform = '';
             notice.style.opacity = '';
-            if (e && e.type === 'pointerup') openGhareeq();
             return;
         }
         var dt = Math.max(Date.now() - startT, 1);
@@ -3402,7 +3376,7 @@ async function runSmartSearch() {
     setTimeout(function () {
         notice.classList.remove('show');
         setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
-    }, remaining);
+    }, Math.min(remaining, 2147483647));
 })();
 </script>
 
