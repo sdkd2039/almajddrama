@@ -88,6 +88,9 @@ self.addEventListener('fetch', (event) => {
   // نماذج الذكاء الاصطناعي ومكتبتها كبيرة ولها كاش خاص بها، فلا نخزنها هنا
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$/.test(url.hostname) || url.pathname.includes('@huggingface/transformers')) return;
 
+  // البيانات المباشرة (قوقل شيت والجدول اليومي) ما تتخزن
+  if (request.cache === 'no-store') return;
+
   // الصوت والفيديو يمران مباشرة (لا كاش) حتى لا يثقل المتصفح
   if (request.destination === 'audio' || request.destination === 'video' || request.headers.has('range')) return;
 
