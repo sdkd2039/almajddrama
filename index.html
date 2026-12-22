@@ -586,7 +586,6 @@
         .day-screen .day-head { padding: 0 8px 16px; gap: 0; align-items: flex-start; text-align: start; }
         .day-post .day-title { font-size: clamp(1.3rem, 6.1vw, 1.9rem); line-height: 1.5; text-wrap: balance; }
         .day-post .day-date { font-size: 1.05rem; color: var(--text-muted); }
-        .day-post .day-note { font-size: 1.05rem; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
         .day-post.day-none { color: var(--text-muted); }
         .day-screen .day-image { border-radius: 20px; box-shadow: 0 10px 26px rgba(10,14,40,.28); transition: transform .25s cubic-bezier(.22,1,.36,1); }
         .day-screen:active .day-image { transform: scale(.985); }
@@ -2080,7 +2079,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         const telegramSchedule = document.getElementById('telegramSchedule');
 
         // ===== الجدول اليومي =====
-        // ورقة Table: النص A1 | رابط المنشور B1 | الصورة C1 | رابط تطبيق الويب D1. تغيّر الرابط فقط، وسكربت قوقل (google/telegram.gs) يعبّي الباقي
+        // ورقة Table: العنوان والتاريخ A1 | رابط المنشور B1 | الصورة C1 | رابط تطبيق الويب D1. تغيّر الرابط فقط، وسكربت قوقل (google/telegram.gs) يعبّي الباقي
         // إذا D1 موجود يقرأ الموقع المنشور من تليجرام مباشرة عن طريقه، والورقة احتياط
         // بديل اختياري: جدول مكتوب بالأعمدة التالية
         // الأعمدة: القناة | المسلسل | الوقت | الأيام (اختياري، فاضي = كل يوم)
@@ -2214,7 +2213,6 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
             const head = add(screen, 'day-head');
             add(head, 'day-title', title);
             if (date.length) add(head, 'day-date', date.join(' '));
-            lines.filter((x, i) => i !== at).forEach(x => { add(head, 'day-note', x).dir = 'auto'; });
             const put = () => { if (dayWanted === key) telegramSchedule.replaceChildren(card); };
             if (!p.image) return put();
             const img = document.createElement('img');

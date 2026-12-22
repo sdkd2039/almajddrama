@@ -1,4 +1,4 @@
-// ورقة Table: A1 نص المنشور | B1 رابط المنشور (هذا اللي تغيّره) | C1 الصورة | D1 رابط تطبيق الويب (ينحط مرة وحدة)
+// ورقة Table: A1 العنوان والتاريخ | B1 رابط المنشور (هذا اللي تغيّره) | C1 الصورة | D1 رابط تطبيق الويب (ينحط مرة وحدة)
 // الموقع يطلب المنشور من هنا مباشرة وقت ما الزائر يفتح الجدول، والورقة نسخة احتياطية
 function updateTelegram(e) {
   if (e && e.range && (e.range.getSheet().getName() !== 'Table' || e.range.getRow() > 1 || e.range.getColumn() > 2)) return;
@@ -19,7 +19,9 @@ function readTelegram_(fresh) {
   var h = UrlFetchApp.fetch('https://t.me/' + id + '?embed=1&_=' + Date.now(), { muteHttpExceptions: true }).getContentText();
   var one = function (re) { return (h.match(re) || [])[1] || ''; };
   var image = one(/(?:photo_wrap|video_thumb)[^>]*background-image:url\('([^']+)/);
-  var text = one(/js-message_text"[^>]*>([\s\S]*?)<\/div>/).replace(/<br[^>]*>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').split('\n').map(function (x) { return x.trim(); }).filter(String).join('\n');
+  var lines = one(/js-message_text"[^>]*>([\s\S]*?)<\/div>/).replace(/<br[^>]*>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').split('\n').map(function (x) { return x.trim(); }).filter(String);
+  // سطر «تشاهدون» والتاريخ فقط، بدون أسماء المسلسلات
+  var text = lines.filter(function (x) { return /تشاهدون/.test(x); })[0] || lines[0] || '';
   if (!image && !text && !/message_error/.test(h)) throw new Error('Telegram did not answer');
   var out = { ok: true, link: 'https://t.me/' + id, text: text, image: image };
   cache.put('tg:' + id, JSON.stringify(out), 4);
@@ -42,7 +44,7 @@ doGet = function (e) {
 function startTelegram() {
   updateTelegram();
   ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'updateTelegram'; }).forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  // كل 5 دقائق للنسخة الاحتياطية فقط، حتى ما يخلص الحد اليومي لقوقل
-  ScriptApp.newTrigger('updateTelegram').timeBased().everyMinutes(5).create();
+  // النسخة الاحتياطية في الورقة
+  ScriptApp.newTrigger('updateTelegram').timeBased().everyMinutes(1).create();
   ScriptApp.newTrigger('updateTelegram').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
 }
