@@ -72,6 +72,9 @@ const CHANNELS = {
   zaman: ['زمان', '/assets/channels/zaman.webp']
 };
 const TEMPLATE = 'template.jpg';
+// كتابة رؤوس الأعمدة من صورة المصمم نفسها حتى يبقى خطها كما هو: [قص من الصورة، مركز العمود]
+const HEADERS = 'headers.png';
+const HEADS = [[600, 38, 200, 97, 612], [65, 38, 480, 97, 396.5], [396, 215, 404, 91, 162]];
 const W = 756, H = 1344, SCALE = 1080 / W;
 const POSTERS = [[484, 255], [275.5, 255], [67, 255]].map(([x, y]) => ({ x, y, w: 195, h: 132 }));
 const ROWS = [0, 159, 317.5, 476, 635];
@@ -161,6 +164,9 @@ function render(canvas, data) {
     c.restore();
   });
 
+  const heads = ready(HEADERS);
+  if (heads) HEADS.forEach(([sx, sy, sw, sh, cx]) => c.drawImage(heads, sx, sy, sw, sh, cx - sw * .18, 424 - sh * .18, sw * .36, sh * .36));
+
   ROWS.forEach((dy, i) => {
     const r = data.row[i];
     const logo = ready(r.channel === 'custom' ? r.custom : CHANNELS[r.channel]?.[1]);
@@ -172,18 +178,15 @@ function render(canvas, data) {
       contain(c, logo, 568, 478 + dy, 90, 89);
     }
     if (r.name) text(c, r.name, 396.5, 523 + dy, 36, 270);
-    [['يعرض', r.first, 494], ['يعاد', r.again, 550]].forEach(([label, value, y]) => {
-      if (!value) return;
-      text(c, label, 224, y + dy, 17, 38, '#bfe9ff', 'right');
-      text(c, value, 137, y + dy, 26, 90);
-    });
+    if (r.first) text(c, r.first, 162, 494 + dy, 28, 132);
+    if (r.again) text(c, r.again, 162, 550 + dy, 28, 132);
   });
 }
 
 /* ===== التحديث والتجهيز للحفظ ===== */
 let files = null, timer = 0, version = 0;
 function sources() {
-  return [TEMPLATE, ...S.pages.flatMap(d => [...d.poster.map(p => p.src),
+  return [TEMPLATE, HEADERS, ...S.pages.flatMap(d => [...d.poster.map(p => p.src),
     ...d.row.map(r => r.channel === 'custom' ? r.custom : CHANNELS[r.channel]?.[1])])].filter(Boolean);
 }
 async function fileOf(data, i) {
