@@ -42,6 +42,7 @@ dialog label { display: block; margin: 10px 0 5px; font-size: .95rem; color: #b9
 dialog label.file { color: #041b24; font-size: 1rem; }
 .file input { display: none; }
 input[type=range] { width: 100%; }
+input[type=color] { width: 100%; height: 46px; border: 0; border-radius: 12px; background: #0d1450; padding: 4px; }
 </style>
 </head>
 <body>
@@ -78,8 +79,9 @@ const HEADERS = 'headers.png';
 const HEADS = [[600, 38, 200, 97, 612], [65, 38, 480, 97, 396.5], [396, 215, 404, 91, 162]];
 const W = 756, H = 1344, SCALE = 1080 / W;
 // ألوان القنوات كما في الموقع، ممزوجة بالأبيض حتى يظهر الشعار
-const TONES = { general: '#5fb4ff', kids: '#5fd07d', masah: '#f0914f', zaman: '#3cc9ac' };
-const tint = hex => `rgb(${[1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * .42))})`;
+// ألوان خلفية مربع القناة الافتراضية (غامقة)، وتتغير من نافذة تعديل الخانة
+const DARK = { general: '#0a1f52', kids: '#14532d', masah: '#7a3410', zaman: '#0f5c50', custom: '#111827' };
+const colorOf = key => S.colors?.[key] || DARK[key];
 // مربعا القناة واسم المسلسل بعد التصغير (للسطر الأول)
 const CHAN = { x: 570, y: 481, w: 84, h: 84 };
 const NAME = { x: 266, y: 488, w: 261, h: 70 };
@@ -211,7 +213,7 @@ function render(canvas, data) {
     erase(c, bg, dy);
     glass(c, NAME.x, NAME.y + dy, NAME.w, NAME.h);
     const { x, w, h } = CHAN, y = CHAN.y + dy;
-    glass(c, x, y, w, h, r.channel === 'zaman' ? '#14705f' : TONES[r.channel] ? tint(TONES[r.channel]) : undefined);
+    glass(c, x, y, w, h, colorOf(r.channel));
     if (logo) contain(c, logo, x + 6, y + 6, w - 12, h - 12);
     else pictureIcon(c, x, y, w, h);
     if (r.name) text(c, r.name, NAME.x + NAME.w / 2, 523 + dy, 32, NAME.w - 22);
@@ -398,6 +400,8 @@ function editRow(i) {
   open(`المسلسل ${i + 1}`,
     el('label', { textContent: 'القناة' }), chips,
     el('div', { style: 'margin-top:8px' }, upload(src => { r.channel = 'custom'; r.custom = src; changed(); editRow(i); }, 'image/png', 500)),
+    ...(r.channel ? [el('label', { textContent: 'لون خلفية القناة (يطبق على كل خانات هذه القناة)' }),
+      el('input', { type: 'color', value: colorOf(r.channel), oninput: e => { (S.colors ||= {})[r.channel] = e.target.value; changed(); } })] : []),
     el('label', { textContent: 'اسم المسلسل' }), name, list,
     el('label', { textContent: 'وقت العرض' }), time('first'),
     el('label', { textContent: 'وقت الإعادة' }), time('again'),
@@ -423,7 +427,7 @@ $('del').onclick = () => {
 };
 $('clear').onclick = () => {
   if (!confirm('مسح كل الخانات والصور؟')) return;
-  S = fresh(); current = 0;
+  S = { ...fresh(), colors: S.colors }; current = 0;
   changed();
 };
 
