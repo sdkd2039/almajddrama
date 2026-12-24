@@ -90,8 +90,8 @@ const ROWS = [0, 159, 317.5, 476, 635];
 const MAX_PAGES = 4;
 
 const emptyRow = () => ({ channel: '', custom: '', name: '', first: '', again: '' });
-const emptyPoster = () => ({ src: '', zoom: 1, x: 50, y: 50 });
-const emptyPage = () => ({ row: ROWS.map(emptyRow), poster: POSTERS.map(emptyPoster) });
+const emptyPoster = () => ({ src: '', zoom: 1, x: 50, y: 50, ratio: '9:16' });
+const emptyPage = () => ({ row: ROWS.map(emptyRow), poster: POSTERS.map(emptyPoster), posterCount: 1 });
 const fresh = () => ({ pages: [emptyPage()] });
 
 let S = fresh(), current = 0;
@@ -197,10 +197,14 @@ function render(canvas, data) {
   c.drawImage(bg, 0, 0, W, H);
 
   POSTERS.forEach((b, i) => {
+    if (i >= (data.posterCount || 1)) return;
     const p = data.poster[i], img = ready(p.src);
     if (!img) return;
-    c.save(); c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 18); c.clip();
-    cover(c, img, p, b.x, b.y, b.w, b.h);
+    const ratio = p.ratio === '1:1' ? 1 : 9 / 16;
+    const fw = Math.min(b.w, b.h * ratio), fh = Math.min(b.h, b.w / ratio);
+    const fx = b.x + (b.w - fw) / 2, fy = b.y + (b.h - fh) / 2;
+    c.save(); c.beginPath(); c.roundRect(fx, fy, fw, fh, 12); c.clip();
+    cover(c, img, p, fx, fy, fw, fh);
     c.restore();
   });
 
@@ -244,7 +248,10 @@ async function update() {
   $('tabs').replaceChildren(...(many ? S.pages.map((_, i) => el('button', {
     className: i === current ? 'on' : '', textContent: `الصورة ${i + 1}`, onclick: () => { current = i; update(); }
   })) : []));
-  $('del').hidden = $('one').hidden = !many;
+  $('one').hidden = !many;
+  $('del').hidden = (page().posterCount || 1) <= 1;
+  $('add').disabled = (page().posterCount || 1) >= 3;
+  $('add').textContent = (page().posterCount || 1) === 1 ? '+ إضافة صورة ثانية' : '+ إضافة صورة ثالثة';
   $('add').disabled = S.pages.length >= MAX_PAGES;
   $('save').textContent = many ? 'حفظ كل الصور' : 'حفظ الصورة';
   await Promise.all([document.fonts.load('700 40px Majd2', 'اختبار').catch(() => {}), ...sources().map(s => image(s).done)]);
@@ -257,7 +264,9 @@ async function update() {
     const made = await Promise.all(S.pages.map(fileOf));
     if (mine !== version) return;
     files = made;
-    $('save').disabled = $('one').disabled = false;
+    const readyPoster = !!page().poster[0]?.src;
+    $('save').disabled = $('one').disabled = !readyPoster;
+    $('status').textContent = readyPoster ? '' : 'أضف صورة المسلسل الأولى قبل حفظ الجدول.';
   }, 350);
 }
 function changed() { persist(); update(); }
@@ -347,12 +356,15 @@ function editPoster(i) {
   const status = el('p', { className: 'hint', textContent: 'جاري تحميل صور المسلسلات…' });
   const grid = el('div', { className: 'grid' });
   const search = el('input', { type: 'search', placeholder: 'ابحث باسم المسلسل' });
-  const set = src => { Object.assign(p, emptyPoster(), { src }); changed(); editPoster(i); };
+  const set = src => { const ratio = p.ratio || '9:16'; Object.assign(p, emptyPoster(), { src, ratio }); if (src) page().posterCount = Math.max(page().posterCount || 1, i + 1); changed(); editPoster(i); };
   const slider = (label, key, min, max, step) => [el('label', { textContent: label }),
     el('input', { type: 'range', min, max, step, value: p[key], oninput: e => { p[key] = +e.target.value; changed(); } })];
+  const ratio = el('div', { className: 'bar two' },
+    el('button', { className: p.ratio === '9:16' ? 'on' : '', textContent: '9:16 عمودي', onclick: () => { p.ratio = '9:16'; changed(); editPoster(i); } }),
+    el('button', { className: p.ratio === '1:1' ? 'on' : '', textContent: '1:1 مربع', onclick: () => { p.ratio = '1:1'; changed(); editPoster(i); } }));
   const adjust = p.src ? [...slider('تكبير', 'zoom', 1, 3, .05), ...slider('يمين / يسار', 'x', 0, 100, 1), ...slider('أعلى / أسفل', 'y', 0, 100, 1),
     el('div', { className: 'bar two' }, el('button', { textContent: 'حذف الصورة', onclick: () => set('') }))] : [];
-  open(`صورة المسلسل ${i + 1}`, upload(set), ...adjust, el('label', { textContent: 'أو من صور الموقع' }), search, status, grid);
+  open(`صورة المسلسل ${i + 1}${i === 0 ? ' (إلزامية)' : ' (اختيارية)'}`, upload(set), ratio, ...adjust, el('label', { textContent: 'أو من صور الموقع' }), search, status, grid);
   loadLibrary().then(list => {
     const items = list.filter(x => x.img && x.img !== '-');
     const show = () => {
@@ -419,10 +431,11 @@ view.onclick = e => {
   const r = ROWS.findIndex(dy => x >= 77 && x <= 680 && y >= 455 + dy && y <= 588 + dy);
   if (r >= 0) editRow(r);
 };
-$('add').onclick = () => { S.pages.push(emptyPage()); current = S.pages.length - 1; changed(); };
+$('add').onclick = () => { const n = page().posterCount || 1; if (n >= 3) return; page().posterCount = n + 1; changed(); editPoster(n); };
 $('del').onclick = () => {
-  if (!confirm('حذف هذه الصورة وكل ما فيها؟')) return;
-  S.pages.splice(current, 1);
+  const n = page().posterCount || 1;
+  if (n <= 1) return;
+  page().poster[n - 1] = emptyPoster(); page().posterCount = n - 1;
   changed();
 };
 $('clear').onclick = () => {
