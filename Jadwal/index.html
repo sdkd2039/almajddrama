@@ -159,6 +159,17 @@ function cover(c, img, p, x, y, w, h) {
   c.drawImage(img, (img.width - sw) * p.x / 100, (img.height - sh) * p.y / 100, sw, sh, x, y, w, h);
 }
 // مسح المربعين الأصليين بمدّ الخلفية النظيفة المجاورة لهما داخل السطر نفسه
+function clearScheduleRow(c, bg, dy) {
+  const k = bg.width / W, x = 72, y = 456 + dy, w = 612, h = 140;
+  const patch = document.createElement('canvas'); patch.width = w; patch.height = h;
+  const p = patch.getContext('2d');
+  p.drawImage(bg, 22 * k, y * k, 8 * k, h * k, 0, 0, w / 2, h);
+  p.drawImage(bg, 726 * k, y * k, 8 * k, h * k, w / 2, 0, w / 2, h);
+  const fade = p.createLinearGradient(w / 2 - 26, 0, w / 2 + 26, 0);
+  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(.5, 'rgba(0,0,0,.65)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  p.globalCompositeOperation = 'multiply'; p.fillStyle = fade; p.fillRect(0, 0, w, h);
+  c.drawImage(patch, x, y);
+}
 function erase(c, bg, dy) {
   const k = bg.width / W, x = 246, w = 424, y = 461 + dy, h = 122;
   const strip = sx => c.drawImage(bg, sx * k, y * k, 7 * k, h * k, x, y, w, h);
@@ -216,7 +227,7 @@ function render(canvas, data) {
   if (heads) HEADS.forEach(([sx, sy, sw, sh, cx]) => c.drawImage(heads, sx, sy, sw, sh, cx - sw * .18, 424 - sh * .18, sw * .36, sh * .36));
 
   ROWS.forEach((dy, i) => {
-    if (i >= data.row.length) { erase(c, bg, dy); return; }
+    if (i >= data.row.length) { clearScheduleRow(c, bg, dy); return; }
     const r = data.row[i];
     const logo = ready(r.channel === 'custom' ? r.custom : CHANNELS[r.channel]?.[1]);
     erase(c, bg, dy);
@@ -229,7 +240,7 @@ function render(canvas, data) {
     if (r.first) text(c, r.first, 162, 494 + dy, 28, 132);
     if (r.again) text(c, r.again, 162, 550 + dy, 28, 132);
   });
-  if (canvas === view) {
+  {
     if (square) {
       canvas.width = canvas.height = W * SCALE;
       const out = canvas.getContext('2d');
@@ -247,19 +258,8 @@ function sources() {
     ...d.row.map(r => r.channel === 'custom' ? r.custom : CHANNELS[r.channel]?.[1])])].filter(Boolean);
 }
 async function fileOf(data, i) {
-  const base = document.createElement('canvas');
-  render(base, data);
   const canvas = document.createElement('canvas');
-  if (S.ratio === '1:1') {
-    canvas.width = canvas.height = W * SCALE;
-    const c = canvas.getContext('2d');
-    c.fillStyle = '#101b59'; c.fillRect(0, 0, canvas.width, canvas.height);
-    c.save(); c.filter = 'blur(18px) brightness(.55)';
-    c.drawImage(base, -canvas.width * .35, 0, canvas.width * 1.7, canvas.height); c.restore();
-    const h = canvas.height, w = base.width * h / base.height;
-    c.shadowColor = '#0009'; c.shadowBlur = 24;
-    c.drawImage(base, (canvas.width - w) / 2, 0, w, h);
-  } else { canvas.width = base.width; canvas.height = base.height; canvas.getContext('2d').drawImage(base, 0, 0); }
+  render(canvas, data);
   const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
   return new File([blob], `almajddrama-${day}-${i + 1}.png`, { type: 'image/png' });
@@ -448,7 +448,8 @@ function editRow(i) {
 
 view.onclick = e => {
   const b = view.getBoundingClientRect();
-  const x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+  let x = (e.clientX - b.left) * W / b.width, y = (e.clientY - b.top) * H / b.height;
+  if (S.ratio === '1:1') { const innerW = W * W / H; x = (x - (W - innerW) / 2) * W / innerW; }
   const p = POSTERS.findIndex(p => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h);
   if (p >= 0) return editPoster(p);
   const r = ROWS.findIndex(dy => x >= 77 && x <= 680 && y >= 455 + dy && y <= 588 + dy);
