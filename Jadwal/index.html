@@ -211,7 +211,7 @@ function render(canvas, data) {
     erase(c, bg, dy);
     glass(c, NAME.x, NAME.y + dy, NAME.w, NAME.h);
     const { x, w, h } = CHAN, y = CHAN.y + dy;
-    glass(c, x, y, w, h, TONES[r.channel] ? tint(TONES[r.channel]) : undefined);
+    glass(c, x, y, w, h, r.channel === 'zaman' ? '#14705f' : TONES[r.channel] ? tint(TONES[r.channel]) : undefined);
     if (logo) contain(c, logo, x + 6, y + 6, w - 12, h - 12);
     else pictureIcon(c, x, y, w, h);
     if (r.name) text(c, r.name, NAME.x + NAME.w / 2, 523 + dy, 32, NAME.w - 22);
