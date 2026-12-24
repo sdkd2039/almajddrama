@@ -215,11 +215,8 @@ function render(canvas, data) {
     if (i >= (data.posterCount || 1)) return;
     const p = data.poster[i], img = ready(p.src);
     if (!img) return;
-    const ratio = p.ratio === '1:1' ? 1 : 9 / 16;
-    const fw = Math.min(b.w, b.h * ratio), fh = Math.min(b.h, b.w / ratio);
-    const fx = b.x + (b.w - fw) / 2, fy = b.y + (b.h - fh) / 2;
-    c.save(); c.beginPath(); c.roundRect(fx, fy, fw, fh, 12); c.clip();
-    cover(c, img, p, fx, fy, fw, fh);
+    c.save(); c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 18); c.clip();
+    cover(c, img, p, b.x, b.y, b.w, b.h);
     c.restore();
   });
 
