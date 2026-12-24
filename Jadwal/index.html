@@ -71,7 +71,8 @@ const CHANNELS = {
   masah: ['ماسة', '/assets/channels/masah.webp'],
   zaman: ['زمان', '/assets/channels/zaman.webp']
 };
-const TEMPLATE = 'template.jpg';
+const TEMPLATE = 'clean.jpg'; // القالب الأصلي (template.jpg) بعد إزالة مربعي الاسم والقناة
+const COLORS = { general: '#dcefff', kids: '#fff3c4', masah: '#2b303b', zaman: '#0e6b66' };
 // كتابة رؤوس الأعمدة من صورة المصمم نفسها حتى يبقى خطها كما هو: [قص من الصورة، مركز العمود]
 const HEADERS = 'headers.png';
 const HEADS = [[600, 38, 200, 97, 612], [65, 38, 480, 97, 396.5], [396, 215, 404, 91, 162]];
@@ -170,14 +171,20 @@ function render(canvas, data) {
   ROWS.forEach((dy, i) => {
     const r = data.row[i];
     const logo = ready(r.channel === 'custom' ? r.custom : CHANNELS[r.channel]?.[1]);
-    if (logo) {
-      // إخفاء أيقونة الصورة بنسخ جزء فارغ من المربع الأوسط في نفس السطر
-      c.save(); c.beginPath(); c.roundRect(564, 473 + dy, 98, 99, 12); c.clip();
-      c.drawImage(bg, 400, 476 + dy, 100, 92, 564, 473 + dy, 98, 99);
-      c.restore();
-      contain(c, logo, 568, 478 + dy, 90, 89);
+    const glass = 'rgba(255,255,255,.14)', edge = 'rgba(255,255,255,.45)';
+    const box = (x, y, w, h, fill) => {
+      c.beginPath(); c.roundRect(x, y, w, h, 14);
+      c.fillStyle = fill; c.fill();
+      c.strokeStyle = edge; c.lineWidth = 1.5; c.stroke();
+    };
+    box(271.5, 486.5 + dy, 250, 72, glass);
+    box(570.5, 480.5 + dy, 84, 84, COLORS[r.channel] || glass);
+    if (logo) contain(c, logo, 576.5, 486.5 + dy, 72, 72);
+    else {
+      c.save(); c.setLineDash([6, 5]); c.strokeStyle = edge;
+      c.beginPath(); c.roundRect(578.5, 488.5 + dy, 68, 68, 10); c.stroke(); c.restore();
     }
-    if (r.name) text(c, r.name, 396.5, 523 + dy, 36, 270);
+    if (r.name) text(c, r.name, 396.5, 523 + dy, 32, 232);
     if (r.first) text(c, r.first, 162, 494 + dy, 28, 132);
     if (r.again) text(c, r.again, 162, 550 + dy, 28, 132);
   });
