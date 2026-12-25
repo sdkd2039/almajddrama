@@ -421,14 +421,16 @@
       return json(t).table.rows.filter(function (r) { return r.c[0] && r.c[1] && samePage(String(r.c[1].v)); }).map(function (r) { return norm(r.c[0].v); });
     }).catch(function () { return []; }).then(function (n) { return n.concat(titles).filter(Boolean); });
   }
-  var names = pageNames();
+  var pageTitle = norm((document.querySelector('.page-head h1, .series-title') || {}).textContent);
   var load = isDetails
-    ? names.then(function (n) {
-        // نطلب الصفوف القريبة من الاسم فقط بدل الورقة كاملة
+    ? pageNames().then(function (n) {
+        // صفحات التفاصيل تحتاج رابط الصفحة من ورقة data لتحديد الاسم الصحيح.
         var words = n.map(function (x) { return x.split(' ')[0].replace(/['"\\]/g, ''); }).filter(function (w, i, a) { return w && a.indexOf(w) === i; });
         return get(sheet, 0, 'select * where ' + words.concat(COLS.title).map(function (w) { return "A contains '" + w + "'"; }).join(' or ')).then(function (t) { return parse(t, n); });
       })
-    : Promise.all([get(sheet, 0, 'select *'), names]).then(function (a) { return parse(a[0], a[1]); });
+    : (pageTitle
+        ? get(sheet, 0, 'select *').then(function (t) { return parse(t, [pageTitle]); })
+        : Promise.resolve([]));
   load
     .then(function (rows) {
       show(rows);
