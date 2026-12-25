@@ -3660,6 +3660,11 @@ function createPlayer(record) {
 
   // لوحة المفاتيح (اللابتوب): ← تقديم، → تأخير، J و L بعشر ثوانٍ، المسافة أو K للتشغيل
   const playerApi = { seekBy, toggle: () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()) };
+  // تحكم آمن من الصفحة الأم عند تبديل الشارة دون إعادة تحميل المشغل.
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent || event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === "MAJD_PLAYER_PAUSE") audio.pause();
+  });
   card.addEventListener("pointerdown", () => { window.__mjActivePlayer = playerApi; });
   audio.addEventListener("play", () => { window.__mjActivePlayer = playerApi; });
   if (!window.__mjActivePlayer) window.__mjActivePlayer = playerApi;
