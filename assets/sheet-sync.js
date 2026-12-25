@@ -75,7 +75,7 @@
     var out = names.map(function () { return null; });
     rows.forEach(function (r) {
       for (var i = 0; i < names.length; i++) {
-        if (!out[i] && loose(r[field]) && loose(names[i]) === loose(r[field])) {
+        if (!out[i] && norm(r[field]) && sameName(names[i], r[field])) {
           out[i] = r;
           break;
         }
@@ -100,6 +100,8 @@
   function operator() {
     var head = document.querySelector('.page-head');
     var btn = document.querySelector('.details-btn'), btnHref = btn ? btn.getAttribute('href') : '';
+    // الهوية المرجعية مأخوذة من عنوان الصفحة نفسها، وليس من صفوف الشيت.
+    var pageSeriesName = norm((head && head.querySelector('h1') || {}).textContent);
     var slots = all('.audio-box').map(function (box) {
       var part = box.closest('.part'), shara = box.closest('.shara'), root = shara || part || box.parentNode;
       var tab = part && document.querySelector('.parts-nav button[data-part="' + part.id + '"]');
@@ -174,6 +176,10 @@
     }
 
     return function (rows) {
+      // لا تسمح لأي صف من مسلسل آخر بتغيير مشغل هذه الصفحة حتى لو تشابهت تسمية الشارة.
+      rows = rows.filter(function (r) {
+        return pageSeriesName && sameName(r.name, pageSeriesName);
+      });
       if (head) {
         var d = asUrl(shared(rows, 'details', btnHref));
         if (!btn && isUrl(d)) {
@@ -401,9 +407,11 @@
   }
   // لا نطبّق بيانات مخزنة من زيارة سابقة؛ ننتظر مطابقة الصفوف الحديثة من الشيت.
 
+  var requestController = new AbortController();
+  window.addEventListener('pagehide', function () { requestController.abort(); }, { once: true });
   function get(tab, headers, tq) {
     var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&headers=' + headers + '&sheet=' + encodeURIComponent(tab) + '&tq=' + encodeURIComponent(tq);
-    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+    return fetch(url, { cache: 'no-store', signal: requestController.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
   }
   var mine = "lower(B) contains '" + key.replace(/['"\\]/g, '') + "'";
   // الورقتان ما فيهما روابط الصفحات: نعرف اسم المسلسل من رابطه في ورقة data
