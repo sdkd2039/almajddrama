@@ -3125,8 +3125,13 @@ async function runSmartSearch() {
 
         function updateTabUrl(tabName, replace) {
             if (!window.history || !history.pushState) return;
-            const url = '/' + (TAB_PATHS[tabName] || '') + window.location.hash;
-            if (url === window.location.pathname + window.location.hash && !window.location.search) return;
+            // استخدم مسارًا واحدًا للقنوات بدل صفحات التحويل القديمة
+            // (/Majdkids و/Masah و/AlmajdGeneral)، حتى لا تدخل التحويلات
+            // في سجل الرجوع وتسبب معاينة عنوان صفحة غير متوقعة.
+            const url = tabName === 'home'
+                ? '/' + window.location.hash
+                : '/?tab=' + encodeURIComponent(tabName) + window.location.hash;
+            if (url === window.location.pathname + window.location.search + window.location.hash) return;
             history[replace ? 'replaceState' : 'pushState']({ tab: tabName }, '', url);
         }
 
