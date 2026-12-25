@@ -1108,10 +1108,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
    ويحفظ النتيجة في ذاكرة المتصفح فتشتغل فورًا في المرات الجاية. يُفعَّل من «الإعدادات» (majd_vocal_focus). */
 const VocalFocus = (() => {
   const KEY = "majd_vocal_focus";
-  const CACHE = "majd-ai-vocals-v1";
+  const CACHE = "majd-ai-vocals-audio-v2";
+  const VISIBLE_CACHE = "majd-player-visible-v2"; // مساحة مستقلة لبيانات/صور الشارة المرئية
+  const AUDIO_CACHE = "majd-player-audio-v2"; // مساحة مستقلة لملفات الشارات الصوتية
   const players = new Set();
   const enabled = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
-  const cacheKey = (url) => new URL("__ai_vocals__/" + encodeURIComponent(url), location.href).href;
+  const cacheKey = (url, identity) => new URL("__ai_vocals__/" + encodeURIComponent(identity || "unknown") + "/" + encodeURIComponent(url), location.href).href;
 
   // مخزن «دراما المجد AI» المشترك على Google Drive (عبر Google Apps Script):
   // الشارة تنعزل مرة وحدة لأول زائر، وبعدها كل الزوار يسمعونها جاهزة بدون تحميل ولا انتظار
@@ -1126,11 +1128,12 @@ const VocalFocus = (() => {
   const links = () => { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || "{}"); } catch { return {}; } };
   const remember = (key, u) => { try { const l = links(); l[key] = u; localStorage.setItem(LINKS_KEY, JSON.stringify(l)); } catch {} };
   // نجيب صوت المنشد الجاهز من Drive عن طريق السكربت (يرجع الملف نفسه)، عشان يشتغل ويتقدّم ويرجع بدون مشاكل روابط Drive
-  async function sharedBlob(url) {
+  async function sharedBlob(url, signal) {
     if (!SHARED) return null;
     try {
       const key = await sharedKey(url);
-      const r = await (await fetch(SHARED + "?vocal=" + key + "&data=1", { cache: "no-store" })).json();
+      const response = await fetch(SHARED + "?vocal=" + key + "&data=1", { cache: "no-store", signal });
+      const r = await response.json();
       if (r && r.ok && r.data) {
         const bin = atob(r.data), bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1152,13 +1155,13 @@ const VocalFocus = (() => {
   }
 
   // نسخة احتياطية على الجهاز (خفيفة) إذا المخزن المشترك غير متاح؛ وأول ما يتوفر ننقلها له
-  async function localGet(url) {
-    try { const c = await caches.open(CACHE); const r = await c.match(cacheKey(url)); return r ? await r.blob() : null; } catch { return null; }
+  async function localGet(url, identity) {
+    try { const c = await caches.open(AUDIO_CACHE); const r = await c.match(cacheKey(url, identity)); return r ? await r.blob() : null; } catch { return null; }
   }
-  async function localPut(url, blob) {
-    try { const c = await caches.open(CACHE); await c.put(cacheKey(url), new Response(blob, { headers: { "Content-Type": "audio/wav" } })); } catch {}
+  async function localPut(url, blob, identity) {
+    try { const c = await caches.open(AUDIO_CACHE); await c.put(cacheKey(url, identity), new Response(blob, { headers: { "Content-Type": "audio/wav" } })); } catch {}
   }
-  async function localDrop(url) { try { const c = await caches.open(CACHE); await c.delete(cacheKey(url)); } catch {} }
+  async function localDrop(url, identity) { try { const c = await caches.open(AUDIO_CACHE); await c.delete(cacheKey(url, identity)); } catch {} }
 
   function wav(mono, rate) {
     const n = mono.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
@@ -1224,13 +1227,14 @@ const VocalFocus = (() => {
     a.addEventListener("loadedmetadata", () => { try { if (t) a.currentTime = Math.min(t, a.duration || t); } catch {} if (playing) a.play().catch(() => {}); }, { once: true });
   }
 
-  async function separate(p) {
+  async function separate(p, signal, isCurrent) {
     if (p.job) return p.job;
     p.job = (async () => {
       const run = async () => {
         if (!canStart()) throw Object.assign(new Error("quota"), { quota: true });
         say(p, BRAND + ' <i class="fa-solid fa-wand-magic-sparkles"></i> تجهيز صوت المنشد…', true);
-        const res = await fetch(p.originalUrl);
+        const res = await fetch(p.originalUrl, { signal });
+        if (!isCurrent()) throw new DOMException("stale player", "AbortError");
         if (!res.ok) throw new Error("audio " + res.status);
         const ctx = new OfflineAudioContext(2, 1, 44100);
         let buf;
@@ -1263,7 +1267,9 @@ const VocalFocus = (() => {
             worker.onerror = (e) => { e.preventDefault && e.preventDefault(); reject(new Error("worker: " + (e.message || "load failed"))); };
             worker.postMessage({ left, right }, [left.buffer, right.buffer]);
           });
+          if (!isCurrent()) throw new DOMException("stale player", "AbortError");
           const small = await compact(vocals);
+          if (!isCurrent()) throw new DOMException("stale player", "AbortError");
           const blob = wav(small.data, small.rate);
           spend();
           return blob;
@@ -1277,6 +1283,11 @@ const VocalFocus = (() => {
 
   const BRAND = "";
   async function apply(p) {
+    const version = ++p.version;
+    p.controller?.abort();
+    const controller = new AbortController();
+    p.controller = controller;
+    const isCurrent = () => version === p.version && !controller.signal.aborted && p.audio.isConnected;
     if (!enabled()) {
       if (p.vocalUrl) setSrc(p, p.originalUrl);
       say(p, "");
@@ -1284,29 +1295,36 @@ const VocalFocus = (() => {
     }
     try {
       if (!p.vocalUrl) {
-        const kept = await localGet(p.originalUrl);
+        const kept = await localGet(p.originalUrl, p.identity);
+        if (!isCurrent()) return;
         if (kept) p.vocalUrl = URL.createObjectURL(kept);
       }
       if (!p.vocalUrl) {
         say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-down"></i> نجيب صوت المنشد…', true);
-        const ready = await sharedBlob(p.originalUrl);
-        if (ready) { await localPut(p.originalUrl, ready); p.vocalUrl = URL.createObjectURL(ready); }
+        const ready = await sharedBlob(p.originalUrl, controller.signal);
+        if (!isCurrent()) return;
+        if (ready) { await localPut(p.originalUrl, ready, p.identity); if (!isCurrent()) return; p.vocalUrl = URL.createObjectURL(ready); }
       }
       if (!p.vocalUrl) {
         if (!canStart()) { say(p, BRAND + ` <i class="fa-solid fa-hourglass-half"></i> وصلت حد اليوم (${LIMIT === 1 ? "شارة وحدة" : LIMIT + " شارات"}). تقدر تعزل شارات جديدة يوم ${nextDayLabel()}`); return; }
         // الجوالات ما تعزل بنفسها (بطيء ويعلّق): تنتظر النسخة الجاهزة من Google
         if (PHONE) { say(p, BRAND + ' <i class="fa-solid fa-clock"></i> صوت المنشد لهالشارة يتجهّز قريب، وتسمع الأصلية حاليًا'); return; }
         if (p.audio.paused && !p.wantNow) { say(p, BRAND + ' <i class="fa-solid fa-microphone-lines"></i> شغّل الشارة ليتم عزل صوت المنشد'); return; }
-        const blob = await separate(p);
+        const blob = await separate(p, controller.signal, isCurrent);
+        if (!isCurrent()) return;
         say(p, BRAND + ' <i class="fa-solid fa-cloud-arrow-up"></i> حفظ صوت المنشد للجميع…', true);
         await upload(p.originalUrl, blob);
-        await localPut(p.originalUrl, blob);
+        if (!isCurrent()) return;
+        await localPut(p.originalUrl, blob, p.identity);
+        if (!isCurrent()) return;
         p.vocalUrl = URL.createObjectURL(blob);
       }
+      if (!isCurrent()) return;
       if (!enabled()) return apply(p);
       setSrc(p, p.vocalUrl);
-      say(p, '<i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
+      if (isCurrent()) say(p, '<i class="fa-solid fa-microphone-lines"></i> صوت المنشد فقط');
     } catch (e) {
+      if (e && (e.name === "AbortError" || !isCurrent())) return;
       if (e && e.quota) return apply(p);
       const why = String((e && e.message) || e || "").slice(0, 80).replace(/[<>&]/g, "");
       say(p, BRAND + ' <i class="fa-solid fa-triangle-exclamation"></i> تعذّر عزل صوت المنشد على هذا الجهاز' + (why ? ` <small style="opacity:.7;direction:ltr;display:inline-block">(${why})</small>` : ""));
@@ -1320,8 +1338,11 @@ const VocalFocus = (() => {
     return p && enabled() && p.vocalUrl ? p.vocalUrl : null;
   }
 
-  function attach(audio) {
-    const p = { audio, originalUrl: audio.src, vocalUrl: null, blob: null, job: null, wantNow: false };
+  function attach(audio, record) {
+    const seriesId = String(record?.id ?? "").trim();
+    const type = String(record?.type ?? record?.badgeType ?? "audio").trim().toLowerCase();
+    const identity = seriesId + "::" + type;
+    const p = { audio, seriesId, type, identity, version: 0, controller: null, originalUrl: audio.src, vocalUrl: null, blob: null, job: null, wantNow: false };
     players.add(p); audio._vf = p;
     audio.addEventListener("play", () => { if (enabled() && !p.vocalUrl && !p.job) { p.wantNow = true; apply(p); } });
     if (enabled()) apply(p);
@@ -1329,6 +1350,8 @@ const VocalFocus = (() => {
   }
 
   window.addEventListener("storage", (e) => { if (e.key === KEY) players.forEach((p) => { p.wantNow = !p.audio.paused; apply(p); }); });
+  // عند مغادرة صفحة مسلسل نلغي كل طلباته حتى لا تصل استجابة متأخرة بعد الانتقال.
+  window.addEventListener("pagehide", () => players.forEach(p => { p.version++; p.controller?.abort(); p.audio.pause(); }));
   return { attach, vocalNow };
 })();
 </script>
@@ -3131,7 +3154,7 @@ function createPlayer(record) {
   }
 
   audio.src = record.audio;
-  VocalFocus.attach(audio, record.vocal);
+  VocalFocus.attach(audio, record);
 
   // التشغيل والإيقاف
   playButton.onclick = (event) => {
@@ -3705,6 +3728,8 @@ async function loadAllPlayers() {
       audio:getCell(row,4),
       // العمود G: رابط نسخة المنشد فقط (بدون مؤثرات) إن وُجدت
       vocal:getCell(row,6),
+      // العمود H (إن وُجد): نوع الشارة لتمييز المرئية عن الصوتية في الحالة والكاش.
+      type:getCell(row,7),
       // العمود F: SRT في خلية واحدة أو موزع على صفوف التكملة أسفل الشارة
       translation: collectSrtFromRows(rows,index)
     })).filter(item =>
