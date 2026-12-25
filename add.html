@@ -40,9 +40,11 @@ output{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;margin
 </form>
 <section class="card">
   <h2>إضافة مباشرة</h2>
-  <label>رابط السكربت (مرة واحدة)<input id="api" type="url" dir="ltr"></label>
-  <label>اسم المستخدم<input id="user" dir="ltr" autocomplete="username"></label>
-  <label>كلمة المرور<input id="pass" type="password" dir="ltr" autocomplete="current-password"></label>
+  <p id="who">بنفس اسم المستخدم وكلمة المرور حقت إدارة المشغل.</p>
+  <div id="login">
+    <label>اسم المستخدم<input id="user" dir="ltr" autocomplete="username"></label>
+    <label>كلمة المرور<input id="pass" type="password" dir="ltr" autocomplete="current-password"></label>
+  </div>
   <button id="add">أضف للشيت</button>
   <p id="msg" role="status" style="margin:12px 0 0"></p>
 </section>
@@ -80,22 +82,47 @@ function update() {
     });
   };
 });
-var API = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-try { $('api').value = localStorage.getItem('majd_add_api') || ''; } catch (e) {}
-$('add').onclick = function () {
+// نفس خدمة الدخول وسكربت الحفظ ومفتاح الجلسة المستخدمة في Player.html
+var LOGIN = 'https://majd-drama-ai.sultan2021alamoudi.workers.dev/admin-login';
+var SAVE = 'https://script.google.com/macros/s/AKfycbwICLaPDdzAjkIl2pkq6J0XNJsG0AxhJCIZ2bxmH52M183oBLrfWvOz_erx_m9YZ3lt/exec';
+var KEY = 'almajd-admin-auth';
+function saved() {
+  try { var a = JSON.parse(localStorage.getItem(KEY) || 'null'); return a && a.sheetToken && a.exp > Date.now() ? a : null; } catch (e) { return null; }
+}
+function showLogin() {
+  $('login').hidden = !!saved();
+  if (saved()) $('who').textContent = 'أنت مسجل دخول الإدارة.';
+}
+async function auth() {
+  if (saved()) return saved();
+  var user = $('user').value.trim(), password = $('pass').value;
+  if (!user || !password) throw new Error('اكتب اسم المستخدم وكلمة المرور.');
+  var res = await fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: user, password: password }) });
+  var data = await res.json().catch(function () { return {}; });
+  if (!res.ok || !data.session) throw new Error(data.error || 'تعذّر تسجيل الدخول.');
+  var a = { session: data.session, sheetToken: data.sheetToken || '', exp: Date.now() + (Number(data.expiresInHours) || 12) * 3600000 };
+  try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+  $('pass').value = '';
+  return a;
+}
+$('add').onclick = async function () {
   var v = function (id) { return $(id).value.trim(); }, say = function (t) { $('msg').textContent = t; };
-  if (!API.test(v('api'))) return say('الصق رابط السكربت المنتهي بـ /exec');
-  if (!(v('name') && v('audio') && /^[A-Za-z0-9_-]+$/.test(v('slug')) && v('user') && $('pass').value)) return say('أكمل الاسم واسم الصفحة ورابط الصوت وبيانات الدخول.');
-  try { localStorage.setItem('majd_add_api', v('api')); } catch (e) {}
+  if (!(v('name') && v('audio') && /^[A-Za-z0-9_-]+$/.test(v('slug')))) return say('أكمل الاسم واسم الصفحة ورابط الصوت.');
   var b = this; b.disabled = true; say('جاري الإضافة...');
-  fetch(v('api'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
-    user: v('user'), password: $('pass').value, name: v('name'), slug: v('slug'), poster: v('poster'), audio1: v('audio'),
-    channel: $('ch').selectedOptions[0].value.split('|')[3] }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) { say(r.message); })
-    .catch(function () { say('تعذر الاتصال بالسكربت. تأكد من الرابط ومن «أي شخص».'); })
-    .then(function () { b.disabled = false; });
+  try {
+    var a = await auth();
+    var res = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+      addSeries: true, token: a.sheetToken, name: v('name'), slug: v('slug'), poster: v('poster'), audio1: v('audio'),
+      channel: $('ch').selectedOptions[0].value.split('|')[3] }) });
+    var r = await res.json();
+    if (/رمز الإدارة/.test(r.error || '')) { try { localStorage.removeItem(KEY); } catch (e) {} }
+    say(r.message || r.error || 'السكربت لم يُحدَّث بعد: أضف ملف الإضافة إليه.');
+  } catch (e) {
+    say(e.message || 'تعذر الاتصال.');
+  }
+  b.disabled = false; showLogin();
 };
+showLogin();
 $('f').oninput = update; $('f').onsubmit = function (e) { e.preventDefault(); }; update();
 </script>
 </body>
