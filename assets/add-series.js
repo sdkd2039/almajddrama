@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   if (window.self !== window.top) return;
-  var ADD_URL = 'https://script.google.com/macros/s/AKfycbw_RRC1LGTzjPIiW0CJaPXexovi5ff87FSfiLXRWvKtp8xvDXL2CiGlqEmu83Ws226Q/exec';
+  var ADD_URL = 'https://script.google.com/macros/s/AKfycbxj0ppTdjV79JD_aXx5kmK6f2hSRO-2XCkXxGatSSrfrop9Z2YOFxst5HdZj6jSgmuw/exec';
   var DETAILS = [['desc', 'الوصف'], ['writer', 'الكاتب'], ['director', 'المخرج'], ['year', 'سنة العرض'], ['genre', 'التصنيف'],
     ['episodes', 'عدد الحلقات'], ['cast', 'الممثلين'], ['promo', 'البرومو', true], ['watch', 'مشاهدة الحلقات', true],
     ['clips', 'المقتطفات', true], ['hadif', 'هادف', true], ['notice', 'تنبيه']];
