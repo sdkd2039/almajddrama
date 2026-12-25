@@ -17,6 +17,20 @@ CHANNELS = {"almajdgeneral": ("AlmajdGeneral", "general", "قناة المجد �
 LINK = re.compile(r"^https?://almajddrama\.giize\.com/(AlmajdGeneral|Majdkids|Masah)/([A-Za-z0-9_-]+)/?(?:index(?:\.html)?)?$", re.I)
 
 
+# القالب بألوان الأطفال (الأخضر)، وتُبدَّل حسب القناة
+GREEN = ("#3fae5a", "#7fd194", "#2a7d3f", "#52c26f", "#2a8f46", "63,174,90")
+COLORS = {"masah": ("#d4793a", "#e9a06a", "#a95a26", "#e08a4a", "#b9652c", "212,121,58"),
+          "general": ("#2f8fe0", "#7cbcf2", "#1d64a8", "#45a3f2", "#1f6fc0", "47,143,224")}
+
+
+def recolor(page, logo):
+    for old, new in zip(GREEN, COLORS.get(logo, GREEN)):
+        page = page.replace(old, new)
+    if logo == "masah":  # شعار ماسة عريض، بنفس حجم بقية صفحات القناة
+        page = page.replace('style="height:48px;margin:-10px 0"', 'style="height:22px"')
+    return page
+
+
 def sheet(tab):
     url = (f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet="
            + urllib.parse.quote(tab))
@@ -87,7 +101,7 @@ def build(data, operator, root=ROOT):
         rows = [r for r in operator if r[0] == name]
         for file, extra in (("index.html", {"PARTS": parts_html(rows)}), ("details.html", {})):
             page = fill((TPL / file).read_text(encoding="utf-8"), **common, **extra)
-            page = page.replace("<head>", "<head>\n" + MARK, 1)
+            page = recolor(page.replace("<head>", "<head>\n" + MARK, 1), logo)
             if write(root / path / file, page):
                 changed.append(f"{path}/{file}")
     return changed
