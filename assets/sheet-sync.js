@@ -398,6 +398,24 @@
     });
   }
 
+  // عند تبديل الشارة لا نعيد تحميل إطار الصوت؛ نطلب إيقافه فقط ونحتفظ بحالته وبياناته.
+  (function installAudioFramePauseBridge() {
+    var proto = window.HTMLIFrameElement && HTMLIFrameElement.prototype;
+    if (!proto || proto.__majdPauseBridge) return;
+    var original = proto.setAttribute;
+    proto.setAttribute = function (name, value) {
+      if (String(name).toLowerCase() === 'src' && this.classList && this.classList.contains('audio-frame')) {
+        var current = this.getAttribute('src');
+        if (current && current === String(value)) {
+          try { if (this.contentWindow) this.contentWindow.postMessage({ type: 'MAJD_PLAYER_PAUSE' }, location.origin); } catch (e) {}
+          return;
+        }
+      }
+      return original.apply(this, arguments);
+    };
+    try { Object.defineProperty(proto, '__majdPauseBridge', { value: true }); } catch (e) { proto.__majdPauseBridge = true; }
+  })();
+
   var apply = null, shown = '[]';
   function show(rows) {
     var s = JSON.stringify(rows);
