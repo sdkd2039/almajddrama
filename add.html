@@ -34,10 +34,19 @@ output{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;margin
     <option value="Majdkids|قناة مجد للأطفال|#3fae5a|kids">الأطفال</option>
     <option value="AlmajdGeneral|قناة المجد العامة|#2f8fe0|general">العامة</option>
   </select></label>
-  <label>رقم المشغل (رقم جديد)<input id="num" inputmode="numeric" dir="ltr"></label>
+  <label>رقم المشغل (للنسخ اليدوي فقط)<input id="num" inputmode="numeric" dir="ltr"></label>
   <label>رابط الصوت<input id="audio" type="url" dir="ltr"></label>
   <label>رابط البوستر<input id="poster" type="url" dir="ltr"></label>
 </form>
+<section class="card">
+  <h2>إضافة مباشرة</h2>
+  <label>رابط السكربت (مرة واحدة)<input id="api" type="url" dir="ltr"></label>
+  <label>اسم المستخدم<input id="user" dir="ltr" autocomplete="username"></label>
+  <label>كلمة المرور<input id="pass" type="password" dir="ltr" autocomplete="current-password"></label>
+  <button id="add">أضف للشيت</button>
+  <p id="msg" role="status" style="margin:12px 0 0"></p>
+</section>
+<p style="text-align:center">أو انسخ يدويًا:</p>
 <section class="card">
   <h2>١. تبويب Player</h2>
   <p>اضغط على أول خانة فاضية في العمود A ثم الصق.</p>
@@ -71,6 +80,22 @@ function update() {
     });
   };
 });
+var API = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+try { $('api').value = localStorage.getItem('majd_add_api') || ''; } catch (e) {}
+$('add').onclick = function () {
+  var v = function (id) { return $(id).value.trim(); }, say = function (t) { $('msg').textContent = t; };
+  if (!API.test(v('api'))) return say('الصق رابط السكربت المنتهي بـ /exec');
+  if (!(v('name') && v('audio') && /^[A-Za-z0-9_-]+$/.test(v('slug')) && v('user') && $('pass').value)) return say('أكمل الاسم واسم الصفحة ورابط الصوت وبيانات الدخول.');
+  try { localStorage.setItem('majd_add_api', v('api')); } catch (e) {}
+  var b = this; b.disabled = true; say('جاري الإضافة...');
+  fetch(v('api'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+    user: v('user'), password: $('pass').value, name: v('name'), slug: v('slug'), poster: v('poster'), audio1: v('audio'),
+    channel: $('ch').selectedOptions[0].value.split('|')[3] }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { say(r.message); })
+    .catch(function () { say('تعذر الاتصال بالسكربت. تأكد من الرابط ومن «أي شخص».'); })
+    .then(function () { b.disabled = false; });
+};
 $('f').oninput = update; $('f').onsubmit = function (e) { e.preventDefault(); }; update();
 </script>
 </body>
