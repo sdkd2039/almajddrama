@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""ينشئ صفحتي المسلسل (المشغل والتفاصيل) من قوقل شيت.
+
+يكفي صف في ورقة data: العمود A اسم المسلسل، والعمود B رابط الصفحة المطلوب، مثل
+https://almajddrama.giize.com/Majdkids/New-Series/
+الصفحات المكتوبة يدويًا لا تُلمس؛ يُحدَّث فقط ما أنشأه هذا الملف.
+"""
+import html, json, pathlib, re, urllib.parse, urllib.request
+
+SHEET_ID = "1rL5l72HK8KccymCdpfQE1eITLv-d-MNl0I-fIcpNgPA"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TPL = ROOT / "tools" / "templates"
+MARK = "<!-- majd:auto -->"
+CHANNELS = {"almajdgeneral": ("AlmajdGeneral", "general", "قناة المجد العامة"),
+            "majdkids": ("Majdkids", "kids", "قناة مجد للأطفال"),
+            "masah": ("Masah", "masah", "قناة ماسة المجد")}
+LINK = re.compile(r"^https?://almajddrama\.giize\.com/(AlmajdGeneral|Majdkids|Masah)/([A-Za-z0-9_-]+)/?(?:index(?:\.html)?)?$", re.I)
+
+
+def sheet(tab):
+    url = (f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:json&headers=0&sheet="
+           + urllib.parse.quote(tab))
+    text = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
+    table = json.loads(text[text.index("{"):text.rindex("}") + 1])["table"]
+    def val(c):
+        if not c or c.get("v") is None:
+            return ""
+        return (c["v"] if isinstance(c["v"], str) else str(c.get("f") or c["v"])).strip()
+    return [[val(c) for c in r["c"]] + [""] * 6 for r in table["rows"]]
+
+
+def player_src(value):
+    m = re.match(r"^#?(\d+)(?:\.0)?$", value) or re.search(r"Player(?:\.html)?\?(?:[^#]*&)?id=(\d+)", value, re.I)
+    return f"https://almajddrama.giize.com/Player.html?id={m.group(1)}&amp;view=standalone" if m else ""
+
+
+def fill(text, **values):
+    for key, value in values.items():
+        text = text.replace("{{%s}}" % key, value)
+    return text
+
+
+def parts_html(rows):
+    rows = rows or [["", "الشارة", "", "", "", ""]]
+    audio = (TPL / "audio.html").read_text(encoding="utf-8")
+    labels = [html.escape(r[1] or f"الشارة {i + 1}") for i, r in enumerate(rows)]
+    out = ""
+    if len(rows) > 1:
+        out += '  <nav class="parts-nav" role="tablist" aria-label="الشارات">\n' + "".join(
+            f'    <button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="p{i}" data-part="p{i}">{t}</button>\n'
+            for i, t in enumerate(labels)) + "  </nav>\n"
+    for i, (row, label) in enumerate(zip(rows, labels)):
+        out += (f'\n  <section class="part" id="p{i}" role="tabpanel"{" hidden" if i else ""}>\n'
+                + fill(audio, LABEL=label, SRC=player_src(row[3])) + "  </section>\n")
+    return out
+
+
+def write(path, text):
+    """يكتب الملف إذا كان جديدًا، أو من إنشائنا وتغير."""
+    if path.exists():
+        old = path.read_text(encoding="utf-8")
+        if MARK not in old or old == text:
+            return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def build(data, operator, root=ROOT):
+    changed, done = [], set()
+    for row in data:
+        name, link = row[0], row[1]
+        m = LINK.match(link)
+        if not (name and m):
+            continue
+        folder, logo, channel = CHANNELS[m.group(1).lower()]
+        slug = m.group(2)
+        base = root / folder
+        if base.is_dir():  # نفس المجلد بحروف مختلفة
+            slug = next((p.name for p in base.iterdir() if p.name.lower() == slug.lower()), slug)
+        path = f"{folder}/{slug}"
+        if path.lower() in done:
+            continue
+        done.add(path.lower())
+        safe = html.escape(name)
+        common = dict(NAME=safe, PATH=path, LOGO=logo, CHANNEL=channel)
+        rows = [r for r in operator if r[0] == name]
+        for file, extra in (("index.html", {"PARTS": parts_html(rows)}), ("details.html", {})):
+            page = fill((TPL / file).read_text(encoding="utf-8"), **common, **extra)
+            page = page.replace("<head>", "<head>\n" + MARK, 1)
+            if write(root / path / file, page):
+                changed.append(f"{path}/{file}")
+    return changed
+
+
+if __name__ == "__main__":
+    for item in build(sheet("data"), sheet("Operator")):
+        print("✓", item)
