@@ -114,6 +114,8 @@
         name: [tab && norm(tab.textContent), seg && norm(seg.textContent)].filter(Boolean).join(' · ') || 'الشارة'
       };
     });
+    // نفرّغ إطار الصوت من رقم الشارة الثابت في الصفحة، حتى لا يشتغل مشغل مسلسل آخر قبل وصول بيانات الشيت
+    slots.forEach(function (s) { if (s.frame && s.frame.getAttribute('src')) s.frame.removeAttribute('src'); });
 
     function videoId(u) {
       var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|v\/|watch\?(?:[^#]*&)?v=))([\w-]{11})/i);
@@ -169,7 +171,7 @@
       clear(s.box); s.box.classList.toggle('ms-off', hide);
       if (s.audioLabel && s.audioLabel.classList.contains('label')) s.audioLabel.classList.toggle('ms-off', hide);
       if (hide) css();
-      var src = !v || (isUrl(v) && !id) ? s.audio : id ? s.audio.replace(/([?&]id=)[^&]*/, '$1' + id) : '';
+      var src = id ? s.audio.replace(/([?&]id=)[^&]*/, '$1' + id) : isUrl(v) ? v : '';
       s.box.classList.toggle('ms-wait', !hide && !src);
       setSrc(s.frame, hide ? '' : src);
       if (!hide && !src) s.box.appendChild(soonBox(soonText(v), 'الشارة الصوتية ستُضاف قريباً'));
