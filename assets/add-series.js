@@ -29,6 +29,7 @@
     '<label>رقم المشغل<input data-f="num" dir="ltr" inputmode="numeric"></label>' +
     '<label>رابط الصوت<input data-f="audio" dir="ltr" type="url"></label>' +
     '<label>رابط البوستر<input data-f="poster" dir="ltr" type="url"></label>' +
+    '<button type="button" data-add>أضف للشيت مباشرة</button><p data-f="msg" role="status"></p>' +
     '<button type="button" data-b="player">١. نسخ سطر Player</button>' +
     '<button type="button" data-b="data">٢. نسخ سطر data</button>' +
     '<p data-f="hint"></p></div>';
@@ -62,6 +63,26 @@
       if (max && !field('num').value) { field('num').value = max + 1; update(); }
     }).catch(function () {});
   }
+  // نفس رمز الإدارة وسكربت الحفظ المستخدمين في المشغل
+  var add = panel.querySelector('[data-add]');
+  add.onclick = function () {
+    var say = function (t) { field('msg').textContent = t; };
+    if (!(val('name') && val('audio') && /^[A-Za-z0-9_-]+$/.test(val('slug')))) return say('أكمل الاسم واسم الصفحة ورابط الصوت.');
+    var token = '';
+    try { token = majdAdminSaved().sheetToken; } catch (e) {}
+    if (!token) return say('سجّل دخول الإدارة من جديد.');
+    add.disabled = true; say('جاري الإضافة...');
+    fetch(SRT_SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+      addSeries: true, token: token, name: val('name'), slug: val('slug'), poster: val('poster'), audio1: val('audio'), channel: field('ch').value.split('|')[2] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        // الرد المعتمد من ملف addseries فيه message؛ غيره يعني أن السكربت لم يُحدَّث
+        if (r.message) { say(r.message); if (r.ok) { field('num').value = ''; suggest(); } }
+        else say('ما انضاف: سكربت الشيت يحتاج ملف addseries أولًا.');
+      })
+      .catch(function () { say('ما تأكدت من الإضافة. راجع الشيت قبل المحاولة مرة ثانية.'); })
+      .then(function () { add.disabled = false; });
+  };
   panel.addEventListener('input', update);
   open.onclick = function () { panel.classList.add('on'); suggest(); };
   panel.querySelector('.as-back').onclick = function () { panel.classList.remove('on'); };
