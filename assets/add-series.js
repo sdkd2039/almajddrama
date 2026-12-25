@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   if (window.self !== window.top) return;
+  var ADD_URL = 'https://script.google.com/macros/s/AKfycbyfxm-YnlvWhghX6zuc-lMvZkl6rVt5zrO7pZ_MV0pLEQKrgtqkM06z96N83qbXb54b/exec';
   var css = document.createElement('style');
   css.textContent =
     '.as-open{position:absolute;left:0;top:0;width:52px;height:52px;border:0;border-radius:14px;background:#d4793a;color:#fff;font:inherit;font-size:1.6rem;cursor:pointer}' +
@@ -43,7 +44,7 @@
     try { token = majdAdminSaved().sheetToken; } catch (e) {}
     if (!token) return say('سجّل دخول الإدارة من جديد.');
     add.disabled = true; say('جاري الإضافة...');
-    fetch(SRT_SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+    fetch(ADD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
       addSeries: true, token: token, name: val('name'), slug: val('slug'), poster: val('poster'), audio1: val('audio'), channel: field('ch').value.split('|')[2] }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
