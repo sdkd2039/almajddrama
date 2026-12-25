@@ -17,7 +17,7 @@
   var key = (here[1] + '/' + here[2]).toLowerCase();
   var isDetails = !!document.querySelector('.cinema-card');
   var sheet = isDetails ? 'details' : 'Operator';
-  var CACHE = 'majd_sheet_' + sheet + '_' + key;
+  // لا نعرض نسخة محلية قديمة؛ عند تعذر الشبكة تبقى بيانات الصفحة الأصلية.
 
   var COLS = isDetails
     ? { title: 'المسلسل', poster: 'البوستر', desc: 'الوصف', writer: 'الكاتب', director: 'المخرج', year: 'سنة العرض', genre: 'التصنيف', episodes: 'عدد الحلقات', cast: 'الممثلين', promo: 'البرومو', watch: 'مشاهدة الحلقات', clips: 'المقتطفات', hadif: 'هادف', notice: 'تنبيه' }
@@ -70,14 +70,17 @@
   }
   function clear(root) { all('.soon-box', root).forEach(function (n) { n.remove(); }); }
 
-  /* ===== توزيع الصفوف: بالاسم أولاً، ثم الباقي بالترتيب ===== */
+  /* ===== ربط الصفوف بالاسم المطابق فقط لمنع انتقال بيانات مسلسل لآخر ===== */
   function pair(rows, names, field) {
     var out = names.map(function () { return null; });
-    var left = rows.filter(function (r) {
-      for (var i = 0; i < names.length; i++) if (!out[i] && loose(r[field]) && loose(names[i]) === loose(r[field])) { out[i] = r; return false; }
-      return true;
+    rows.forEach(function (r) {
+      for (var i = 0; i < names.length; i++) {
+        if (!out[i] && loose(r[field]) && loose(names[i]) === loose(r[field])) {
+          out[i] = r;
+          break;
+        }
+      }
     });
-    if (rows.length === names.length) out.forEach(function (r, i) { if (!r) out[i] = left.shift(); });
     return out;
   }
   // خانة مشتركة بين صفوف المسلسل: يكفي تغييرها في صف واحد
@@ -396,8 +399,7 @@
     if (!apply) apply = isDetails ? details() : operator();
     shown = s; apply(rows);
   }
-  // آخر نسخة محفوظة تظهر فورًا، ثم تتحدث من الشيت
-  try { var saved = localStorage.getItem(CACHE); if (saved) show(JSON.parse(saved)); } catch (e) {}
+  // لا نطبّق بيانات مخزنة من زيارة سابقة؛ ننتظر مطابقة الصفوف الحديثة من الشيت.
 
   function get(tab, headers, tq) {
     var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&headers=' + headers + '&sheet=' + encodeURIComponent(tab) + '&tq=' + encodeURIComponent(tq);
@@ -421,7 +423,6 @@
     : Promise.all([get(sheet, 0, 'select *'), names]).then(function (a) { return parse(a[0], a[1]); });
   load
     .then(function (rows) {
-      try { if (rows.length) localStorage.setItem(CACHE, JSON.stringify(rows)); else localStorage.removeItem(CACHE); } catch (e) {}
       show(rows);
     })
     .catch(function (e) { if (window.console) console.warn('Sheet sync:', e); });
