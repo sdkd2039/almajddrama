@@ -80,7 +80,14 @@ def write(path, text):
     return True
 
 
-def build(data, operator, root=ROOT):
+def from_player(name, players):
+    """بدون صفوف في Operator: نأخذ أرقام المشغل من ورقة Player حسب اسم المسلسل."""
+    ids = [r[0] for r in players if r[2] == name and player_src(r[0])]
+    labels = ["شارة البداية", "شارة النهاية"] if len(ids) == 2 else []
+    return [[name, labels[i] if labels else "", "", n] for i, n in enumerate(ids)]
+
+
+def build(data, operator, root=ROOT, players=()):
     changed, done = [], set()
     for row in data:
         name, link = row[0], row[1]
@@ -98,7 +105,7 @@ def build(data, operator, root=ROOT):
         done.add(path.lower())
         safe = html.escape(name)
         common = dict(NAME=safe, PATH=path, LOGO=logo, CHANNEL=channel)
-        rows = [r for r in operator if r[0] == name]
+        rows = [r for r in operator if r[0] == name] or from_player(name, players)
         for file, extra in (("index.html", {"PARTS": parts_html(rows)}), ("details.html", {})):
             page = fill((TPL / file).read_text(encoding="utf-8"), **common, **extra)
             page = recolor(page.replace("<head>", "<head>\n" + MARK, 1), logo)
@@ -108,5 +115,5 @@ def build(data, operator, root=ROOT):
 
 
 if __name__ == "__main__":
-    for item in build(sheet("data"), sheet("Operator")):
+    for item in build(sheet("data"), sheet("Operator"), players=sheet("Player")):
         print("✓", item)
