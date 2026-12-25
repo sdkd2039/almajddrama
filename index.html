@@ -85,7 +85,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 
     <style>
         /* تعريف الخط الجديد المرفوع على File Garden */
@@ -1799,6 +1799,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     .update-notice .notice-text { color: #bbb; }
 }
 </style>
+<style>.pad-cta,.sheet-retry-btn{background:color-mix(in srgb,var(--primary-color,#0284c7) 70%,#000)!important;color:#fff!important}</style>
 </head>
 <body>
     <header>
@@ -2012,7 +2013,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     <div id="pwaModalOverlay" class="pwa-modal-overlay">
         <div class="pwa-modal">
             <div class="pwa-header-row">
-                <button class="pwa-close-box" id="closeBtn">
+                <button class="pwa-close-box" id="closeBtn" aria-label="إغلاق">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
                 <div class="pwa-title">التثبيت وإنشاء اختصار</div>
