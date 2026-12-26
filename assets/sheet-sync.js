@@ -114,8 +114,7 @@
         name: [tab && norm(tab.textContent), seg && norm(seg.textContent)].filter(Boolean).join(' · ') || 'الشارة'
       };
     });
-    // نفرّغ إطار الصوت من رقم الشارة الثابت في الصفحة، حتى لا يشتغل مشغل مسلسل آخر قبل وصول بيانات الشيت
-    slots.forEach(function (s) { if (s.frame && s.frame.getAttribute('src')) s.frame.removeAttribute('src'); });
+    // تبقى بيانات الصفحة الأصلية ظاهرة حتى تصل المزامنة؛ الخلية الفارغة أو تعذر الشبكة لا يمسحانها.
 
     function videoId(u) {
       var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|v\/|watch\?(?:[^#]*&)?v=))([\w-]{11})/i);
@@ -171,17 +170,14 @@
       clear(s.box); s.box.classList.toggle('ms-off', hide);
       if (s.audioLabel && s.audioLabel.classList.contains('label')) s.audioLabel.classList.toggle('ms-off', hide);
       if (hide) css();
-      var src = id ? s.audio.replace(/([?&]id=)[^&]*/, '$1' + id) : isUrl(v) ? v : '';
+      var src = !v ? s.audio : id ? s.audio.replace(/([?&]id=)[^&]*/, '$1' + id) : isUrl(v) ? v : '';
       s.box.classList.toggle('ms-wait', !hide && !src);
       setSrc(s.frame, hide ? '' : src);
       if (!hide && !src) s.box.appendChild(soonBox(soonText(v), 'الشارة الصوتية ستُضاف قريباً'));
     }
 
     return function (rows) {
-      // لا تسمح لأي صف من مسلسل آخر بتغيير مشغل هذه الصفحة حتى لو تشابهت تسمية الشارة.
-      rows = rows.filter(function (r) {
-        return pageSeriesName && sameName(r.name, pageSeriesName);
-      });
+      // الصفوف وصلت بعد مطابقتها باسم المسلسل المستخرج من مسار الصفحة في ورقة data.
       if (head) {
         var d = asUrl(shared(rows, 'details', btnHref));
         if (!btn && isUrl(d)) {
@@ -439,7 +435,7 @@
     var titles = all('.page-head h1, .series-title').map(function (h) { return norm(h.textContent); });
     return get('data', 0, 'select A,B where ' + mine).then(function (t) {
       return json(t).table.rows.filter(function (r) { return r.c[0] && r.c[1] && samePage(String(r.c[1].v)); }).map(function (r) { return norm(r.c[0].v); });
-    }).catch(function () { return []; }).then(function (n) { return n.concat(titles).filter(Boolean); });
+    }).catch(function () { return []; }).then(function (n) { return n.length ? n : titles; });
   }
   var pageTitle = norm((document.querySelector('.page-head h1, .series-title') || {}).textContent);
   var load = isDetails
@@ -448,9 +444,11 @@
         var words = n.map(function (x) { return x.split(' ')[0].replace(/['"\\]/g, ''); }).filter(function (w, i, a) { return w && a.indexOf(w) === i; });
         return get(sheet, 0, 'select * where ' + words.concat(COLS.title).map(function (w) { return "A contains '" + w + "'"; }).join(' or ')).then(function (t) { return parse(t, n); });
       })
-    : (pageTitle
-        ? get(sheet, 0, 'select *').then(function (t) { return parse(t, [pageTitle]); })
-        : Promise.resolve([]));
+: pageNames().then(function (n) {
+        return n.length
+          ? get(sheet, 0, 'select *').then(function (t) { return parse(t, n); })
+          : Promise.resolve([]);
+      });
   load
     .then(function (rows) {
       show(rows);
