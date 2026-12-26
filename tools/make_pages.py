@@ -5,7 +5,8 @@
 https://almajddrama.giize.com/Majdkids/New-Series/
 الصفحات المكتوبة يدويًا لا تُلمس؛ يُحدَّث فقط ما أنشأه هذا الملف.
 """
-import html, json, pathlib, re, urllib.parse, urllib.request
+import datetime, html, json, pathlib, re, urllib.parse, urllib.request
+from xml.sax.saxutils import escape as xml_escape
 
 SHEET_ID = "1rL5l72HK8KccymCdpfQE1eITLv-d-MNl0I-fIcpNgPA"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -112,6 +113,37 @@ def build(data, operator, root=ROOT, players=()):
             if write(root / path / file, page):
                 changed.append(f"{path}/{file}")
     return changed
+
+
+def write_sitemap():
+    """Keep the public sitemap synchronized with every published HTML page."""
+    base = "https://almajddrama.giize.com/"
+    urls = {base}
+    for file in ROOT.rglob("*.html"):
+        rel = file.relative_to(ROOT).as_posix()
+        if rel.startswith("tools/") or re.fullmatch(r"google[^/]*\\.html", rel, re.I):
+            continue
+        if rel.lower() == "index.html":
+            path = ""
+        elif rel.lower().endswith("/index.html"):
+            path = rel[:-len("index.html")]
+        elif rel.lower().endswith("/details.html"):
+            path = rel[:-len("details.html")] + "details"
+        else:
+            path = rel
+        urls.add(base + urllib.parse.quote(path, safe="/-_.~"))
+    today = datetime.date.today().isoformat()
+    entries = [
+        f"  <url><loc>{xml_escape(url)}</loc><lastmod>{today}</lastmod></url>"
+        for url in sorted(urls)
+    ]
+    content = ('<?xml version="1.0" encoding="UTF-8"?>\\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'
+               + "\\n".join(entries) + '\\n</urlset>\\n')
+    target = ROOT / "sitemap.xml"
+    if not target.exists() or target.read_text(encoding="utf-8") != content:
+        target.write_text(content, encoding="utf-8")
+        print("✓ sitemap.xml")
 
 
 if __name__ == "__main__":
