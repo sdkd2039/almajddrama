@@ -1800,6 +1800,13 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 }
 </style>
 <style>.pad-cta,.sheet-retry-btn{background:color-mix(in srgb,var(--primary-color,#0284c7) 70%,#000)!important;color:#fff!important}</style>
+<style id="cls-stability">
+<!-- CLS stability overrides -->
+/* CLS stability: media fills its already-sized 16:9 artwork frame. */
+.pad-art{aspect-ratio:16/9;min-height:0;}
+.pad-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.pad-avatar{flex:0 0 42px;width:42px;height:42px;}
+</style>
 </head>
 <body>
     <header>
