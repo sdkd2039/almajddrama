@@ -280,7 +280,7 @@
       v = norm(v); var box = c.querySelector('.poster-box'); if (!v || !box) return;
       if (isHide(v)) { box.remove(); return; }
       var img = box.querySelector('img');
-      if (!isUrl(v) && /\.(jpe?g|png|webp|gif|avif)$/i.test(v)) v = v.charAt(0) === '/' ? v : '/assets/series/' + encodeURIComponent(v);
+      if (!isUrl(v) && /\.(jpe?g|png|webp|gif|avif)$/i.test(v)) { var wv = v.replace(/\.(jpe?g|png)$/i, '.webp'); if (v.charAt(0) !== '/' && window.MAJD_WEBP && window.MAJD_WEBP.has(wv)) v = wv; v = v.charAt(0) === '/' ? v : '/assets/series/' + encodeURIComponent(v); }
       if (isUrl(v) || v.charAt(0) === '/') {
         v = v.replace(/^https?:\/\/almajddrama\.giize\.com\//i, '/');
         if (!img) { img = el('img'); box.appendChild(img); }
