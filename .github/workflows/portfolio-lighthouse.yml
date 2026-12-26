@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/portfolio-lighthouse.yml"
+      - "index.html"
   workflow_dispatch:
 
 permissions:
