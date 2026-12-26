@@ -47,6 +47,8 @@
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preload" as="image" href="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://docs.google.com" crossorigin>
+    <link rel="preload" as="image" href="/assets/series/xbc1a2.webp" fetchpriority="high">
     <link rel="preload" as="font" href="/assets/fonts/Majd2-Bold.ttf" type="font/ttf" crossorigin>
 
     <!-- أيقونة الموقع (تظهر في دائرة نتائج جوجل) — مستضافة على نطاق الموقع نفسه -->
@@ -376,8 +378,7 @@
         .a-snd .wave span { flex:1; height:100%; border-radius:1cqw 1cqw 0 0; background:linear-gradient(#4ade80,#0e7490); transform-origin:bottom; animation:padEq 1.4s ease-in-out infinite; }
         .a-snd .phones { left:9%; height:88%; }
         .a-snd .phone { background:linear-gradient(145deg,#2c4a3c,#08140f); box-shadow:0 0 0 .25cqw rgba(134,239,172,.3),0 3cqw 6cqw rgba(0,0,0,.75),0 0 8cqw rgba(74,222,128,.18); }
-        .a-snd .dots i { animation-name:sndDot; }
-        @keyframes sndDot { 0%,30% { width:3cqw; background:#4ade80; } 33%,100% { width:1.2cqw; background:rgba(255,255,255,.35); } }
+        /* نقاط صوتيات المجد ثابتة (لم تكن متحركة فعلاً) */
         .a-snd .glow { position:absolute; left:2%; top:50%; width:38%; aspect-ratio:1; transform:translateY(-50%); border-radius:50%; background:radial-gradient(circle,rgba(74,222,128,.28),transparent 65%); }
         .a-snd .shade { background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(4,18,12,.7) 52%,rgba(4,18,12,.92) 100%); }
         .a-snd .copy { width:52% !important; right:4.5% !important; gap:2cqw; top:50% !important; transform:translateY(-50%) !important; }
@@ -419,10 +420,14 @@
         .a-seen .track { display:flex; width:300%; height:100%; direction:ltr; animation:seenSlide 12s cubic-bezier(.65,0,.35,1) infinite; }
         .a-seen .track img { width:33.3334%; height:100%; object-fit:cover; object-position:top; flex-shrink:0; }
         .a-seen .dots { position:absolute; bottom:-4.5cqw; left:50%; transform:translateX(-50%); display:flex; gap:.9cqw; direction:ltr; }
-        .a-seen .dots i { width:1.2cqw; height:1.2cqw; border-radius:1cqw; background:rgba(255,255,255,.35); animation:seenDot 12s infinite; }
+        /* الحركة بـ transform/opacity فقط (تُركَّب على GPU)، بدل width/background غير المركّبة */
+        .a-seen .dots i { position:relative; width:3cqw; height:1.2cqw; border-radius:1cqw; background:rgba(255,255,255,.35); transform:scaleX(.4); animation:seenDot 12s infinite; }
+        .a-seen .dots i::after { content:''; position:absolute; inset:0; border-radius:inherit; background:#38bdf8; opacity:0; animation:seenHi 12s infinite; }
+        .a-seen .dots i:nth-child(2)::after { animation-delay:-8s; } .a-seen .dots i:nth-child(3)::after { animation-delay:-4s; }
         .a-seen .dots i:nth-child(2) { animation-delay:-8s; } .a-seen .dots i:nth-child(3) { animation-delay:-4s; }
         @keyframes seenSlide { 0%,28% { transform:translateX(0); } 33%,61% { transform:translateX(-33.3334%); } 66%,94% { transform:translateX(-66.6667%); } 100% { transform:translateX(0); } }
-        @keyframes seenDot { 0%,30% { width:3cqw; background:#38bdf8; } 33%,100% { width:1.2cqw; background:rgba(255,255,255,.35); } }
+        @keyframes seenDot { 0%,30% { transform:scaleX(1); } 33%,100% { transform:scaleX(.4); } }
+        @keyframes seenHi { 0%,30% { opacity:1; } 33%,100% { opacity:0; } }
         @keyframes seenFloat { 0%,100% { transform:translateY(-50%) rotate(-3deg); } 50% { transform:translateY(-53%) rotate(-1deg); } }
 
         .a-seen .stores { display:flex; gap:1.4cqw; flex-wrap:wrap; }
@@ -1766,7 +1771,8 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     font-family: inherit;
     opacity: 0;
     visibility: hidden;
-    transition: .35s ease;
+    /* لا تنتقل visibility بالتحويل (غير مركّبة)؛ الحركة لـ opacity و transform فقط */
+    transition: opacity .35s ease, transform .35s ease;
     direction: rtl;
 }
 .update-notice.show {
