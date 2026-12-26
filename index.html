@@ -458,11 +458,12 @@
         .series-grid:empty { display: none; }
         /* هيكل تحميل بأبعاد البطاقات نفسها: يحجز المساحة فيمنع انزياح المحتوى (CLS) عند وصول البيانات */
         .series-grid .card.sk { pointer-events:none; opacity:1; transform:none; }
-        .series-grid .card.sk .card-img-container { background:linear-gradient(90deg,#1e293b 25%,#334155 50%,#1e293b 75%); background-size:200% 100%; animation:skShine 1.4s linear infinite; }
+        .series-grid .card.sk .card-img-container { position:relative; overflow:hidden; background:#1e293b; }
+        .series-grid .card.sk .card-img-container::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent); transform:translateX(-100%); animation:skShine 1.4s linear infinite; will-change:transform; }
         .series-grid .card.sk .card-title { min-height:1.4em; color:transparent; background:#1e293b; border-radius:6px; }
         .series-grid .card.sk .btn-watch, .series-grid .card.sk .btn-fav { visibility:hidden; }
-        @keyframes skShine { from { background-position:200% 0; } to { background-position:-200% 0; } }
-        @media (prefers-reduced-motion:reduce) { .series-grid .card.sk .card-img-container { animation:none; } }
+        @keyframes skShine { to { transform:translateX(100%); } }
+        @media (prefers-reduced-motion:reduce) { .series-grid .card.sk .card-img-container::after { animation:none; } }
         .series-grid { 
             min-height: 0;  /* لا تحجز ارتفاعاً ثابتاً: كان 900px وتترك فراغاً تحت البطاقات القليلة */
             align-content: start;   /* لا تمدّ الصفوف لتملأ المساحة المحجوزة (يمنع الفراغ داخل البطاقات) */
@@ -2949,6 +2950,12 @@ async function runSmartSearch() {
         }
 
         const SKELETON_CARDS_HTML = Array.from({ length: 8 }, () => '<div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div>').join('');
+        // أول صف من البطاقات يُحمَّل فوراً بأولوية عالية، والباقي يبقى كسولاً
+        function prioritizeFirstCards() {
+            seriesGrid.querySelectorAll('.card img').forEach((img, i) => {
+                if (i < 4) { img.loading = 'eager'; img.fetchPriority = 'high'; }
+            });
+        }
         function createCardHtml(item) {
             const cleanName = item.name.trim();
             const safeName = escapeCardHtml(cleanName);
@@ -2962,7 +2969,7 @@ async function runSmartSearch() {
                     <div class="card-content">
                         <h3 class="card-title">${safeName}</h3>
                         <div class="card-actions">
-                            <a href="${item.watchLink}"${linkTargetAttr(item.watchLink)} class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a>
+                            <a href="${item.watchLink}"${linkTargetAttr(item.watchLink)} class="btn-watch" aria-label="مشاهدة ${safeName}"><i class="fa-solid fa-play"></i> الشارة</a>
                             <button type="button" class="btn-fav ${isFav ? 'is-fav' : ''}" data-favorite-name="${safeName}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}" aria-pressed="${isFav}">
                                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                             </button>
@@ -3098,6 +3105,7 @@ async function runSmartSearch() {
                     currentHomeSuggestions.forEach(item => {
                         seriesGrid.innerHTML += createCardHtml(item);
                     });
+                    prioritizeFirstCards();
                 }
             } 
             else if (activeTab === 'schedule') {
