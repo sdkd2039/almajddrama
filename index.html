@@ -2931,8 +2931,8 @@ async function runSmartSearch() {
             try {
                 const url = new URL(source, window.location.href);
                 if (url.origin !== window.location.origin ||
-                    !/^\\/assets\\/series\\/[^/]+\\.(?:jpe?g)$/i.test(url.pathname)) return source;
-                const webpPath = url.pathname.replace(/\\.(?:jpe?g)$/i, '.webp');
+                    !/^\/assets\/series\/[^/]+\.(?:jpe?g)$/i.test(url.pathname)) return source;
+                const webpPath = url.pathname.replace(/\.(?:jpe?g)$/i, '.webp');
                 return webpPath + url.search + url.hash;
             } catch (e) {
                 return source;
