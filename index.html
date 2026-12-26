@@ -458,6 +458,7 @@
 
         .series-grid { 
             min-height: min(900px, 100vh);
+            align-content: start;   /* لا تمدّ الصفوف لتملأ المساحة المحجوزة (يمنع الفراغ داخل البطاقات) */
             display: grid; 
             grid-template-columns: repeat(4, 1fr); 
             gap: 15px; 
