@@ -1810,9 +1810,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     <div class="channel-nav">
         <button class="nav-tab active" onclick="switchChannel('home')"><i class="fa-solid fa-house"></i> الرئيسية</button>
         <button class="nav-tab" onclick="switchChannel('schedule')"><i class="fa-solid fa-calendar-days"></i> الجدول اليومي</button>
-        <button class="nav-tab" onclick="switchChannel('general')"><img src="/assets/channels/general.webp" alt="العامة"> العامة</button>
-        <button class="nav-tab" onclick="switchChannel('kids')"><img src="/assets/channels/kids.webp" alt="الأطفال"> الأطفال</button>
-        <button class="nav-tab" onclick="switchChannel('massa')"><img src="/assets/channels/masah.webp" alt="ماسة"> ماسة</button>
+        <button class="nav-tab" onclick="switchChannel('general')"><img width="480" height="443" src="/assets/channels/general.webp" alt="العامة"> العامة</button>
+        <button class="nav-tab" onclick="switchChannel('kids')"><img width="144" height="144" src="/assets/channels/kids.webp" alt="الأطفال"> الأطفال</button>
+        <button class="nav-tab" onclick="switchChannel('massa')"><img width="640" height="231" src="/assets/channels/masah.webp" alt="ماسة"> ماسة</button>
         <button class="nav-tab" onclick="switchChannel('fav')"><i class="fa-solid fa-heart" style="color: var(--fav-color);"></i> المفضلة (<span id="favCount">0</span>)</button>
     </div>
 
@@ -2900,7 +2900,7 @@ async function runSmartSearch() {
             const finalImg = item.imgLink && item.imgLink !== '-' ? item.imgLink : 'https://images.unsplash.com/photo-1616469829581-73993eb86b02?q=80&w=300';
             return `
                 <div class="card">
-                    <div class="card-img-container"><img src="${finalImg}" alt="${cleanName}" loading="lazy"></div>
+                    <div class="card-img-container"><img src="${finalImg}" alt="${cleanName}" ${seriesGrid.querySelectorAll('.card').length < 6 ? (seriesGrid.querySelectorAll('.card').length < 2 ? 'loading="eager" fetchpriority="high"' : 'loading="eager"') : 'loading="lazy"'} decoding="async"></div>
                     <div class="card-content">
                         <h3 class="card-title">${safeName}</h3>
                         <div class="card-actions">
@@ -3303,7 +3303,7 @@ async function runSmartSearch() {
     </script>
 <!-- إشعار الشعار الجديد: يظهر لمدة أسبوع، حتى 29 ديسمبر 2026 الساعة 9:30 مساءً بتوقيت السعودية -->
 <div class="update-notice" id="updateNotice" role="status">
-    <div class="notice-icon"><img src="/favicon-96.png" alt="شعار دراما المجد"></div>
+    <div class="notice-icon"><img width="96" height="96" src="/favicon-96.png" alt="شعار دراما المجد"></div>
     <div class="notice-content">
         <div class="notice-title">شعار الموقع على وشك الإنتهاء</div>
         <div class="notice-text">لمسات أخيرة على الشعار الجديد<br>وانطلاقته بإذن الله في 8 شعبان 1448 هـ.</div>
