@@ -2923,11 +2923,29 @@ async function runSmartSearch() {
             seriesGridObserver.observe(seriesGrid, { childList:true, subtree:true });
         }
 
+        // استخدم نسخة WebP المضغوطة للملصقات المحلية متى توفرت،
+        // مع إبقاء الروابط الخارجية وأي صورة لا تملك نسخة WebP كما هي.
+        function optimizedSeriesImageUrl(value) {
+            const source = String(value || '').trim();
+            if (!source || source === '-') return source;
+            try {
+                const url = new URL(source, window.location.href);
+                if (url.origin !== window.location.origin ||
+                    !/^\\/assets\\/series\\/[^/]+\\.(?:jpe?g)$/i.test(url.pathname)) return source;
+                const webpPath = url.pathname.replace(/\\.(?:jpe?g)$/i, '.webp');
+                return webpPath + url.search + url.hash;
+            } catch (e) {
+                return source;
+            }
+        }
+
         function createCardHtml(item) {
             const cleanName = item.name.trim();
             const safeName = escapeCardHtml(cleanName);
             const isFav = favorites.includes(cleanName);
-            const finalImg = item.imgLink && item.imgLink !== '-' ? item.imgLink : 'https://images.unsplash.com/photo-1616469829581-73993eb86b02?q=80&w=300';
+            const finalImg = item.imgLink && item.imgLink !== '-'
+                ? optimizedSeriesImageUrl(item.imgLink)
+                : 'https://images.unsplash.com/photo-1616469829581-73993eb86b02?q=80&w=300';
             return `
                 <div class="card">
                     <div class="card-img-container"><img src="${finalImg}" width="640" height="400" alt="${cleanName}" loading="lazy"></div>
