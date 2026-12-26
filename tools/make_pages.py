@@ -115,13 +115,14 @@ def build(data, operator, root=ROOT, players=()):
     return changed
 
 
+
 def write_sitemap():
     """Keep the public sitemap synchronized with every published HTML page."""
     base = "https://almajddrama.giize.com/"
     urls = {base}
     for file in ROOT.rglob("*.html"):
         rel = file.relative_to(ROOT).as_posix()
-        if rel.startswith("tools/") or re.fullmatch(r"google[^/]*\\.html", rel, re.I):
+        if rel.startswith("tools/") or re.fullmatch(r"google[^/]*\.html", rel, re.I):
             continue
         if rel.lower() == "index.html":
             path = ""
@@ -137,9 +138,9 @@ def write_sitemap():
         f"  <url><loc>{xml_escape(url)}</loc><lastmod>{today}</lastmod></url>"
         for url in sorted(urls)
     ]
-    content = ('<?xml version="1.0" encoding="UTF-8"?>\\n'
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n'
-               + "\\n".join(entries) + '\\n</urlset>\\n')
+    content = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + "\n".join(entries) + '\n</urlset>\n')
     target = ROOT / "sitemap.xml"
     if not target.exists() or target.read_text(encoding="utf-8") != content:
         target.write_text(content, encoding="utf-8")
@@ -149,3 +150,4 @@ def write_sitemap():
 if __name__ == "__main__":
     for item in build(sheet("data"), sheet("Operator"), players=sheet("Player")):
         print("✓", item)
+    write_sitemap()
