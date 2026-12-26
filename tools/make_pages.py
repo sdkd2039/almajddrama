@@ -116,6 +116,41 @@ def build(data, operator, root=ROOT, players=()):
 
 
 
+
+def ensure_series_metadata(file, rel):
+    """Add missing canonical and description tags without changing page content."""
+    if not rel.startswith(("AlmajdGeneral/", "Majdkids/", "Masah/")):
+        return
+    source = file.read_text(encoding="utf-8")
+    robots = re.search(r"""<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["']([^"']*)["'])[^>]*>""", source, re.I)
+    if robots and "noindex" in robots.group(1).lower():
+        return
+    if rel.lower().endswith("/index.html"):
+        route = rel[:-len("index.html")]
+    elif rel.lower().endswith("/details.html"):
+        route = rel[:-len("details.html")] + "details"
+    else:
+        route = rel
+    canonical = "https://almajddrama.giize.com/" + urllib.parse.quote(route, safe="/-_.~")
+    additions = []
+    if not re.search(r"""<link\b[^>]*\brel=["']canonical["']""", source, re.I):
+        additions.append(f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">')
+    if not re.search(r"""<meta\b[^>]*\bname=["']description["']""", source, re.I):
+        title_match = re.search(r"<title[^>]*>(.*?)</title>", source, re.I | re.S)
+        title = html.unescape(re.sub(r"<[^>]+>", "", title_match.group(1))).strip() if title_match else ""
+        if rel.lower().endswith("/details.html"):
+            name = title.split("|", 1)[-1].strip() if "|" in title else title
+            description = f"معلومات وتفاصيل مسلسل {name}، بما في ذلك الوصف وفريق العمل وروابط المشاهدة."
+        else:
+            name = title or "دراما المجد"
+            description = f"شارات مسلسل {name} الصوتية والمرئية على موقع شارات دراما المجد."
+        additions.append(f'<meta name="description" content="{html.escape(description, quote=True)}">')
+    if additions:
+        title_end = re.search(r"</title\s*>", source, re.I)
+        insert_at = title_end.end() if title_end else re.search(r"<head\b[^>]*>", source, re.I).end()
+        source = source[:insert_at] + "\n" + "\n".join(additions) + source[insert_at:]
+        file.write_text(source, encoding="utf-8")
+
 def write_sitemap():
     """Keep the public sitemap synchronized with every published HTML page."""
     base = "https://almajddrama.giize.com/"
@@ -124,6 +159,7 @@ def write_sitemap():
         rel = file.relative_to(ROOT).as_posix()
         if rel.startswith("tools/") or re.fullmatch(r"google[^/]*\.html", rel, re.I):
             continue
+        ensure_series_metadata(file, rel)
         source = file.read_text(encoding="utf-8")
         robots = re.search(r"""<meta\b(?=[^>]*\bname=["\']robots["\'])(?=[^>]*\bcontent=["\']([^"\']*)["\'])[^>]*>""", source, re.I)
         if robots and "noindex" in robots.group(1).lower():
