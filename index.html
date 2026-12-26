@@ -44,6 +44,10 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <link rel="canonical" href="https://almajddrama.giize.com/">
+    <link rel="preconnect" href="https://raw.githubusercontent.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preload" as="image" href="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" fetchpriority="high">
+    <link rel="preload" as="font" href="/assets/fonts/Majd2-Bold.ttf" type="font/ttf" crossorigin>
 
     <!-- أيقونة الموقع (تظهر في دائرة نتائج جوجل) — مستضافة على نطاق الموقع نفسه -->
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1831,7 +1835,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" width="160" height="90" alt="شعار دراما المجد" class="logo">
+        <img id="mainLogo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" width="160" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
