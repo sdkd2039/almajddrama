@@ -1,6 +1,12 @@
 name: إنشاء صفحات المسلسلات
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/make_pages.py'
+      - 'tools/templates/**'
+      - '.github/workflows/make-pages.yml'
   workflow_dispatch:
   schedule:
     - cron: '*/30 * * * *'
