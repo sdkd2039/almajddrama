@@ -124,6 +124,10 @@ def write_sitemap():
         rel = file.relative_to(ROOT).as_posix()
         if rel.startswith("tools/") or re.fullmatch(r"google[^/]*\.html", rel, re.I):
             continue
+        source = file.read_text(encoding="utf-8")
+        robots = re.search(r'<meta\b(?=[^>]*\bname=["\\']robots["\\'])(?=[^>]*\bcontent=["\\']([^"\\']*)["\\'])[^>]*>', source, re.I)
+        if robots and "noindex" in robots.group(1).lower():
+            continue
         if rel.lower() == "index.html":
             path = ""
         elif rel.lower().endswith("/index.html"):
