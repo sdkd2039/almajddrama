@@ -1735,7 +1735,7 @@ function majdLoadPoster(src) {
 }
 function majdLoadLogo() {
   const remote = MAJD_FILE_GARDEN + "Almajddrama.png";
-  return majdCachedImage("logo", [new URL("unnamed.png", location.href).href, remote, majdWsrv(remote, "png")]);
+  return majdCachedImage("logo", [new URL("unnamed.webp", location.href).href, remote, majdWsrv(remote, "png")]);
 }
 
 function majdRoundRect(ctx, x, y, w, h, r) {
