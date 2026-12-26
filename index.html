@@ -89,7 +89,6 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <link rel="preload" as="image" href="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" fetchpriority="high">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 
     <style>
@@ -457,7 +456,13 @@
         }
 
         .series-grid:empty { display: none; }
-        .series-grid:has(> .loading) { min-height: min(360px, 60vh); }
+        /* هيكل تحميل بأبعاد البطاقات نفسها: يحجز المساحة فيمنع انزياح المحتوى (CLS) عند وصول البيانات */
+        .series-grid .card.sk { pointer-events:none; opacity:1; transform:none; }
+        .series-grid .card.sk .card-img-container { background:linear-gradient(90deg,#1e293b 25%,#334155 50%,#1e293b 75%); background-size:200% 100%; animation:skShine 1.4s linear infinite; }
+        .series-grid .card.sk .card-title { min-height:1.4em; color:transparent; background:#1e293b; border-radius:6px; }
+        .series-grid .card.sk .btn-watch, .series-grid .card.sk .btn-fav { visibility:hidden; }
+        @keyframes skShine { from { background-position:200% 0; } to { background-position:-200% 0; } }
+        @media (prefers-reduced-motion:reduce) { .series-grid .card.sk .card-img-container { animation:none; } }
         .series-grid { 
             min-height: 0;  /* لا تحجز ارتفاعاً ثابتاً: كان 900px وتترك فراغاً تحت البطاقات القليلة */
             align-content: start;   /* لا تمدّ الصفوف لتملأ المساحة المحجوزة (يمنع الفراغ داخل البطاقات) */
@@ -1892,7 +1897,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
     </div>
 
     <div class="series-grid" id="seriesGrid">
-        <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات وتجهيز الموقع... </div>
+        <div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div><div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div>
     </div>
 
     <div class="marketing-container" id="marketingContainer" style="display: none;" aria-label="إعلانات"></div>
@@ -2943,6 +2948,7 @@ async function runSmartSearch() {
             }
         }
 
+        const SKELETON_CARDS_HTML = Array.from({ length: 8 }, () => '<div class="card sk" aria-hidden="true"><div class="card-img-container"></div><div class="card-content"><h3 class="card-title">&nbsp;<br>&nbsp;</h3><div class="card-actions"><a class="btn-watch"><i class="fa-solid fa-play"></i> الشارة</a><button type="button" class="btn-fav" tabindex="-1"><i class="fa-regular fa-heart"></i></button></div></div></div>').join('');
         function createCardHtml(item) {
             const cleanName = item.name.trim();
             const safeName = escapeCardHtml(cleanName);
@@ -3148,7 +3154,7 @@ async function runSmartSearch() {
 
                 if (channelData.length === 0) {
                     if (sheetLoadState[activeTab] === 'loading' || sheetLoadState[activeTab] === 'idle') {
-                        seriesGrid.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات وتجهيز الموقع...</div>';
+                        seriesGrid.innerHTML = SKELETON_CARDS_HTML;
                     } else if (sheetLoadState[activeTab] === 'error') {
                         seriesGrid.innerHTML = `<div class="no-results">
                             تعذر جلب بيانات هذا القسم.<br>
