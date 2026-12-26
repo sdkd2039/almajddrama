@@ -1506,18 +1506,13 @@
         /* حركة ظهور بطاقات المسلسلات عند التمرير */
         .series-grid .card {
             opacity:0;
-            transform:translate3d(0,22px,0) scale(.985);
-            filter:blur(3px);
-            transition:opacity .58s cubic-bezier(.2,.7,.2,1),
-                       transform .68s cubic-bezier(.2,.75,.25,1),
-                       filter .58s ease;
+            transform:translate3d(0,12px,0);
+            transition:opacity .36s ease, transform .36s ease;
             transition-delay:var(--reveal-delay,0ms);
-            will-change:opacity,transform,filter;
         }
         .series-grid .card.is-in-view {
             opacity:1;
-            transform:translate3d(0,0,0) scale(1);
-            filter:blur(0);
+            transform:translate3d(0,0,0);
         }
         @media (prefers-reduced-motion:reduce) {
             .series-grid .card,
@@ -2904,8 +2899,9 @@ async function runSmartSearch() {
         const seriesRevealObserver = ('IntersectionObserver' in window)
             ? new IntersectionObserver(entries => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting) entry.target.classList.add('is-in-view');
-                    else entry.target.classList.remove('is-in-view');
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-in-view');
+                    seriesRevealObserver.unobserve(entry.target);
                 });
             }, { threshold:0.12, rootMargin:'0px 0px -5% 0px' })
             : null;
