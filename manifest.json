@@ -10,7 +10,7 @@
     },
     {
       "src": "/favicon-512.webp",
-      "type": "image/png",
+      "type": "image/webp",
       "sizes": "512x512",
       "purpose": "any"
     }
