@@ -1811,19 +1811,35 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .pad-avatar{flex:0 0 42px;width:42px;height:42px;}
 .pad-avatar img{display:block;width:80%;height:80%;object-fit:contain;}
 </style>
+<style id="cls-reservations">
+/* Reserve stable boxes for all image groups before their sources finish loading. */
+header { min-height: 90px; }
+header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; object-fit: contain; }
+.nav-tab img { width: 22px; height: 22px; aspect-ratio: 1 / 1; }
+.card-img-container { aspect-ratio: 16 / 10; min-height: 0; }
+.card-img-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ai-match img { display: block; width: 64px; height: 48px; flex: 0 0 64px; aspect-ratio: 4 / 3; object-fit: cover; }
+.pad-art { aspect-ratio: 16 / 9; min-height: 0; }
+.pad-art .track { display: flex; width: 300%; height: 100%; }
+.pad-art .track img { display: block; flex: 0 0 33.3334%; width: 33.3334%; height: 100%; object-fit: cover; }
+.pad-art .brand img.wm { display: block; width: 18cqw; height: 7cqw; object-fit: contain; }
+.pad-avatar { width: 42px; height: 42px; min-width: 42px; min-height: 42px; flex: 0 0 42px; }
+.pad-avatar img { width: 80%; height: 80%; object-fit: contain; }
+.update-notice .notice-icon { width: 37px; height: 37px; min-width: 37px; flex: 0 0 37px; }
+</style>
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" alt="شعار دراما المجد" class="logo">
+        <img id="mainLogo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" width="160" height="90" alt="شعار دراما المجد" class="logo">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
     <div class="channel-nav">
         <button class="nav-tab active" onclick="switchChannel('home')"><i class="fa-solid fa-house"></i> الرئيسية</button>
         <button class="nav-tab" onclick="switchChannel('schedule')"><i class="fa-solid fa-calendar-days"></i> الجدول اليومي</button>
-        <button class="nav-tab" onclick="switchChannel('general')"><img src="/assets/channels/general.webp" alt="العامة"> العامة</button>
-        <button class="nav-tab" onclick="switchChannel('kids')"><img src="/assets/channels/kids.webp" alt="الأطفال"> الأطفال</button>
-        <button class="nav-tab" onclick="switchChannel('massa')"><img src="/assets/channels/masah.webp" alt="ماسة"> ماسة</button>
+        <button class="nav-tab" onclick="switchChannel('general')"><img src="/assets/channels/general.webp" width="22" height="22" alt="العامة"> العامة</button>
+        <button class="nav-tab" onclick="switchChannel('kids')"><img src="/assets/channels/kids.webp" width="22" height="22" alt="الأطفال"> الأطفال</button>
+        <button class="nav-tab" onclick="switchChannel('massa')"><img src="/assets/channels/masah.webp" width="22" height="22" alt="ماسة"> ماسة</button>
         <button class="nav-tab" onclick="switchChannel('fav')"><i class="fa-solid fa-heart" style="color: var(--fav-color);"></i> المفضلة (<span id="favCount">0</span>)</button>
     </div>
 
@@ -2438,7 +2454,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
         // في وضع "قصة/نبذة المسلسل"، ولا يظهر إطلاقاً في بحث كلمات الشارة.
         return `
         <div class="ai-match">
-            ${item.image && item.image !== '-' ? `<img src="${escapeAssistantHtml(item.image)}" alt="" loading="lazy">` : ''}
+            ${item.image && item.image !== '-' ? `<img src="${escapeAssistantHtml(item.image)}" width="64" height="48" alt="" loading="lazy">` : ''}
             <div class="ai-match-info">
                 <div class="ai-match-title-row">
                     <div class="ai-match-title">${escapeAssistantHtml(item.name)}</div>
@@ -2911,7 +2927,7 @@ async function runSmartSearch() {
             const finalImg = item.imgLink && item.imgLink !== '-' ? item.imgLink : 'https://images.unsplash.com/photo-1616469829581-73993eb86b02?q=80&w=300';
             return `
                 <div class="card">
-                    <div class="card-img-container"><img src="${finalImg}" alt="${cleanName}" loading="lazy"></div>
+                    <div class="card-img-container"><img src="${finalImg}" width="640" height="400" alt="${cleanName}" loading="lazy"></div>
                     <div class="card-content">
                         <h3 class="card-title">${safeName}</h3>
                         <div class="card-actions">
@@ -2964,7 +2980,7 @@ async function runSmartSearch() {
                 '<div class="search-history-head"><span>عمليات البحث الأخيرة</span><button type="button" data-history-clear>مسح الكل</button></div>' +
                 items.map(item => {
                     const name = escapeCardHtml(item.name.trim());
-                    const img = item.imgLink && item.imgLink !== '-' ? `<img src="${escapeCardHtml(item.imgLink)}" alt="" loading="lazy">` : '';
+                    const img = item.imgLink && item.imgLink !== '-' ? `<img src="${escapeCardHtml(item.imgLink)}" width="160" height="90" alt="" loading="lazy">` : '';
                     const label = channelLabel(item.origin);
                     return `<div class="search-history-row">
                         <a href="${escapeCardHtml(item.watchLink)}"${linkTargetAttr(item.watchLink)} data-history-open="${name}">
@@ -3314,7 +3330,7 @@ async function runSmartSearch() {
     </script>
 <!-- إشعار الشعار الجديد: يظهر لمدة أسبوع، حتى 29 ديسمبر 2026 الساعة 9:30 مساءً بتوقيت السعودية -->
 <div class="update-notice" id="updateNotice" role="status">
-    <div class="notice-icon"><img src="/favicon-96.png" alt="شعار دراما المجد"></div>
+    <div class="notice-icon"><img src="/favicon-96.png" width="96" height="96" alt="شعار دراما المجد"></div>
     <div class="notice-content">
         <div class="notice-title">شعار الموقع على وشك الإنتهاء</div>
         <div class="notice-text">لمسات أخيرة على الشعار الجديد<br>وانطلاقته بإذن الله في 8 شعبان 1448 هـ.</div>
@@ -3430,21 +3446,21 @@ async function runSmartSearch() {
             { id:'seen', url:'https://onelink.to/57wv9z', domain:'seenshow.com', logo:SEEN, light:true, cta:'حمّل التطبيق',
               title:'دراما مشوقة وبرامج عائلية وكرتون للأطفال', cls:'cin a-seen',
               art:`<div class="wall slow" data-ad-wall></div><span class="shade"></span>
-                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}seen-2.jpg" alt="الرئيسية في تطبيق سين"><img src="${AD}seen-3.jpg" alt=""><img src="${AD}seen-1.jpg" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
-                   <div class="copy" style="width:52%"><div class="brand"><img src="${SEEN}" alt=""></div>
+                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}seen-2.jpg" width="480" height="270" alt="الرئيسية في تطبيق سين"><img src="${AD}seen-3.jpg" width="480" height="270" alt=""><img src="${AD}seen-1.jpg" width="480" height="270" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
+                   <div class="copy" style="width:52%"><div class="brand"><img src="${SEEN}" width="180" height="70" alt=""></div>
                    <h3>مسلسلاتك المفضلة<br>كاملة.. بدون انتظار</h3>
                    <div class="stores"><span class="store"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill="#00d7fe" d="M1 1.3 13.2 13 1 24.7c-.4-.2-.6-.7-.6-1.2V2.5c0-.5.2-1 .6-1.2z"/><path fill="#ffce00" d="M17.3 17.1 13.2 13l4.1-4.1 4.9 2.8c1.4.8 1.4 2.1 0 2.9z"/><path fill="#ff3a44" d="M17.3 17.1 13.2 13 1 24.7c.4.2 1 .2 1.6-.2z"/><path fill="#00f076" d="M17.3 8.9 2.6 .5C2 .1 1.4.1 1 .3L13.2 13z"/></svg><em><small>احصل عليه من</small>Google Play</em></span><span class="store"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#fff" d="M19.7 14.9c0-3.4 2.8-5 2.9-5.1-1.6-2.3-4-2.6-4.9-2.7-2.1-.2-4.1 1.2-5.1 1.2-1.1 0-2.7-1.2-4.4-1.2-2.3 0-4.4 1.3-5.5 3.4-2.4 4.1-.6 10.1 1.7 13.4 1.1 1.6 2.5 3.4 4.2 3.4 1.7-.1 2.3-1.1 4.4-1.1 2 0 2.6 1.1 4.4 1.1 1.8 0 3-1.6 4.1-3.3 1.3-1.9 1.8-3.7 1.8-3.8-.1 0-3.6-1.4-3.7-5.3zM16.4 4.9c.9-1.1 1.6-2.7 1.4-4.2-1.3.1-2.9.9-3.9 2-.8 1-1.6 2.6-1.4 4.1 1.5.1 3-.8 3.9-1.9z"/></svg><em><small>حمّله من</small>App Store</em></span></div></div>` },
             { id:'numbered', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'ادخل معدودات',
               title:'معدودات.. تلاوات وأذكار وعدادات المناسبات وبث الحرمين', cls:'cin a-numb',
-              art:`<div class="strips"><div style="background-image:url('${AD}bg-eid-adha.jpg')"><img src="${FG}telawat.png" alt="تلاوات" onerror="this.outerHTML='<small style=&quot;top:44%;bottom:auto;font-size:max(14px,4cqw)&quot;>تلاوات</small>'"></div><div style="background-image:url('${AD}bg-ramadan.jpg')"><img src="${RES_LOGO}" alt="المتبقي"></div><div style="background-image:url('${AD}bg-morning.jpg')"><img src="${DHIKR_LOGO}" alt="الذكر"></div><div style="background-image:url('${AD}bg-hajj.jpg')"><svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-label="بث مباشر"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M38 14a30 30 0 0 0 0 42"/><path d="M82 14a30 30 0 0 1 0 42"/><path d="M27 4a45 45 0 0 0 0 62" opacity=".6"/><path d="M93 4a45 45 0 0 1 0 62" opacity=".6"/></g><circle cx="60" cy="35" r="10" fill="#ef4444"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle></svg><small><span style="background:#ef4444;padding:.2em .6em;border-radius:.3em">● مباشر</span></small></div></div><span class="shade"></span>
-                   <div class="copy"><div class="brand"><img class="wm" src="${NUM_LOGO}" alt="معدودات"></div>
+              art:`<div class="strips"><div style="background-image:url('${AD}bg-eid-adha.jpg')"><img src="${FG}telawat.png" alt="تلاوات" onerror="this.outerHTML='<small style=&quot;top:44%;bottom:auto;font-size:max(14px,4cqw)&quot;>تلاوات</small>'"></div><div style="background-image:url('${AD}bg-ramadan.jpg')"><img src="${RES_LOGO}" width="160" height="90" alt="المتبقي"></div><div style="background-image:url('${AD}bg-morning.jpg')"><img src="${DHIKR_LOGO}" width="160" height="90" alt="الذكر"></div><div style="background-image:url('${AD}bg-hajj.jpg')"><svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-label="بث مباشر"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M38 14a30 30 0 0 0 0 42"/><path d="M82 14a30 30 0 0 1 0 42"/><path d="M27 4a45 45 0 0 0 0 62" opacity=".6"/><path d="M93 4a45 45 0 0 1 0 62" opacity=".6"/></g><circle cx="60" cy="35" r="10" fill="#ef4444"><animate attributeName="r" values="9;12;9" dur="1.4s" repeatCount="indefinite"/></circle></svg><small><span style="background:#ef4444;padding:.2em .6em;border-radius:.3em">● مباشر</span></small></div></div><span class="shade"></span>
+                   <div class="copy"><div class="brand"><img class="wm" src="${NUM_LOGO}" width="180" height="70" alt="معدودات"></div>
                    <span class="kicker">كل لحظة.. لها أثر</span>
                    <h3>رفيقك اليومي<br>في مكان واحد</h3>
                    <p class="sub">تلاوات تسمعها وتحمّلها، أذكار الصباح والمساء بعدّاد، المتبقي على المناسبات، وبث الحرمين مباشر.</p></div>` },
             nextEvent && { id:'residual', url:'https://numbered.casacam.net/', domain:'numbered.casacam.net', logo:NUM, light:false, cta:'تابع العد',
               title:`المتبقي على ${nextEvent.short}.. عدّاد حي في معدودات`, cls:'cin a-res',
               art:`<div class="scene slow" style="background-image:url('${nextEvent.bg}')"></div><span class="shade"></span>
-                   <img class="res-corner" src="${RES_LOGO}" alt="المتبقي"><div class="copy">
+                   <img class="res-corner" src="${RES_LOGO}" width="90" height="90" alt="المتبقي"><div class="copy">
                    <span class="kicker">العد التنازلي بدأ</span>
                    <h3>${nextEvent.name}</h3>
                    <div class="count" data-ad-count data-target="${nextEvent.date}T00:00:00+03:00"><div><b>00</b><small>يوم</small></div><div><b>00</b><small>ساعة</small></div><div><b>00</b><small>دقيقة</small></div><div><b>00</b><small>ثانية</small></div></div>
@@ -3462,9 +3478,9 @@ async function runSmartSearch() {
               title:'صوتيات المجد.. كل شارات البرامج والكرتون والأناشيد في مكان واحد', cls:'cin a-seen a-snd',
               art:`<div class="wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<span style="animation-delay:-${(i * 0.37 % 1.4).toFixed(2)}s"></span>`).join('')}</div>
                    <span class="glow" aria-hidden="true"></span>
-                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}sounds-1.jpg" alt="الصفحة الرئيسية في صوتيات المجد"><img src="${AD}sounds-2.jpg" alt=""><img src="${AD}sounds-3.jpg" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
+                   <div class="phones"><div class="phone"><div class="screen"><div class="track"><img src="${AD}sounds-1.jpg" width="480" height="270" alt="الصفحة الرئيسية في صوتيات المجد"><img src="${AD}sounds-2.jpg" width="480" height="270" alt=""><img src="${AD}sounds-3.jpg" width="480" height="270" alt=""></div></div></div><div class="dots"><i></i><i></i><i></i></div></div>
                    <span class="shade"></span>
-                   <div class="copy"><div class="brand"><img class="wm" src="${SND}logos/site-dark.webp?v=2" alt="صوتيات المجد"></div>
+                   <div class="copy"><div class="brand"><img class="wm" src="${SND}logos/site-dark.webp?v=2" width="180" height="70" alt="صوتيات المجد"></div>
                    <h3>استمع بأفضل <span>الشارات</span></h3><p class="msg">من البرامج والمسلسلات<br>الكرتونية في مكان واحد</p><div class="feats"><span><i class="fa-solid fa-headphones"></i>استماع مباشر</span><span><i class="fa-solid fa-heart"></i>حفظ المفضلة</span><span><i class="fa-solid fa-download"></i>تحميل أسرع</span></div></div>` }
         ].filter(Boolean);
 
@@ -3485,7 +3501,7 @@ async function runSmartSearch() {
                     ${a.art}
                 </a>
                 <div class="pad-info">
-                    <div class="pad-avatar${a.light ? ' light' : ''}"><img src="${a.logo}" alt=""></div>
+                    <div class="pad-avatar${a.light ? ' light' : ''}"><img src="${a.logo}" width="42" height="42" alt=""></div>
                     <div class="pad-text"><div class="pad-title">${a.title}</div><div class="pad-meta"><b>إعلان</b> · ${a.domain}</div></div>
                     <a class="pad-cta" href="${a.url}" target="_blank" rel="noopener noreferrer">${a.cta} <i class="fa-solid fa-arrow-left"></i></a>
                 </div>
