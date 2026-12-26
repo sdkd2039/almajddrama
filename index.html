@@ -259,7 +259,7 @@
         .pad { display:flex; flex-direction:column; background:var(--card-bg); border-radius:14px; overflow:hidden; box-shadow:0 8px 22px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.07); animation:padIn .6s cubic-bezier(.2,.8,.2,1) both; }
         .pad:nth-child(2) { animation-delay:.12s; }
         @keyframes padIn { from { opacity:0; transform:translateY(12px); } }
-        .pad-art { position:relative; display:block; aspect-ratio:16/9; overflow:hidden; container-type:inline-size; color:#fff; text-decoration:none; isolation:isolate; }
+        .pad-art { position:relative; display:block; aspect-ratio:16/9; overflow:hidden; background-color:#0b1a3a; container-type:inline-size; color:#fff; text-decoration:none; isolation:isolate; }
         .pad-art img { pointer-events:none; }
         .pad-chip { position:absolute; top:3cqw; right:3cqw; z-index:9; background:#facc15; color:#111; font-size:max(10px,2.4cqw); font-weight:900; padding:.25em .7em; border-radius:.35em; }
         .pad-info { display:flex; align-items:center; gap:12px; padding:12px 14px; }
@@ -399,7 +399,7 @@
         .a-net.n1 .fam b { font-size:6.4cqw; font-weight:900; line-height:1.1; text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6); white-space:nowrap; }
         .a-net.n1 .fam b em { font-style:normal; color:#fbbf24; }
         .a-net.n1 .fam small { font-size:max(10px,2.4cqw); color:#e9d5ff; text-shadow:0 .3cqw 1cqw rgba(0,0,0,.7); white-space:nowrap; }
-        .a-net.n2 { aspect-ratio:16/9 !important; background-position:62% 50% !important; background-image:url('https://cdn.files.salla.network/other/379378399/a62a6720-8ca6-4cd1-8330-24aa75ba8baf-standard.webp'); }
+        .a-net.n2 { aspect-ratio:16/9 !important; background-color:#0b1a3a; background-position:62% 50% !important; background-image:url('ads/majd-family.jpg'); }
         .a-net .visit { position:absolute; left:3cqw; bottom:3cqw; z-index:3; display:flex; align-items:center; gap:1.2cqw; background:rgba(2,10,36,.72); border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); padding:1.2cqw 2.4cqw; border-radius:5cqw; font-size:max(11px,2.6cqw); font-weight:900; }
         .a-net .visit i { color:#facc15; }
         .a-net.n2 .side { position:absolute; right:4%; top:50%; transform:translateY(-50%); width:24%; display:flex; flex-direction:column; gap:1.4cqw; text-align:right; z-index:2; }
@@ -410,7 +410,7 @@
         .a-net.n2 .lside { position:absolute; left:4%; top:50%; transform:translateY(-50%); width:22%; display:flex; flex-direction:column; gap:1.2cqw; z-index:2; font-size:max(9px,1.9cqw); color:#dbeafe; }
         .a-net.n2 .lside em { font-style:normal; display:flex; align-items:center; gap:1cqw; }
         .a-net.n2 .lside em b { width:3.6cqw; height:3.6cqw; min-width:14px; min-height:14px; border-radius:50%; background:#2563eb; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:max(8px,1.7cqw); }
-        .a-net.n2 .lside { display:none; } .a-net.n2 .side { width:24%; right:3%; }
+        .a-net.n2 .side { width:24%; right:3%; }
 
         /* سين: لقطات التطبيق من المتجر */
         .a-seen .phones { position:absolute; left:6%; top:50%; height:90%; aspect-ratio:420/864; transform:translateY(-50%); z-index:1; animation:seenFloat 6s ease-in-out infinite; }
@@ -456,6 +456,7 @@
             gap: 6px;
         }
 
+        .series-grid:empty { display: none; min-height: 0; }
         .series-grid { 
             min-height: min(900px, 100vh);
             align-content: start;   /* لا تمدّ الصفوف لتملأ المساحة المحجوزة (يمنع الفراغ داخل البطاقات) */
@@ -596,7 +597,7 @@
         .day-post.day-none { color: var(--text-muted); }
         .day-screen .day-image { border-radius: 20px; box-shadow: 0 10px 26px rgba(10,14,40,.28); transition: transform .25s cubic-bezier(.22,1,.36,1); }
         .day-screen:active .day-image { transform: scale(.985); }
-        .day-wait { width: 100%; max-width: 560px; height: 420px; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
+        .day-wait { width: 100%; max-width: 560px; height: auto; aspect-ratio: 4 / 5; max-height: 60vh; margin: 6px 10px 24px; border-radius: 24px; background: linear-gradient(100deg, rgba(255,255,255,.05) 35%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 65%) 0/250% 100%; animation: dayWait 1.6s linear infinite; }
         @keyframes dayWait { from { background-position: 120% 0; } to { background-position: -60% 0; } }
         @media (prefers-reduced-motion: reduce) { .day-wait { animation: none; } .day-body { transition: none; } }
 
@@ -2868,7 +2869,8 @@ async function runSmartSearch() {
             updateFavCount();
 
             const loadedCount = Object.values(allDataMap).reduce((sum, rows) => sum + rows.length, 0);
-            if (loadedCount === 0 && Object.keys(sheetLoadErrors).length) {
+            // تبويب الجدول اليومي لا يعرض شبكة المسلسلات، فلا نكتب فيها رسالة خطأ تحجز مساحة فارغة
+            if (loadedCount === 0 && Object.keys(sheetLoadErrors).length && activeTab !== 'schedule') {
                 seriesGrid.innerHTML = `
                     <div class="no-results">
                         تعذر جلب البيانات. تحقق من الاتصال ثم أعد المحاولة.
