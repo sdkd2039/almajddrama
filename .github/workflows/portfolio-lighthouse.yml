@@ -1,0 +1,82 @@
+name: Portfolio Lighthouse audit
+
+on:
+  push:
+    paths:
+      - ".github/workflows/portfolio-lighthouse.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Wait for Pages deployments
+        run: sleep 90
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Lighthouse
+        run: npm install --global lighthouse
+
+      - name: Run mobile and desktop audits
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          while IFS='|' read -r name url; do
+            for device in mobile desktop; do
+              echo "Auditing $name ($device): $url"
+              lighthouse "$url" \
+                --chrome-flags="--headless --no-sandbox" \
+                --only-categories=performance,accessibility,best-practices,seo \
+                --output=json \
+                --output-path="reports/${name}-${device}.json" \
+                --quiet \
+                $(if [ "$device" = desktop ]; then echo "--preset=desktop"; fi)
+            done
+          done <<'SITES'
+          numbered|https://numbered.casacam.net/
+          almajddrama|https://almajddrama.giize.com/
+          vocalagroans|https://vocalagroans.ddnsgeek.com/
+          SITES
+
+      - name: Print score and Core Web Vitals summary
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          for (const file of fs.readdirSync('reports').sort()) {
+            const r = JSON.parse(fs.readFileSync('reports/' + file, 'utf8'));
+            const c = r.categories || {};
+            const a = r.audits || {};
+            const score = id => c[id]?.score == null ? 'n/a' : Math.round(c[id].score * 100);
+            console.log('\n' + file);
+            console.log('Performance=' + score('performance') +
+              ' Accessibility=' + score('accessibility') +
+              ' BestPractices=' + score('best-practices') +
+              ' SEO=' + score('seo'));
+            for (const id of ['first-contentful-paint','largest-contentful-paint',
+              'speed-index','total-blocking-time','cumulative-layout-shift',
+              'interaction-to-next-paint']) {
+              if (a[id]?.displayValue) console.log(id + ': ' + a[id].displayValue);
+            }
+            const opps = Object.values(a)
+              .filter(x => x.details?.type === 'opportunity' && (x.details.overallSavingsMs || x.details.overallSavingsBytes))
+              .sort((x,y) => (y.details.overallSavingsMs || 0) - (x.details.overallSavingsMs || 0))
+              .slice(0,5);
+            for (const x of opps) console.log('Opportunity: ' + x.title + ' — ' + (x.displayValue || ''));
+          }
+          NODE
+
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-lighthouse-reports
+          path: reports/*.json
+          retention-days: 14
