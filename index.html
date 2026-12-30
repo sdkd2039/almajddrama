@@ -1807,6 +1807,75 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .update-notice .notice-content { flex: 1; min-width: 0; }
 .update-notice .notice-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .update-notice .notice-text { font-size: 12px; line-height: 1.7; color: #666; }
+/* إشعارات Google Sheets: نفس البطاقة العائمة لإشعار الشعار الجديد */
+.sheet-notice-stack {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 430px;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    pointer-events: none;
+}
+.sheet-notice-stack .sheet-notice {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    transform: translateY(-12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: auto;
+    padding: 13px 14px;
+}
+.sheet-notice-stack .sheet-notice.show {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+.sheet-notice .notice-icon { flex: 0 0 37px; }
+.sheet-notice .notice-content { overflow-wrap: anywhere; }
+.sheet-notice .notice-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+}
+.sheet-notice .notice-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    background: #eaf2ff;
+    color: #2457a6;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+}
+.sheet-notice .notice-dismiss {
+    border: 0;
+    background: transparent;
+    color: #888;
+    font: inherit;
+    font-size: 19px;
+    line-height: 1;
+    padding: 2px 4px;
+    cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+    .sheet-notice .notice-link { background: #303e56; color: #b8d1ff; }
+    .sheet-notice .notice-dismiss { color: #aaa; }
+}
+@media (max-width: 480px) {
+    .sheet-notice-stack { width: calc(100% - 22px); top: 10px; }
+    .sheet-notice-stack .sheet-notice { padding: 11px 12px; }
+}
 .update-notice {
     touch-action: none;
     user-select: none;
@@ -2213,22 +2282,81 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
             } catch (e) { return { text: t, notices: [] }; }
         }
         let noticeBar = null;
+        const dismissedSheetNotices = new Set();
         function showNotices(list) {
             const now = Date.now();
-            const live = list.filter(n => !n.hours || !n.at || now < n.at + n.hours * 3600000);
+            const live = list.filter(n => {
+                const key = [n.title, n.at, n.link].join('|');
+                return (!n.hours || !n.at || now < n.at + n.hours * 3600000) && !dismissedSheetNotices.has(key);
+            });
             if (!live.length) { if (noticeBar) noticeBar.remove(); noticeBar = null; return; }
             if (!noticeBar) {
                 noticeBar = document.createElement('div');
                 noticeBar.id = 'noticeBar';
-                noticeBar.style.cssText = 'position:sticky;top:0;z-index:50;background:#0d1b2e;color:#f6efe4;padding:10px 14px;font-size:.95rem;line-height:1.7;direction:rtl;border-bottom:1px solid rgba(121,215,243,.25)';
-                document.body.prepend(noticeBar);
+                noticeBar.className = 'sheet-notice-stack';
+                noticeBar.setAttribute('aria-live', 'polite');
+                document.body.appendChild(noticeBar);
             }
-            noticeBar.innerHTML = live.map(n => {
-                const title = document.createElement('b'); title.textContent = n.title;
-                const desc = document.createElement('div'); desc.textContent = n.desc;
-                const link = n.link ? `<a href="${n.link.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="color:#79d7f3">فتح الرابط</a>` : '';
-                return `<div>${title.outerHTML}${n.desc ? '<br>' + desc.outerHTML : ''} ${link}</div>`;
-            }).join('');
+            noticeBar.replaceChildren();
+            live.forEach((n, index) => {
+                const key = [n.title, n.at, n.link].join('|');
+                const card = document.createElement('section');
+                card.className = 'update-notice sheet-notice show';
+                card.setAttribute('role', 'status');
+                card.style.transitionDelay = (index * 45) + 'ms';
+
+                const icon = document.createElement('div');
+                icon.className = 'notice-icon';
+                const img = document.createElement('img');
+                img.src = '/favicon-96.png';
+                img.width = 96; img.height = 96;
+                img.alt = 'شعار دراما المجد';
+                icon.appendChild(img);
+
+                const body = document.createElement('div');
+                body.className = 'notice-content';
+                const title = document.createElement('div');
+                title.className = 'notice-title';
+                title.textContent = n.title;
+                body.appendChild(title);
+                if (n.desc) {
+                    const desc = document.createElement('div');
+                    desc.className = 'notice-text';
+                    desc.textContent = n.desc;
+                    body.appendChild(desc);
+                }
+                if (n.link) {
+                    try {
+                        const url = new URL(n.link, location.href);
+                        if (url.protocol === 'https:' || url.protocol === 'http:') {
+                            const actions = document.createElement('div');
+                            actions.className = 'notice-actions';
+                            const link = document.createElement('a');
+                            link.className = 'notice-link';
+                            link.href = url.href;
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.textContent = 'فتح الرابط';
+                            actions.appendChild(link);
+                            body.appendChild(actions);
+                        }
+                    } catch (e) {}
+                }
+
+                const close = document.createElement('button');
+                close.type = 'button';
+                close.className = 'notice-dismiss';
+                close.setAttribute('aria-label', 'إغلاق الإشعار');
+                close.textContent = '×';
+                close.addEventListener('click', () => {
+                    dismissedSheetNotices.add(key);
+                    card.remove();
+                    if (noticeBar && !noticeBar.children.length) { noticeBar.remove(); noticeBar = null; }
+                });
+
+                card.append(icon, body, close);
+                noticeBar.appendChild(card);
+            });
         }
         function loadNotices() {
             readDayTab('Table').then(t => showNotices(cutNotices(t).notices)).catch(() => {});
