@@ -2215,7 +2215,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
         let noticeBar = null;
         function showNotices(list) {
             const now = Date.now();
-            const live = list.filter(n => n.hours > 0 && n.at && now < n.at + n.hours * 3600000);
+            const live = list.filter(n => !n.hours || !n.at || now < n.at + n.hours * 3600000);
             if (!live.length) { if (noticeBar) noticeBar.remove(); noticeBar = null; return; }
             if (!noticeBar) {
                 noticeBar = document.createElement('div');
