@@ -114,7 +114,32 @@ def build(data, operator, root=ROOT, players=()):
                 changed.append(f"{path}/{file}")
     return changed
 
-
+def sync_existing(file, rows):
+    """يحدّث روابط الشارات (الصوت واليوتيوب) في صفحة قديمة مكتوبة يدويًا دون لمس تصميمها.
+    يطابق الأجزاء بالترتيب، ولا يعمل إذا اختلف عدد الأجزاء في الصفحة عن عدد الصفوف في الشيت."""
+    text = file.read_text(encoding="utf-8")
+    audio = list(re.finditer(r"Player\.html\?id=(\d+)", text))
+    if not audio or len(audio) != len(rows):
+        if audio:
+            print(f"! تخطيت {file.name}: عدد الشارات {len(audio)} ≠ الشيت {len(rows)}")
+        return False
+    embeds = list(re.finditer(r"youtube\.com/embed/([A-Za-z0-9_-]+)", text))
+    edits = []
+    for i, (m, row) in enumerate(zip(audio, rows)):
+        src = re.search(r"\d+", player_src(row[3]) or "")
+        if src and src.group(0) != m.group(1):
+            edits.append((m.start(1), m.end(1), src.group(0)))
+    if len(embeds) == len(rows):
+        for m, row in zip(embeds, rows):
+            vid = re.search(r"youtu\.be/([A-Za-z0-9_-]+)", row[2] or "")
+            if vid and vid.group(1) != m.group(1):
+                edits.append((m.start(1), m.end(1), vid.group(1)))
+    if not edits:
+        return False
+    for start, end, value in sorted(edits, reverse=True):
+        text = text[:start] + value + text[end:]
+    file.write_text(text, encoding="utf-8")
+    return True
 
 
 def ensure_series_metadata(file, rel):
@@ -188,6 +213,20 @@ def write_sitemap():
 
 
 if __name__ == "__main__":
-    for item in build(sheet("data"), sheet("Operator"), players=sheet("Player")):
+    data, operator = sheet("data"), sheet("Operator")
+    for item in build(data, operator, players=sheet("Player")):
         print("✓", item)
+    for row in data:
+        m = LINK.match(row[1]) if row[0] else None
+        if not m:
+            continue
+        folder = CHANNELS[m.group(1).lower()][0]
+        base = ROOT / folder
+        slug = next((p.name for p in base.iterdir() if p.name.lower() == m.group(2).lower()), m.group(2)) if base.is_dir() else m.group(2)
+        file = base / slug / "index.html"
+        if not file.exists() or MARK in file.read_text(encoding="utf-8"):
+            continue
+        rows = [r for r in operator if r[0] == row[0]]
+        if rows and sync_existing(file, rows):
+            print("✓ تحديث روابط", f"{folder}/{slug}/index.html")
     write_sitemap()
