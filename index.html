@@ -2190,9 +2190,55 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
         let dayLiveUrl = '';
         let dayLiveAt = 0;
         let dayLiveBusy = 0;
+        // ورقة Table: الجدول في الأعلى، وصف "الإشعارات" يفصل بينه وبين الإشعارات تحته
+        // الإشعار: A العنوان، B الوصف، C الرابط، D المدة بالساعات، E وقت الإضافة (يكتبه السكربت)
+        const NOTICE_MARK = 'الإشعارات';
+        const cellTxt = c => (!c || c.v == null ? '' : String(c.v).trim());
+        function cellDate(c) {
+            const m = c && typeof c.v === 'string' && c.v.match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
+            return m ? new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime() : 0;
+        }
+        function cutNotices(t) {
+            try {
+                const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+                const rows = j.table.rows;
+                const i = rows.findIndex(r => cellTxt(r.c && r.c[0]) === NOTICE_MARK);
+                if (i < 0) return { text: t, notices: [] };
+                const notices = rows.slice(i + 1).map(r => {
+                    const c = r.c || [];
+                    return { title: cellTxt(c[0]), desc: cellTxt(c[1]), link: cellTxt(c[2]), hours: parseFloat(cellTxt(c[3])) || 0, at: cellDate(c[4]) };
+                }).filter(n => n.title);
+                j.table.rows = rows.slice(0, i);
+                return { text: JSON.stringify(j), notices };
+            } catch (e) { return { text: t, notices: [] }; }
+        }
+        let noticeBar = null;
+        function showNotices(list) {
+            const now = Date.now();
+            const live = list.filter(n => n.hours > 0 && n.at && now < n.at + n.hours * 3600000);
+            if (!live.length) { if (noticeBar) noticeBar.remove(); noticeBar = null; return; }
+            if (!noticeBar) {
+                noticeBar = document.createElement('div');
+                noticeBar.id = 'noticeBar';
+                noticeBar.style.cssText = 'position:sticky;top:0;z-index:50;background:#0d1b2e;color:#f6efe4;padding:10px 14px;font-size:.95rem;line-height:1.7;direction:rtl;border-bottom:1px solid rgba(121,215,243,.25)';
+                document.body.prepend(noticeBar);
+            }
+            noticeBar.innerHTML = live.map(n => {
+                const title = document.createElement('b'); title.textContent = n.title;
+                const desc = document.createElement('div'); desc.textContent = n.desc;
+                const link = n.link ? `<a href="${n.link.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="color:#79d7f3">فتح الرابط</a>` : '';
+                return `<div>${title.outerHTML}${n.desc ? '<br>' + desc.outerHTML : ''} ${link}</div>`;
+            }).join('');
+        }
+        function loadNotices() {
+            readDayTab('Table').then(t => showNotices(cutNotices(t).notices)).catch(() => {});
+        }
+        setInterval(loadNotices, 120000);
+        loadNotices();
         function loadDayTable() {
             return readDayTab('Table')
                 .then(t => {
+                    t = cutNotices(t).text;
                     if (t === dayText && daySheet) return;
                     dayText = t;
                     const post = parseDayPost(t);
