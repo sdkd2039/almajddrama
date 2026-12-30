@@ -119,10 +119,10 @@ def sync_existing(file, rows):
     يطابق الأجزاء بالترتيب، ولا يعمل إذا اختلف عدد الأجزاء في الصفحة عن عدد الصفوف في الشيت."""
     text = file.read_text(encoding="utf-8")
     audio = list(re.finditer(r"Player\.html\?id=(\d+)", text))
-    if not audio or len(audio) != len(rows):
-        if audio:
-            print(f"! تخطيت {file.name}: عدد الشارات {len(audio)} ≠ الشيت {len(rows)}")
+    if not audio:
         return False
+    if len(audio) != len(rows):
+        return "mismatch"  # عدد الشارات تغيّر في الشيت: نعيد بناء الصفحة من القالب
     embeds = list(re.finditer(r"youtube\.com/embed/([A-Za-z0-9_-]+)", text))
     edits = []
     for i, (m, row) in enumerate(zip(audio, rows)):
@@ -140,6 +140,15 @@ def sync_existing(file, rows):
         text = text[:start] + value + text[end:]
     file.write_text(text, encoding="utf-8")
     return True
+
+
+def regen_index(file, name, path, rows, logo, channel):
+    """يعيد بناء صفحة المشغل من القالب حسب صفوف الشيت، ويترك صفحة التفاصيل كما هي."""
+    common = dict(NAME=html.escape(name), PATH=path, LOGO=logo, CHANNEL=channel)
+    page = fill((TPL / "index.html").read_text(encoding="utf-8"), **common, PARTS=parts_html(rows))
+    page = recolor(page.replace("<head>", "<head>\n" + MARK, 1), logo)
+    file.write_text(page, encoding="utf-8")
+    print("✓ إعادة بناء", f"{path}/index.html")
 
 
 def ensure_series_metadata(file, rel):
@@ -227,6 +236,12 @@ if __name__ == "__main__":
         if not file.exists() or MARK in file.read_text(encoding="utf-8"):
             continue
         rows = [r for r in operator if r[0] == row[0]]
-        if rows and sync_existing(file, rows):
+        if not rows:
+            continue
+        result = sync_existing(file, rows)
+        if result == "mismatch":
+            _, logo, channel = CHANNELS[m.group(1).lower()]
+            regen_index(file, row[0], f"{folder}/{slug}", rows, logo, channel)
+        elif result:
             print("✓ تحديث روابط", f"{folder}/{slug}/index.html")
     write_sitemap()
