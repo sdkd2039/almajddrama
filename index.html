@@ -2257,9 +2257,16 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
             } catch (e) { return { text: t, notices: [] }; }
         }
         let noticeBar = null;
-        // الإخفاء مؤقت لعمر الصفحة فقط: يمنع ظهور الإشعار مجدداً أثناء التصفح،
-        // ويُعاد عرضه عند مغادرة الموقع ثم فتحه من جديد (لا نخزّن الإخفاء في localStorage). 
-        const dismissedSheetNotices = new Set();
+        // احتفظ بالإخفاء عند تحديث الصفحة فقط، وامسحه عند الدخول للموقع من جديد.
+        const NOTICE_DISMISS_KEY = 'majd_sheet_notice_dismissed_reload';
+        const navEntry = performance.getEntriesByType('navigation')[0];
+        const isReload = !!navEntry && navEntry.type === 'reload';
+        let dismissedOnReload = [];
+        try {
+            if (isReload) dismissedOnReload = JSON.parse(sessionStorage.getItem(NOTICE_DISMISS_KEY) || '[]');
+            else sessionStorage.removeItem(NOTICE_DISMISS_KEY);
+        } catch (e) {}
+        const dismissedSheetNotices = new Set(Array.isArray(dismissedOnReload) ? dismissedOnReload : []);
         let lastNoticeSignature = '';
         function showNotices(list) {
             const now = Date.now();
@@ -2329,6 +2336,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
                 let dragging = false, moved = false, pointerId = null;
                 const dismiss = () => {
                     dismissedSheetNotices.add(key);
+                    try { sessionStorage.setItem(NOTICE_DISMISS_KEY, JSON.stringify([...dismissedSheetNotices])); } catch (e) {}
                     card.style.transition = 'opacity .22s ease, transform .22s ease';
                     card.style.opacity = '0';
                     card.style.transform = 'translate(' + (moveX || 0) + 'px,' + (moveY || -90) + 'px)';
