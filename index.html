@@ -1828,18 +1828,28 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     width: 100%;
     max-width: none;
     box-sizing: border-box;
+    background: #1D3155;
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: 0 8px 28px rgba(0,0,0,.38);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-20px);
     pointer-events: auto;
     padding: 13px 14px;
-    cursor: pointer;
+    cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     will-change: transform, opacity;
     transition: opacity .35s ease, transform .35s ease;
 }
+.sheet-notice-stack .sheet-notice .notice-icon {
+    background: #102440;
+    color: #bfdbfe;
+}
+.sheet-notice-stack .sheet-notice .notice-title { color: #f8fafc; }
+.sheet-notice-stack .sheet-notice .notice-text { color: #cbd5e1; }
 .sheet-notice-stack .sheet-notice.show {
     opacity: 1;
     visibility: visible;
@@ -2247,6 +2257,8 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
             } catch (e) { return { text: t, notices: [] }; }
         }
         let noticeBar = null;
+        // الإخفاء مؤقت لعمر الصفحة فقط: يمنع ظهور الإشعار مجدداً أثناء التصفح،
+        // ويُعاد عرضه عند مغادرة الموقع ثم فتحه من جديد (لا نخزّن الإخفاء في localStorage). 
         const dismissedSheetNotices = new Set();
         let lastNoticeSignature = '';
         function showNotices(list) {
@@ -2341,7 +2353,8 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
                 card.addEventListener('pointermove', e => {
                     if (!dragging || e.pointerId !== pointerId) return;
                     moveX = e.clientX - downX;
-                    moveY = e.clientY - downY;
+                    // السحب مسموح يميناً ويساراً ولأعلى فقط؛ الحركة لأسفل تُلغى.
+                    moveY = Math.min(0, e.clientY - downY);
                     if (Math.abs(moveX) > 5 || Math.abs(moveY) > 5) moved = true;
                     if (moved) {
                         card.style.transform = 'translate(' + moveX + 'px,' + moveY + 'px)';
@@ -2352,7 +2365,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
                     if (!dragging || (e && e.pointerId !== pointerId)) return;
                     dragging = false;
                     card.classList.remove('dragging');
-                    const shouldDismiss = moved && (Math.abs(moveX) > 65 || Math.abs(moveY) > 55);
+                    const shouldDismiss = moved && (Math.abs(moveX) > 65 || moveY < -55);
                     if (shouldDismiss) {
                         dismiss();
                     } else {
