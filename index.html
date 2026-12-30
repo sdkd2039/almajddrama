@@ -1807,12 +1807,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 .update-notice .notice-content { flex: 1; min-width: 0; }
 .update-notice .notice-title { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .update-notice .notice-text { font-size: 12px; line-height: 1.7; color: #666; }
-/* إشعارات Google Sheets: نفس البطاقة العائمة لإشعار الشعار الجديد */
+/* إشعارات Google Sheets — بطاقة الشعار نفسها وحركتها */
 .sheet-notice-stack {
     position: fixed;
     top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
+    right: 50%;
+    transform: translateX(50%);
     width: calc(100% - 28px);
     max-width: 430px;
     z-index: 100000;
@@ -1820,73 +1820,38 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
     flex-direction: column;
     gap: 9px;
     pointer-events: none;
+    direction: rtl;
 }
 .sheet-notice-stack .sheet-notice {
     position: relative;
     inset: auto;
     width: 100%;
     max-width: none;
-    transform: translateY(-12px);
+    box-sizing: border-box;
     opacity: 0;
     visibility: hidden;
+    transform: translateY(-20px);
     pointer-events: auto;
     padding: 13px 14px;
-}
-.sheet-notice-stack .sheet-notice.show {
-    transform: translateY(0);
-    opacity: 1;
-    visibility: visible;
-}
-.sheet-notice .notice-icon { flex: 0 0 37px; }
-.sheet-notice .notice-content { overflow-wrap: anywhere; }
-.sheet-notice .notice-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 7px;
-}
-.sheet-notice .notice-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 28px;
-    padding: 4px 11px;
-    border-radius: 8px;
-    background: #eaf2ff;
-    color: #2457a6;
-    text-decoration: none;
-    font-size: 11px;
-    font-weight: 800;
-}
-.sheet-notice .notice-dismiss {
-    border: 0;
-    background: transparent;
-    color: #888;
-    font: inherit;
-    font-size: 19px;
-    line-height: 1;
-    padding: 2px 4px;
     cursor: pointer;
-}
-@media (prefers-color-scheme: dark) {
-    .sheet-notice .notice-link { background: #303e56; color: #b8d1ff; }
-    .sheet-notice .notice-dismiss { color: #aaa; }
-}
-@media (max-width: 480px) {
-    .sheet-notice-stack { width: calc(100% - 22px); top: 10px; }
-    .sheet-notice-stack .sheet-notice { padding: 11px 12px; }
-}
-.update-notice {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    cursor: grab;
+    will-change: transform, opacity;
+    transition: opacity .35s ease, transform .35s ease;
 }
-.update-notice.dragging { transition: none; cursor: grabbing; }
-@media (prefers-color-scheme: dark) {
-    .update-notice { background: #242424; color: #fff; border-color: #383838; }
-    .update-notice .notice-icon { background: #303e56; color: #8db5ff; }
-    .update-notice .notice-text { color: #bbb; }
+.sheet-notice-stack .sheet-notice.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.sheet-notice-stack .sheet-notice.dragging { transition: none; cursor: grabbing; }
+.sheet-notice .notice-icon { flex: 0 0 37px; }
+.sheet-notice .notice-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sheet-notice .notice-text { pointer-events: none; }
+@media (max-width: 480px) {
+    .sheet-notice-stack { width: calc(100% - 22px); top: 10px; }
+    .sheet-notice-stack .sheet-notice { padding: 11px 12px; }
 }
 </style>
 <style>.pad-cta,.sheet-retry-btn{background:color-mix(in srgb,var(--primary-color,#0284c7) 70%,#000)!important;color:#fff!important}</style>
@@ -2283,13 +2248,21 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
         }
         let noticeBar = null;
         const dismissedSheetNotices = new Set();
+        let lastNoticeSignature = '';
         function showNotices(list) {
             const now = Date.now();
             const live = list.filter(n => {
                 const key = [n.title, n.at, n.link].join('|');
                 return (!n.hours || !n.at || now < n.at + n.hours * 3600000) && !dismissedSheetNotices.has(key);
             });
-            if (!live.length) { if (noticeBar) noticeBar.remove(); noticeBar = null; return; }
+            const signature = JSON.stringify(live);
+            if (signature === lastNoticeSignature && noticeBar && noticeBar.isConnected) return;
+            lastNoticeSignature = signature;
+            if (!live.length) {
+                if (noticeBar) noticeBar.remove();
+                noticeBar = null;
+                return;
+            }
             if (!noticeBar) {
                 noticeBar = document.createElement('div');
                 noticeBar.id = 'noticeBar';
@@ -2300,9 +2273,19 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
             noticeBar.replaceChildren();
             live.forEach((n, index) => {
                 const key = [n.title, n.at, n.link].join('|');
+                let targetUrl = '';
+                if (n.link) {
+                    try {
+                        const url = new URL(n.link, location.href);
+                        if (url.protocol === 'https:' || url.protocol === 'http:') targetUrl = url.href;
+                    } catch (e) {}
+                }
+
                 const card = document.createElement('section');
-                card.className = 'update-notice sheet-notice show';
-                card.setAttribute('role', 'status');
+                card.className = 'update-notice sheet-notice';
+                card.setAttribute('role', targetUrl ? 'link' : 'status');
+                card.setAttribute('tabindex', targetUrl ? '0' : '-1');
+                card.setAttribute('aria-label', targetUrl ? n.title + ' — اضغط لفتح الإشعار' : n.title);
                 card.style.transitionDelay = (index * 45) + 'ms';
 
                 const icon = document.createElement('div');
@@ -2325,40 +2308,77 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
                     desc.textContent = n.desc;
                     body.appendChild(desc);
                 }
-                if (n.link) {
-                    try {
-                        const url = new URL(n.link, location.href);
-                        if (url.protocol === 'https:' || url.protocol === 'http:') {
-                            const actions = document.createElement('div');
-                            actions.className = 'notice-actions';
-                            const link = document.createElement('a');
-                            link.className = 'notice-link';
-                            link.href = url.href;
-                            link.target = '_blank';
-                            link.rel = 'noopener noreferrer';
-                            link.textContent = 'فتح الرابط';
-                            actions.appendChild(link);
-                            body.appendChild(actions);
-                        }
-                    } catch (e) {}
-                }
-
-                const close = document.createElement('button');
-                close.type = 'button';
-                close.className = 'notice-dismiss';
-                close.setAttribute('aria-label', 'إغلاق الإشعار');
-                close.textContent = '×';
-                close.addEventListener('click', () => {
-                    dismissedSheetNotices.add(key);
-                    card.remove();
-                    if (noticeBar && !noticeBar.children.length) { noticeBar.remove(); noticeBar = null; }
-                });
-
-                card.append(icon, body, close);
+                card.append(icon, body);
                 noticeBar.appendChild(card);
+
+                requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('show')));
+
+                let downX = 0, downY = 0, moveX = 0, moveY = 0;
+                let dragging = false, moved = false, pointerId = null;
+                const dismiss = () => {
+                    dismissedSheetNotices.add(key);
+                    card.style.transition = 'opacity .22s ease, transform .22s ease';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translate(' + (moveX || 0) + 'px,' + (moveY || -90) + 'px)';
+                    setTimeout(() => {
+                        card.remove();
+                        lastNoticeSignature = '';
+                        if (noticeBar && !noticeBar.children.length) {
+                            noticeBar.remove();
+                            noticeBar = null;
+                        }
+                    }, 230);
+                };
+                card.addEventListener('pointerdown', e => {
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    pointerId = e.pointerId;
+                    downX = e.clientX; downY = e.clientY;
+                    moveX = moveY = 0;
+                    dragging = true; moved = false;
+                    card.classList.add('dragging');
+                    try { card.setPointerCapture(pointerId); } catch (err) {}
+                });
+                card.addEventListener('pointermove', e => {
+                    if (!dragging || e.pointerId !== pointerId) return;
+                    moveX = e.clientX - downX;
+                    moveY = e.clientY - downY;
+                    if (Math.abs(moveX) > 5 || Math.abs(moveY) > 5) moved = true;
+                    if (moved) {
+                        card.style.transform = 'translate(' + moveX + 'px,' + moveY + 'px)';
+                        card.style.opacity = String(Math.max(.18, 1 - Math.max(Math.abs(moveX) / 260, Math.abs(moveY) / 150)));
+                    }
+                });
+                const finishDrag = e => {
+                    if (!dragging || (e && e.pointerId !== pointerId)) return;
+                    dragging = false;
+                    card.classList.remove('dragging');
+                    const shouldDismiss = moved && (Math.abs(moveX) > 65 || Math.abs(moveY) > 55);
+                    if (shouldDismiss) {
+                        dismiss();
+                    } else {
+                        card.style.transform = '';
+                        card.style.opacity = '';
+                        if (!moved && targetUrl) location.href = targetUrl;
+                    }
+                    pointerId = null;
+                };
+                card.addEventListener('pointerup', finishDrag);
+                card.addEventListener('pointercancel', () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    card.classList.remove('dragging');
+                    card.style.transform = '';
+                    card.style.opacity = '';
+                });
+                card.addEventListener('keydown', e => {
+                    if (targetUrl && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        location.href = targetUrl;
+                    }
+                });
             });
         }
-        function loadNotices() {
+                function loadNotices() {
             readDayTab('Table').then(t => showNotices(cutNotices(t).notices)).catch(() => {});
         }
         setInterval(loadNotices, 120000);
