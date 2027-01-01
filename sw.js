@@ -2,11 +2,15 @@
 // v2: الصفحة والبيانات تُجلب من الشبكة أولاً (حتى تظهر التحديثات فوراً)،
 // والنسخة المحفوظة تُستخدم فقط عند انقطاع الإنترنت.
 
-const CACHE_NAME = 'almajd-drama-v3';
+const CACHE_NAME = 'almajd-drama-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon-180.png',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
 ];
 
