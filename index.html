@@ -1894,10 +1894,19 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
 .update-notice .notice-icon { width: 37px; height: 37px; min-width: 37px; flex: 0 0 37px; }
 </style>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM index">
+<style id="brand-header-fix">
+/* شعار مربع صغير مع عنوان أبيض مستقل وواضح */
+header { position:relative; display:flex; justify-content:center; align-items:center; gap:12px; min-height:82px; margin-bottom:20px; }
+header #mainLogo.logo { display:block; width:68px; height:68px; max-width:68px; flex:0 0 68px; object-fit:contain; aspect-ratio:1; }
+header .site-brand-title { color:#fff !important; font-size:clamp(17px,4.5vw,24px); font-weight:900; line-height:1.35; white-space:nowrap; }
+header #settingsBtn { position:absolute; inset-inline-start:12px; top:50%; transform:translateY(-50%); }
+@media (max-width:360px) { header { gap:8px; } header #mainLogo.logo { width:58px; height:58px; flex-basis:58px; } header .site-brand-title { font-size:16px; } }
+</style>
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="/almajddramaintros.webp" width="160" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <img id="mainLogo" src="/favicon-512.webp" width="72" height="72" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <span class="site-brand-title">شارات دراما المجد</span>
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
