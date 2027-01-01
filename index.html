@@ -46,7 +46,7 @@
     <link rel="canonical" href="https://almajddrama.giize.com/">
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preload" as="image" href="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/unnamed.webp" fetchpriority="high">
     <link rel="preconnect" href="https://docs.google.com" crossorigin>
     <link rel="preload" as="image" href="/assets/series/xbc1a2.webp" fetchpriority="high">
     <link rel="preload" as="font" href="/assets/fonts/Majd2-Bold.ttf" type="font/ttf" crossorigin>
@@ -1896,7 +1896,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp" width="160" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <img id="mainLogo" src="/unnamed.webp" width="160" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
@@ -2159,7 +2159,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
         let favorites = loadFavorites();
 
         const mainLogo = document.getElementById('mainLogo');
-        const DEFAULT_MAIN_LOGO = 'https://raw.githubusercontent.com/sdkd2039/almajd-fav/refs/heads/main/unnamed.webp';
+        const DEFAULT_MAIN_LOGO = '/unnamed.webp';
         const seriesGrid = document.getElementById('seriesGrid');
         const homeTitles = document.getElementById('homeTitles');
         const controlsBox = document.getElementById('controlsBox');
