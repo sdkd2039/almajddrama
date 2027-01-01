@@ -2,7 +2,7 @@
 // v2: الصفحة والبيانات تُجلب من الشبكة أولاً (حتى تظهر التحديثات فوراً)،
 // والنسخة المحفوظة تُستخدم فقط عند انقطاع الإنترنت.
 
-const CACHE_NAME = 'almajd-drama-v4';
+const CACHE_NAME = 'almajd-drama-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
