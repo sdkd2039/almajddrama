@@ -19,5 +19,31 @@
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "display": "standalone",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "shortcuts": [
+    {
+      "name": "العامة",
+      "short_name": "العامة",
+      "url": "/?tab=general",
+      "icons": [{ "src": "/assets/channels/general.webp", "sizes": "96x96", "type": "image/webp" }]
+    },
+    {
+      "name": "الأطفال",
+      "short_name": "الأطفال",
+      "url": "/?tab=kids",
+      "icons": [{ "src": "/assets/channels/kids.webp", "sizes": "96x96", "type": "image/webp" }]
+    },
+    {
+      "name": "ماسة",
+      "short_name": "ماسة",
+      "url": "/?tab=massa",
+      "icons": [{ "src": "/assets/channels/masah.webp", "sizes": "96x96", "type": "image/webp" }]
+    },
+    {
+      "name": "المفضلة",
+      "short_name": "المفضلة",
+      "url": "/?tab=fav",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }
