@@ -17,7 +17,7 @@
   "shortcuts": [
     {
       "name": "الجدول اليومي",
-      "short_name": "الجدول",
+      "short_name": "الجدول اليومي",
       "url": "/?tab=schedule",
       "icons": [
         {
@@ -29,14 +29,28 @@
       ]
     },
     {
-      "name": "مجد",
-      "short_name": "مجد",
+      "name": "المجد العامة",
+      "short_name": "المجد العامة",
+      "url": "/?tab=general",
+      "icons": [
+        {
+          "src": "/assets/channels/general.webp",
+          "sizes": "96x96",
+          "type": "image/webp",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "الأطفال",
+      "short_name": "الأطفال",
       "url": "/?tab=kids",
       "icons": [
         {
           "src": "/assets/channels/kids.webp",
           "sizes": "96x96",
-          "type": "image/webp"
+          "type": "image/webp",
+          "purpose": "any"
         }
       ]
     },
@@ -48,7 +62,8 @@
         {
           "src": "/assets/channels/masah.webp",
           "sizes": "96x96",
-          "type": "image/webp"
+          "type": "image/webp",
+          "purpose": "any"
         }
       ]
     }
