@@ -3,15 +3,9 @@
   "name": "شارات دراما المجد",
   "icons": [
     {
-      "src": "/favicon-192.png",
-      "type": "image/png",
-      "sizes": "192x192",
-      "purpose": "any"
-    },
-    {
-      "src": "/favicon-512.webp",
+      "src": "/almajddramaintros.webp",
       "type": "image/webp",
-      "sizes": "512x512",
+      "sizes": "any",
       "purpose": "any"
     }
   ],
