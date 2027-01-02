@@ -2832,17 +2832,25 @@ function initSmartDescriptionToggle() {
     if (!description || !button) return;
 
     const updateVisibility = () => {
+        // لا نحسب إلا وهو مختصر، حتى لا يختل القياس إذا كان النص مفتوحًا
+        if (description.classList.contains('is-expanded') || button.getAttribute('aria-expanded') === 'true') return;
         const fullHeight = description.scrollHeight;
         const visibleHeight = description.getBoundingClientRect().height;
         const isOverflowing = fullHeight > visibleHeight + 2;
         button.hidden = !isOverflowing;
         if (!isOverflowing) {
             description.classList.remove('is-collapsed', 'is-expanded');
+            description.style.maxHeight = '';
             button.setAttribute('aria-expanded', 'false');
+        } else if (!description.classList.contains('is-collapsed')) {
+            description.classList.add('is-collapsed');
         }
     };
 
     requestAnimationFrame(() => requestAnimationFrame(updateVisibility));
+    // الخطوط والعرض قد يتغيران بعد الرسم: نعيد القياس حتى يظهر الزر بشكل صحيح
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateVisibility);
+    if (window.ResizeObserver) new ResizeObserver(updateVisibility).observe(description);
 }
 
 // تفويض النقر يضمن عمل الزر حتى بعد استبدال نتيجة البحث.
