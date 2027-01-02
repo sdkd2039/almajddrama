@@ -1916,7 +1916,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="/almajddrama-logo-dark.webp" width="90" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <img id="mainLogo" src="/almajddrama-logo-bw.webp" width="90" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
@@ -2182,7 +2182,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
         // شعار الموقع: الأصلي في الوضع الفاتح، ونسخة نصها أبيض في الوضع الليلي
         // الشعار الرئيسي: نسخة بالأبيض والأسود (شفافة الخلفية) في الوضعين
         const LOGO_BW = '/almajddrama-logo-bw.webp', LOGO_LIGHT = '/almajddramaintros.webp', LOGO_DARK = '/almajddrama-logo-dark.webp';
-        const logoForMode = () => LOGO_DARK;
+        const logoForMode = () => LOGO_BW;
         const syncDefaultLogo = () => {
             const cur = mainLogo.getAttribute('src') || '';
             if (cur.endsWith(LOGO_BW) || cur.endsWith(LOGO_LIGHT) || cur.endsWith(LOGO_DARK)) mainLogo.src = logoForMode();
