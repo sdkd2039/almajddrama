@@ -2269,7 +2269,9 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
         const cellTxt = c => (!c || c.v == null ? '' : String(c.v).trim());
         function cellDate(c) {
             const m = c && typeof c.v === 'string' && c.v.match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?/);
-            return m ? new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime() : 0;
+            if (m) return new Date(+m[1], +m[2], +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+            const t = c && c.v != null ? String(c.v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/) : null;
+            return t ? new Date(+t[1], +t[2] - 1, +t[3], +(t[4] || 0), +(t[5] || 0), +(t[6] || 0)).getTime() : 0;
         }
         function cutNotices(t) {
             try {
@@ -2322,7 +2324,8 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
             live.forEach((n, index) => {
                 const key = [n.title, n.at, n.link].join('|');
                 let targetUrl = '';
-                if (n.link) {
+                const reloadOnTap = n.link === 'reload';
+                if (n.link && !reloadOnTap) {
                     try {
                         const url = new URL(n.link, location.href);
                         if (url.protocol === 'https:' || url.protocol === 'http:') targetUrl = url.href;
@@ -2339,7 +2342,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
                 const icon = document.createElement('div');
                 icon.className = 'notice-icon';
                 const img = document.createElement('img');
-                img.src = '/favicon-96.png';
+                img.src = '/icons/icon-192.png';
                 img.width = 96; img.height = 96;
                 img.alt = 'شعار دراما المجد';
                 icon.appendChild(img);
@@ -2409,6 +2412,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
                         card.style.transform = '';
                         card.style.opacity = '';
                         if (!moved && targetUrl) location.href = targetUrl;
+                        else if (!moved && reloadOnTap) { dismiss(); setTimeout(() => location.reload(), 260); }
                     }
                     pointerId = null;
                 };
@@ -3623,90 +3627,7 @@ async function runSmartSearch() {
         });
     </script>
 <!-- إشعار الشعار الجديد: يظهر لمدة أسبوع، حتى 29 ديسمبر 2026 الساعة 9:30 مساءً بتوقيت السعودية -->
-<div class="update-notice" id="updateNotice" role="status">
-    <div class="notice-icon"><img src="/icons/icon-192.png" width="96" height="96" alt="شعار دراما المجد"></div>
-    <div class="notice-content">
-        <div class="notice-title">تحديث جديد للتطبيق</div>
-        <div class="notice-text">تم تحديث الشعار والأيقونة.<br>أغلق التطبيق وافتحه من جديد لتظهر التحديثات.</div>
-    </div>
-</div>
-<script>
-(function () {
-    // الإشعار يظهر 10 ساعات من وقت النشر (2 يناير 2027، 1:55 ظهرًا بتوقيت الرياض)
-    var NOTICE_END = new Date('2027-01-02T23:55:00+03:00').getTime();
-    var CLOSED_KEY = 'appUpdateNoticeClosed_20270102';
-    var notice = document.getElementById('updateNotice');
-    if (!notice) return;
 
-    var remaining = NOTICE_END - Date.now();
-    if (remaining <= 0) { notice.remove(); return; }
-
-    var closed = false;
-    try { closed = !!sessionStorage.getItem(CLOSED_KEY); } catch (e) {}
-    if (closed) { notice.remove(); return; }
-
-    setTimeout(function () { notice.classList.add('show'); }, 700);
-
-    function hideNotice() {
-        notice.classList.remove('show');
-        try { sessionStorage.setItem(CLOSED_KEY, '1'); } catch (e) {}
-        setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
-    }
-
-    // السحب لإغلاق الإشعار: يمين أو يسار أو للأعلى فقط
-    var startX = 0, startY = 0, dx = 0, dy = 0, axis = null, dragging = false, startT = 0;
-    function setPos(x, y) {
-        notice.style.transform = 'translateX(calc(50% + ' + x + 'px)) translateY(' + y + 'px)';
-    }
-    notice.addEventListener('pointerdown', function (e) {
-        if (!notice.classList.contains('show')) return;
-        dragging = true; axis = null; dx = dy = 0;
-        startX = e.clientX; startY = e.clientY; startT = Date.now();
-        notice.classList.add('dragging');
-        try { notice.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    notice.addEventListener('pointermove', function (e) {
-        if (!dragging) return;
-        var mx = e.clientX - startX, my = e.clientY - startY;
-        if (!axis && (Math.abs(mx) > 6 || Math.abs(my) > 6)) {
-            axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
-        }
-        if (axis === 'x') { dx = mx; dy = 0; }
-        else if (axis === 'y') { dx = 0; dy = Math.min(my, 0); } // للأعلى فقط
-        setPos(dx, dy);
-        notice.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx) / 220, Math.abs(dy) / 120)));
-    });
-    function endDrag() {
-        if (!dragging) return;
-        dragging = false;
-        notice.classList.remove('dragging');
-        if (!axis) { // ضغطة عادية بدون سحب
-            notice.style.transform = '';
-            notice.style.opacity = '';
-            return;
-        }
-        var dt = Math.max(Date.now() - startT, 1);
-        var fast = Math.abs(dx) / dt > 0.5 || Math.abs(dy) / dt > 0.5;
-        if (Math.abs(dx) > 90 || dy < -45 || (fast && (Math.abs(dx) > 25 || dy < -20))) {
-            if (axis === 'x') setPos(dx > 0 ? window.innerWidth : -window.innerWidth, 0);
-            else setPos(0, -200);
-            notice.style.opacity = '0';
-            setTimeout(hideNotice, 350);
-        } else {
-            notice.style.transform = '';
-            notice.style.opacity = '';
-        }
-    }
-    notice.addEventListener('pointerup', endDrag);
-    notice.addEventListener('pointercancel', endDrag);
-
-    // إخفاء الإشعار تلقائياً عند الوصول لوقت الانتهاء حتى لو كانت الصفحة مفتوحة
-    setTimeout(function () {
-        notice.classList.remove('show');
-        setTimeout(function () { if (notice.parentNode) notice.remove(); }, 400);
-    }, Math.min(remaining, 2147483647));
-})();
-</script>
 
     <script>
     /* إعلانات بنمط يوتيوب: كل إعلان بتصميم مختلف، ويظهر إعلانان عشوائيان مع كل تحديث للصفحة */
