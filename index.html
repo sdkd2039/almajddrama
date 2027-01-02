@@ -1882,7 +1882,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.timeline:focus:not
 <style id="cls-reservations">
 /* Reserve stable boxes for all image groups before their sources finish loading. */
 header { min-height: 90px; }
-header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; object-fit: contain; }
+header .logo { width: 90px; height: 90px; object-fit: contain; }
 .nav-tab img { width: 22px; height: 22px; aspect-ratio: 1 / 1; }
 .card-img-container { aspect-ratio: 16 / 10; min-height: 0; }
 .card-img-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1916,7 +1916,7 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="/almajddramaintros.webp" width="160" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <img id="mainLogo" src="/almajddrama-logo-bw.webp" width="90" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
@@ -2180,11 +2180,12 @@ header .logo { width: min(160px, 100%); height: 90px; aspect-ratio: 16 / 9; obje
 
         const mainLogo = document.getElementById('mainLogo');
         // شعار الموقع: الأصلي في الوضع الفاتح، ونسخة نصها أبيض في الوضع الليلي
-        const LOGO_LIGHT = '/almajddramaintros.webp', LOGO_DARK = '/almajddrama-logo-dark.webp';
-        const logoForMode = () => document.documentElement.dataset.mode === 'light' ? LOGO_LIGHT : LOGO_DARK;
+        // الشعار الرئيسي: نسخة بالأبيض والأسود (شفافة الخلفية) في الوضعين
+        const LOGO_BW = '/almajddrama-logo-bw.webp', LOGO_LIGHT = '/almajddramaintros.webp', LOGO_DARK = '/almajddrama-logo-dark.webp';
+        const logoForMode = () => LOGO_BW;
         const syncDefaultLogo = () => {
             const cur = mainLogo.getAttribute('src') || '';
-            if (cur.endsWith(LOGO_LIGHT) || cur.endsWith(LOGO_DARK)) mainLogo.src = logoForMode();
+            if (cur.endsWith(LOGO_BW) || cur.endsWith(LOGO_LIGHT) || cur.endsWith(LOGO_DARK)) mainLogo.src = logoForMode();
         };
         new MutationObserver(syncDefaultLogo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
         syncDefaultLogo();
