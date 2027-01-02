@@ -1916,7 +1916,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
 </head>
 <body>
     <header>
-        <img id="mainLogo" src="/almajddrama-logo-bw.webp" width="90" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
+        <img id="mainLogo" src="/almajddrama-logo-dark.webp" width="90" height="90" alt="شعار دراما المجد" class="logo" fetchpriority="high" decoding="async">
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
 
@@ -2182,7 +2182,7 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
         // شعار الموقع: الأصلي في الوضع الفاتح، ونسخة نصها أبيض في الوضع الليلي
         // الشعار الرئيسي: نسخة بالأبيض والأسود (شفافة الخلفية) في الوضعين
         const LOGO_BW = '/almajddrama-logo-bw.webp', LOGO_LIGHT = '/almajddramaintros.webp', LOGO_DARK = '/almajddrama-logo-dark.webp';
-        const logoForMode = () => LOGO_BW;
+        const logoForMode = () => LOGO_DARK;
         const syncDefaultLogo = () => {
             const cur = mainLogo.getAttribute('src') || '';
             if (cur.endsWith(LOGO_BW) || cur.endsWith(LOGO_LIGHT) || cur.endsWith(LOGO_DARK)) mainLogo.src = logoForMode();
@@ -2303,7 +2303,9 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
             const now = Date.now();
             const live = list.filter(n => {
                 const key = [n.title, n.at, n.link].join('|');
-                return (!n.hours || !n.at || now < n.at + n.hours * 3600000) && !dismissedSheetNotices.has(key);
+                let done = false;
+                try { done = !!localStorage.getItem('majd_notice_done_' + key); } catch (e) {}
+                return (!n.hours || !n.at || now < n.at + n.hours * 3600000) && !dismissedSheetNotices.has(key) && !done;
             });
             const signature = JSON.stringify(live);
             if (signature === lastNoticeSignature && noticeBar && noticeBar.isConnected) return;
@@ -2412,7 +2414,11 @@ header .logo { width: 90px; height: 90px; object-fit: contain; }
                         card.style.transform = '';
                         card.style.opacity = '';
                         if (!moved && targetUrl) location.href = targetUrl;
-                        else if (!moved && reloadOnTap) { dismiss(); setTimeout(() => location.reload(), 260); }
+                        else if (!moved && reloadOnTap) {
+                            try { localStorage.setItem('majd_notice_done_' + key, '1'); } catch (err) {}
+                            dismiss();
+                            setTimeout(() => location.replace('/?updated=' + Date.now()), 260);
+                        }
                     }
                     pointerId = null;
                 };
